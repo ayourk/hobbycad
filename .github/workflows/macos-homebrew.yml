@@ -46,7 +46,8 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            runner: macos-latest
+            # macos-15: macOS 26's SDK has no AGL (see macos-universal.yml).
+            runner: macos-15
             artifact_name: hobbycad-homebrew-arm64
 
     steps:

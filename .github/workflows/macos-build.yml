@@ -35,7 +35,10 @@ jobs:
 
   macos:
     name: HobbyCAD macOS (arm64)
-    runs-on: macos-latest
+    # macos-15, not macos-latest: macos-latest is macOS 26, whose SDK no
+    # longer ships AGL, and Qt 6.4.2's static build links it ("ld: framework
+    # 'AGL' not found"). Move on once the qtbase port stops linking AGL.
+    runs-on: macos-15
 
     env:
       BUILD_TYPE: Release
