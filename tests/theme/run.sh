@@ -5,8 +5,10 @@
 # lib, no OCCT, no moc (it is not a QObject).
 set -e
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-QT_CFLAGS=$(pkg-config --cflags Qt6Gui 2>/dev/null || true)
-QT_LIBS=$(pkg-config --libs Qt6Gui 2>/dev/null || true)
+BUILD=${1:-$ROOT/build}
+. "$ROOT/tests/hc-flags.sh"   # hc_machine_qt_*
+QT_CFLAGS=$(hc_machine_qt_cflags Qt6Gui)
+QT_LIBS=$(hc_machine_qt_libs Qt6Gui)
 OUT=$(mktemp -d); trap 'rm -rf "$OUT"' EXIT
 STATUS=0
 for src in "$(dirname "$0")"/*.cpp; do

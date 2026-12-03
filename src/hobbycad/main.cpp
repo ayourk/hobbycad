@@ -18,6 +18,7 @@
 #include "hobbycad/occt_failure.h"
 
 #include "softcrash.h"
+#include "softwaregl.h"
 #include <QFileInfo>
 #include <hobbycad/sketch/solver.h>
 #include <hobbycad/core.h>
@@ -29,6 +30,7 @@
 #include "gui/full/fullmodewindow.h"
 #include "gui/reduced/reducedmodewindow.h"
 #include "gui/themevalidator.h"
+#include "gui/themecolors.h"
 #include "i18n/translations.h"
 
 #include <QApplication>
@@ -263,7 +265,7 @@ static void printHelp(const char* programPath)
     }
 
     std::cout << "HobbyCAD - Parametric 3D CAD Application\n"
-              << "Version " << hobbycad::version() << "\n"
+              << "Version " << hobbycad::displayVersion() << "\n"
               << "\n"
               << "Usage: " << programName.toStdString() << " [options] [file]\n"
               << "       " << programName.toStdString() << " <command> [args]\n"
@@ -371,7 +373,7 @@ static void printScriptHelp()
 
 static void printVersion()
 {
-    std::cout << "HobbyCAD " << hobbycad::version() << "\n"
+    std::cout << "HobbyCAD " << hobbycad::displayVersion() << "\n"
               << "Copyright (C) 2024-2026 HobbyCAD Contributors\n"
               << "License: GPL-3.0-only\n"
               << "\n"
@@ -391,7 +393,12 @@ static void printVersion()
 #endif
 
     if (hobbycad::sketch::Solver::isAvailable()) {
-        std::cout << "  Solver (libslvs)          "
+        // Named after the library this build links (libslvshc, or the
+        // fork's earlier libslvs), padded to the 26-column label width.
+        const std::string label = std::string("Solver (")
+                                + hobbycad::sketch::solverLibraryName() + ")";
+        std::cout << "  " << label
+                  << std::string(label.size() < 26 ? 26 - label.size() : 1, ' ')
                   << hobbycad::sketch::solverVersionString();
         if (hobbycad::sketch::solverCanRecoverFromFaults()) {
             std::cout << "  (recovers from solver faults)";
@@ -596,6 +603,11 @@ int main(int argc, char* argv[])
         }
     }
 
+    // Windows: Mesa's software OpenGL has to be this process's OpenGL from
+    // the start, so the preference is read before Qt or OCCT loads any
+    // (softwaregl.h). A no-op elsewhere.
+    hobbycad::softwaregl::preloadIfAllowed();
+
     hobbycad::SoftCrashApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("HobbyCAD"));
     app.setApplicationVersion(QString::fromLatin1(hobbycad::version()));
@@ -669,6 +681,7 @@ int main(int argc, char* argv[])
             }
 
             app.setStyleSheet(qss);
+            hobbycad::applyThemeColors();
             themeSource = path;
             return true;
         }
@@ -740,11 +753,20 @@ int main(int argc, char* argv[])
     // Step 5: Check for forced Reduced Mode via environment variable
     //   HOBBYCAD_REDUCED_MODE=1:   force Reduced Mode even if OpenGL
     //                              is available (useful for testing)
-    bool forceReduced = false;
-    const char* envReduced = std::getenv("HOBBYCAD_REDUCED_MODE");
-    if (envReduced && envReduced[0] == '1') {
-        forceReduced = true;
-    }
+    const bool forceReduced = hobbycad::reducedModeRequested();
+
+    // Step 5a: A software OpenGL renderer is used only when allowed. Mesa's
+    // llvmpipe brings a viewport up silently when the GPU driver is missing;
+    // that is a choice to offer, not one to make for the person (on by
+    // default on macOS only). HOBBYCAD_GL_SOFTWARE=1 allows it as well as
+    // forcing it, and the macOS retry onto the software renderer happens in
+    // the viewport itself, after this probe.
+    // Full Mode still starts, with the viewport off and a notice that can
+    // bring it up in place once software rendering is allowed. On Windows
+    // the renderer is unknown until the viewport has a window, so the
+    // viewport repeats this check there (FullModeWindow).
+    if (!hobbycad::softwaregl::allowed() && glInfo.canRunViewport() && glInfo.softwareRenderer())
+        glInfo.softwareRendererDeclined = true;
 
     // Step 5b: Check for forced window geometry via environment variable
     //   HOBBYCAD_GEOMETRY=WxH:   force window to specific dimensions

@@ -490,7 +490,7 @@ void splitUnitSuffix(const std::string& text, std::string& expr, std::string& su
     while (i > 0 && std::isalpha(static_cast<unsigned char>(t[i - 1]))) --i;
     if (i == 0 || i == t.size()) return;                 // all letters, or no letters at the end
     const std::string word = t.substr(i);
-    if (!isKnownUnitSuffix(word) && !isKnownAngleSuffix(word)) return;
+    if (!isKnownUnitSuffix(word) && !isKnownAngleSuffix(word) && !isPointSuffix(word)) return;
     expr = trimmed(t.substr(0, i));
     suffix = word;
 }

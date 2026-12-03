@@ -8,6 +8,7 @@
 
 #include "sketchpropertieswidget.h"
 #include "propertyrow.h"
+#include <hobbycad/sketch/operations.h>
 #include <hobbycad/sketch/undo.h>
 #include <hobbycad/units.h>
 #include <hobbycad/geometry/utils.h>
@@ -45,6 +46,9 @@ namespace hobbycad {
 SketchPropertiesWidget::SketchPropertiesWidget(QWidget* parent)
     : QWidget(parent)
 {
+    // The themes style this panel's sections by this name (#SketchProperties
+    // QGroupBox): the title inside the frame as a header row.
+    setObjectName(QStringLiteral("SketchProperties"));
     setupUi();
 }
 
@@ -69,17 +73,23 @@ static void makeGroupCollapsible(QGroupBox* box, bool defaultExpanded = true)
                           : QStringLiteral("▸  "))   // right triangle = collapsed
                       + base);
     };
+    // Collapsed, the body's layout margins go too, so the section shrinks to
+    // its header row instead of leaving an empty strip under it.
+    const QMargins bodyMargins = box->layout() ? box->layout()->contentsMargins() : QMargins();
+    auto applyExpanded = [box, setArrow, bodyMargins](bool on) {
+        const auto kids = box->findChildren<QWidget*>(QString(), Qt::FindDirectChildrenOnly);
+        for (QWidget* w : kids) w->setVisible(on);
+        if (box->layout())
+            box->layout()->setContentsMargins(on ? bodyMargins : QMargins());
+        setArrow(on);
+    };
     QSettings settings;
     const bool expanded = settings.value(key, defaultExpanded).toBool();
     box->setChecked(expanded);
-    setArrow(expanded);
-    // Apply the restored visibility immediately (toggled only fires on change).
-    const auto kids0 = box->findChildren<QWidget*>(QString(), Qt::FindDirectChildrenOnly);
-    for (QWidget* w : kids0) w->setVisible(expanded);
-    QObject::connect(box, &QGroupBox::toggled, box, [box, key, setArrow](bool on) {
-        const auto kids = box->findChildren<QWidget*>(QString(), Qt::FindDirectChildrenOnly);
-        for (QWidget* w : kids) w->setVisible(on);
-        setArrow(on);
+    // Apply the restored state immediately (toggled only fires on change).
+    applyExpanded(expanded);
+    QObject::connect(box, &QGroupBox::toggled, box, [applyExpanded, key](bool on) {
+        applyExpanded(on);
         QSettings().setValue(key, on);
     });
 }
@@ -106,6 +116,9 @@ void SketchPropertiesWidget::setupUi()
     setupEllipseSection();
     mainLayout->addWidget(m_ellipseGroup);
 
+    setupPatternSection();
+    mainLayout->addWidget(m_patternGroup);
+
     setupConicSection();
     mainLayout->addWidget(m_conicGroup);
 
@@ -118,6 +131,7 @@ void SketchPropertiesWidget::setupUi()
     makeGroupCollapsible(m_bezierLegGroup);
     makeGroupCollapsible(m_ellipseGroup);
     makeGroupCollapsible(m_conicGroup);
+    makeGroupCollapsible(m_patternGroup);
 }
 
 void SketchPropertiesWidget::setupBackgroundSection()
@@ -349,7 +363,10 @@ void SketchPropertiesWidget::setupBackgroundSection()
     flipRotateLayout->addWidget(m_bgRotateCWButton);
 
     m_bgRotate180Button = new QPushButton(tr("180°"));
-    m_bgRotate180Button->setFixedWidth(36);
+    // Sized to its own (translated) text plus room for the button's padding
+    // and border; a fixed 36px clipped it to ".80".
+    m_bgRotate180Button->setFixedWidth(
+        m_bgRotate180Button->fontMetrics().horizontalAdvance(m_bgRotate180Button->text()) + 20);
     m_bgRotate180Button->setToolTip(tr("Rotate 180°"));
     connect(m_bgRotate180Button, &QPushButton::clicked, this, &SketchPropertiesWidget::onRotate180);
     flipRotateLayout->addWidget(m_bgRotate180Button);
@@ -569,6 +586,61 @@ void SketchPropertiesWidget::updateForSelection()
             && m_canvas->selectedConstraintId() < 0
             && m_canvas->selectedPoints().isEmpty();
         m_backgroundGroup->setVisible(nothingSelected);
+    }
+
+    // The Pattern section, shown when the selection IS a pattern group.
+    // Decided here, before the early returns below, so it is right whatever
+    // else the selection turns out to be.
+    m_patGroupId = -1;
+    if (m_canvas) {
+        const int gid = m_canvas->selectedWholeGroupId();
+        if (gid >= 0) {
+            if (const SketchGroup* g = m_canvas->groupById(gid))
+                if (g->kind == sketch::GroupKind::Pattern && g->hasPattern) m_patGroupId = gid;
+        }
+    }
+    if (m_patternGroup) {
+        m_patternGroup->setVisible(m_patGroupId >= 0);
+        if (m_patGroupId >= 0) {
+            const SketchGroup* g = m_canvas->groupById(m_patGroupId);
+            m_patRestoreAll->setEnabled(!g->patternSuppressed.empty());
+            const bool rect = g->patternKind == sketch::PatternKind::Rectangular;
+            m_patRectPage->setVisible(rect);
+            m_patKindPage->setVisible(!rect);
+            if (!rect) {
+                rebuildPatternKindRows(*g);
+                fillPatternKindRows(*g);
+            }
+        }
+        const SketchGroup* g = (m_patGroupId >= 0) ? m_canvas->groupById(m_patGroupId) : nullptr;
+        if (g && g->patternKind == sketch::PatternKind::Rectangular) {
+            const sketch::RectPatternDef& d = g->pattern;
+            const bool wasUpdating = m_updatingUi;
+            m_updatingUi = true;      // setValue must not read as an edit
+            m_patCountX->setValue(d.countX);
+            m_patCountY->setValue(d.countY);
+            m_patSpacingX->setValue(d.distanceX);
+            m_patSpacingY->setValue(d.distanceY);
+            m_patAngle->setValue(d.angle);
+            m_patInstanceAngle->setValue(d.instanceAngle);
+            m_patDirX->setCurrentIndex(static_cast<int>(d.directionX));
+            m_patDirY->setCurrentIndex(static_cast<int>(d.directionY));
+            m_patTypeX->setCurrentIndex(static_cast<int>(d.distanceTypeX));
+            m_patTypeY->setCurrentIndex(static_cast<int>(d.distanceTypeY));
+            m_patMarginX->setValue(d.marginX);
+            m_patMarginY->setValue(d.marginY);
+            m_patRectForm->setRowVisible(m_patMarginX,
+                                         d.distanceTypeX == sketch::PatternDistance::SpanWithMargin);
+            m_patRectForm->setRowVisible(m_patMarginY,
+                                         d.distanceTypeY == sketch::PatternDistance::SpanWithMargin);
+            // A count reads "per side" when its axis is symmetric, so say
+            // which it is rather than leaving the number to be guessed at.
+            m_patCountX->setSuffix(d.directionX == sketch::PatternDirection::Symmetric
+                                       ? tr(" per side") : QString());
+            m_patCountY->setSuffix(d.directionY == sketch::PatternDirection::Symmetric
+                                       ? tr(" per side") : QString());
+            m_updatingUi = wasUpdating;
+        }
     }
 
     // Ellipse editor: shown when exactly one ellipse is picked. Unlike the
@@ -1208,6 +1280,303 @@ void SketchPropertiesWidget::setupBezierAnchorSection()
     m_bezierLegGroup->setVisible(false);
 }
 
+// =====================================================================
+//  Pattern editor
+// =====================================================================
+//
+//  Shown when the selection IS a Pattern group. Typed controls rather than
+//  the tree's text cells: a count is a whole number, a spacing may be
+//  negative on purpose, and direction and distance type are a fixed set
+//  rather than something to spell.
+
+void SketchPropertiesWidget::setupPatternSection()
+{
+    m_patternGroup = new QGroupBox(tr("Pattern"));
+    // One direct child holding both pages: collapsing the section hides its
+    // direct children, and the pages' own visibility says which kind shows.
+    auto* outer = new QVBoxLayout(m_patternGroup);
+    auto* body = new QWidget;
+    auto* bodyLayout = new QVBoxLayout(body);
+    bodyLayout->setContentsMargins(0, 0, 0, 0);
+    outer->addWidget(body);
+    m_patRectPage = new QWidget;
+    auto* form = new QFormLayout(m_patRectPage);
+    m_patRectForm = form;
+    form->setContentsMargins(0, 0, 0, 0);
+    form->setRowWrapPolicy(QFormLayout::WrapLongRows);
+    bodyLayout->addWidget(m_patRectPage);
+    m_patKindPage = new QWidget;
+    m_patKindForm = new QFormLayout(m_patKindPage);
+    m_patKindForm->setContentsMargins(0, 0, 0, 0);
+    m_patKindForm->setRowWrapPolicy(QFormLayout::WrapLongRows);
+    bodyLayout->addWidget(m_patKindPage);
+    m_patKindPage->setVisible(false);
+
+    // The whole-pattern actions, for every kind. Restore is enabled only
+    // while something is suppressed; Explode asks first (the canvas does).
+    auto* actions = new QHBoxLayout;
+    actions->setContentsMargins(0, 0, 0, 0);
+    m_patRestoreAll = new QPushButton(tr("Restore All Instances"));
+    m_patRestoreAll->setObjectName(QStringLiteral("patternRestoreAll"));
+    m_patExplode = new QPushButton(tr("Explode Pattern..."));
+    m_patExplode->setObjectName(QStringLiteral("patternExplode"));
+    connect(m_patRestoreAll, &QPushButton::clicked, this, [this]() {
+        if (m_canvas && m_patGroupId >= 0) m_canvas->restoreAllPatternInstances(m_patGroupId);
+    });
+    connect(m_patExplode, &QPushButton::clicked, this, [this]() {
+        if (m_canvas && m_patGroupId >= 0) m_canvas->requestExplodePattern(m_patGroupId);
+    });
+    actions->addWidget(m_patRestoreAll);
+    actions->addWidget(m_patExplode);
+    bodyLayout->addLayout(actions);
+
+    auto countSpin = [this]() {
+        auto* sp = new QSpinBox;
+        sp->setRange(1, 1000);
+        sp->setKeyboardTracking(false);
+        connect(sp, QOverload<int>::of(&QSpinBox::valueChanged),
+                this, &SketchPropertiesWidget::onPatternNumberChanged);
+        return sp;
+    };
+    // A spacing is deliberately allowed to be zero or negative: overlapping
+    // instances are a person's choice, advisory rather than forbidden.
+    auto spacingSpin = [this]() {
+        auto* sp = new QDoubleSpinBox;
+        sp->setRange(-1.0e6, 1.0e6);
+        sp->setDecimals(3);
+        sp->setKeyboardTracking(false);
+        connect(sp, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+                this, &SketchPropertiesWidget::onPatternNumberChanged);
+        return sp;
+    };
+    auto angleSpin = [this]() {
+        auto* sp = new QDoubleSpinBox;
+        sp->setRange(-360.0, 360.0);
+        sp->setDecimals(2);
+        sp->setSuffix(QStringLiteral(" \xC2\xB0"));
+        sp->setKeyboardTracking(false);
+        connect(sp, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+                this, &SketchPropertiesWidget::onPatternNumberChanged);
+        return sp;
+    };
+    // The entries are the library's, the same the properties tree lists, so
+    // the two surfaces cannot name a direction differently.
+    auto choiceCombo = [this](const char* key) {
+        auto* cb = new QComboBox;
+        for (const sketch::FieldLabel& choice : sketch::choiceLabels(key))
+            cb->addItem(propertyLabelText(choice));
+        connect(cb, QOverload<int>::of(&QComboBox::currentIndexChanged),
+                this, &SketchPropertiesWidget::onPatternOptionChanged);
+        return cb;
+    };
+
+    m_patCountX = countSpin();
+    form->addRow(tr("Count across:"), m_patCountX);
+    m_patSpacingX = spacingSpin();
+    form->addRow(tr("Spacing across:"), m_patSpacingX);
+    m_patTypeX = choiceCombo("distanceTypeX");
+    form->addRow(tr("Across measures:"), m_patTypeX);
+    m_patMarginX = spacingSpin();
+    form->addRow(tr("Margin across:"), m_patMarginX);
+    m_patDirX = choiceCombo("directionX");
+    form->addRow(tr("Across runs:"), m_patDirX);
+
+    m_patCountY = countSpin();
+    form->addRow(tr("Count up:"), m_patCountY);
+    m_patSpacingY = spacingSpin();
+    form->addRow(tr("Spacing up:"), m_patSpacingY);
+    m_patTypeY = choiceCombo("distanceTypeY");
+    form->addRow(tr("Up measures:"), m_patTypeY);
+    m_patMarginY = spacingSpin();
+    form->addRow(tr("Margin up:"), m_patMarginY);
+    m_patDirY = choiceCombo("directionY");
+    form->addRow(tr("Up runs:"), m_patDirY);
+
+    m_patAngle = angleSpin();
+    m_patAngle->setToolTip(tr("The direction the first axis runs. The second stays "
+                              "perpendicular to it."));
+    form->addRow(tr("Pattern angle:"), m_patAngle);
+
+    m_patInstanceAngle = angleSpin();
+    m_patInstanceAngle->setToolTip(tr("Turns every instance in place, about the group "
+                                      "pivot carried to its position. Where instances "
+                                      "SIT is unaffected."));
+    form->addRow(tr("Instance angle:"), m_patInstanceAngle);
+
+    m_patternGroup->setVisible(false);
+}
+
+// Rows for every kind but the rectangular one, from the library's field list
+// for the kind: the same list the properties tree reads, so the two surfaces
+// cannot offer different fields. Rebuilt only when the group or its list
+// changes (Tangent adds the Deformation row, for one), and the old controls
+// go through deleteLater, since the edit that changed the list came from one
+// of them.
+void SketchPropertiesWidget::rebuildPatternKindRows(const sketch::Group& group)
+{
+    const std::vector<sketch::PropertyField> fields = sketch::patternFieldsFor(group);
+    std::vector<std::string> keys;
+    for (const sketch::PropertyField& f : fields) keys.push_back(f.key);
+    if (group.id == m_patKindGroupId && keys == m_patKindKeys) return;
+    m_patKindGroupId = group.id;
+    m_patKindKeys = keys;
+
+    while (m_patKindForm->rowCount() > 0) {
+        const QFormLayout::TakeRowResult row = m_patKindForm->takeRow(0);
+        for (QLayoutItem* item : {row.labelItem, row.fieldItem}) {
+            if (!item) continue;
+            if (QWidget* w = item->widget()) { w->hide(); w->deleteLater(); }
+            delete item;
+        }
+    }
+
+    const int gid = group.id;
+    const sketch::PatternKind kind = group.patternKind;
+    for (const sketch::PropertyField& field : fields) {
+        const std::string key = field.key;
+        QWidget* control = nullptr;
+        switch (field.kind) {
+        case sketch::FieldKind::Count: {
+            auto* sp = new QSpinBox;
+            sp->setRange(1, 1000);
+            sp->setKeyboardTracking(false);
+            connect(sp, QOverload<int>::of(&QSpinBox::valueChanged), this,
+                    [this, gid, key](int v) {
+                        if (m_updatingUi || !m_canvas) return;
+                        if (!m_canvas->applyPatternEdit(gid, key, v)) updateForSelection();
+                    });
+            control = sp;
+            break;
+        }
+        case sketch::FieldKind::Length:
+        case sketch::FieldKind::Angle: {
+            const bool angle = field.kind == sketch::FieldKind::Angle;
+            auto* sp = new QDoubleSpinBox;
+            sp->setRange(angle ? -360.0 : -1.0e6, angle ? 360.0 : 1.0e6);
+            sp->setDecimals(angle ? 2 : 3);
+            if (angle) sp->setSuffix(QStringLiteral(" \xC2\xB0"));
+            sp->setKeyboardTracking(false);
+            connect(sp, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this,
+                    [this, gid, key](double v) {
+                        if (m_updatingUi || !m_canvas) return;
+                        if (!m_canvas->applyPatternEdit(gid, key, v)) updateForSelection();
+                    });
+            control = sp;
+            break;
+        }
+        case sketch::FieldKind::Flag: {
+            auto* cb = new QCheckBox;
+            connect(cb, &QCheckBox::toggled, this, [this, gid, key](bool on) {
+                if (m_updatingUi || !m_canvas) return;
+                if (!m_canvas->applyPatternOption(gid, key, on ? 1 : 0)) updateForSelection();
+            });
+            control = cb;
+            break;
+        }
+        case sketch::FieldKind::Choice: {
+            auto* combo = new QComboBox;
+            const std::vector<sketch::FieldLabel> choices = sketch::choiceLabels(key, kind);
+            for (const sketch::FieldLabel& choice : choices)
+                combo->addItem(propertyLabelText(choice));
+            const int available = static_cast<int>(choices.size());
+            connect(combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+                    [this, gid, key, available](int index) {
+                        if (m_updatingUi || !m_canvas) return;
+                        // The extra "not available" entry is shown, never applied.
+                        if (index < 0 || index >= available
+                            || !m_canvas->applyPatternOption(gid, key, index))
+                            updateForSelection();
+                    });
+            control = combo;
+            break;
+        }
+        default:
+            break;
+        }
+        if (control) m_patKindForm->addRow(propertyLabelText(field.label), control);
+    }
+}
+
+void SketchPropertiesWidget::fillPatternKindRows(const sketch::Group& group)
+{
+    const std::vector<sketch::PropertyField> fields = sketch::patternFieldsFor(group);
+    const bool wasUpdating = m_updatingUi;
+    m_updatingUi = true;      // setValue must not read as an edit
+    int row = 0;
+    for (const sketch::PropertyField& field : fields) {
+        // The same test rebuildPatternKindRows() makes: a kind with no
+        // control was given no row, so it takes no row here.
+        if (field.kind != sketch::FieldKind::Count && field.kind != sketch::FieldKind::Length
+            && field.kind != sketch::FieldKind::Angle && field.kind != sketch::FieldKind::Flag
+            && field.kind != sketch::FieldKind::Choice)
+            continue;
+        if (row >= m_patKindForm->rowCount()) break;
+        QLayoutItem* item = m_patKindForm->itemAt(row, QFormLayout::FieldRole);
+        QWidget* w = item ? item->widget() : nullptr;
+        const double value = sketch::patternFieldNumberFor(group, field);
+        if (auto* sp = qobject_cast<QSpinBox*>(w)) {
+            sp->setValue(static_cast<int>(value));
+        } else if (auto* dsp = qobject_cast<QDoubleSpinBox*>(w)) {
+            dsp->setValue(value);
+        } else if (auto* cb = qobject_cast<QCheckBox*>(w)) {
+            cb->setChecked(value != 0.0);
+        } else if (auto* combo = qobject_cast<QComboBox*>(w)) {
+            const int available = static_cast<int>(
+                sketch::choiceLabels(field.key, group.patternKind).size());
+            while (combo->count() > available) combo->removeItem(combo->count() - 1);
+            int current = static_cast<int>(value);
+            if (current < 0) {
+                // A method the file names but nobody registered: shown, kept,
+                // and not offered.
+                combo->addItem(tr("%1 (not available)")
+                                   .arg(QString::fromStdString(
+                                       sketch::patternDeformationKey(group))));
+                current = combo->count() - 1;
+            }
+            combo->setCurrentIndex(current);
+        }
+        ++row;
+    }
+    m_updatingUi = wasUpdating;
+}
+
+void SketchPropertiesWidget::onPatternNumberChanged()
+{
+    if (m_updatingUi || !m_canvas || m_patGroupId < 0) return;
+    auto* sender = qobject_cast<QWidget*>(QObject::sender());
+    std::string property;
+    double value = 0.0;
+    if (sender == m_patCountX)      { property = "countX"; value = m_patCountX->value(); }
+    else if (sender == m_patCountY) { property = "countY"; value = m_patCountY->value(); }
+    else if (sender == m_patSpacingX) { property = "distanceX"; value = m_patSpacingX->value(); }
+    else if (sender == m_patSpacingY) { property = "distanceY"; value = m_patSpacingY->value(); }
+    else if (sender == m_patMarginX) { property = "marginX"; value = m_patMarginX->value(); }
+    else if (sender == m_patMarginY) { property = "marginY"; value = m_patMarginY->value(); }
+    else if (sender == m_patAngle)  { property = "angle"; value = m_patAngle->value(); }
+    else if (sender == m_patInstanceAngle) {
+        property = "instanceAngle"; value = m_patInstanceAngle->value();
+    } else {
+        return;
+    }
+    // A refusal (an extent axis left with one instance) leaves the pattern
+    // as it was; put the control back rather than let it disagree.
+    if (!m_canvas->applyPatternEdit(m_patGroupId, property, value)) updateForSelection();
+}
+
+void SketchPropertiesWidget::onPatternOptionChanged()
+{
+    if (m_updatingUi || !m_canvas || m_patGroupId < 0) return;
+    auto* sender = qobject_cast<QWidget*>(QObject::sender());
+    std::string option;
+    int value = 0;
+    if (sender == m_patDirX)       { option = "directionX"; value = m_patDirX->currentIndex(); }
+    else if (sender == m_patDirY)  { option = "directionY"; value = m_patDirY->currentIndex(); }
+    else if (sender == m_patTypeX) { option = "distanceTypeX"; value = m_patTypeX->currentIndex(); }
+    else if (sender == m_patTypeY) { option = "distanceTypeY"; value = m_patTypeY->currentIndex(); }
+    else return;
+    if (!m_canvas->applyPatternOption(m_patGroupId, option, value)) updateForSelection();
+}
+
 void SketchPropertiesWidget::setupEllipseSection()
 {
     m_ellipseGroup = new QGroupBox(tr("Ellipse"));
@@ -1420,6 +1789,8 @@ void SketchPropertiesWidget::setupTransformSection()
     m_transformGroup->setCheckable(true);     // the checkbox is the collapse
     m_transformGroup->setChecked(false);
     auto* outer = new QVBoxLayout(m_transformGroup);
+    m_transformMargins = outer->contentsMargins();
+    outer->setContentsMargins(QMargins());   // starts collapsed: header row only
     m_transformBody = new QWidget;
     m_transformBody->setVisible(false);
     outer->addWidget(m_transformBody);
@@ -1618,6 +1989,8 @@ void SketchPropertiesWidget::resetTransformForm()
 void SketchPropertiesWidget::onTransformToggled(bool on)
 {
     m_transformBody->setVisible(on);
+    // Collapsed, the margins go too, so only the header row remains.
+    m_transformGroup->layout()->setContentsMargins(on ? m_transformMargins : QMargins());
     if (!on && m_canvas) { m_canvas->cancelTransformPick(); m_canvas->clearTransformPreview(); }
     updateTransformRows();
     if (on) resetTransformForm();

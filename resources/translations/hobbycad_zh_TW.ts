@@ -4,12 +4,12 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../../src/hobbycad/main.cpp" line="662"/>
+        <location filename="../../src/hobbycad/main.cpp" line="674"/>
         <source>Theme Rejected</source>
         <translation>佈景主題遭拒</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/main.cpp" line="663"/>
+        <location filename="../../src/hobbycad/main.cpp" line="675"/>
         <source>The theme &quot;%1&quot; was not applied because it contains rules where the background color equals the text color, which would make text invisible.
 
 %2</source>
@@ -18,93 +18,93 @@
 %2</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="975"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="53"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="988"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="68"/>
         <source>Usage: undo [count]</source>
         <translation>用法: undo [次數]</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="981"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="54"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="994"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="69"/>
         <source>No document is open, so there is nothing to undo.</source>
         <translation>沒有開啟的文件，因此沒有可復原的內容。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="950"/>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="994"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="55"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="963"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1007"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="70"/>
         <source>Nothing to undo.</source>
         <translation>沒有可復原的內容。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="954"/>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="999"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="56"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="967"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1012"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="71"/>
         <source>Undone: %1</source>
         <translation>已復原: %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="957"/>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1001"/>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1039"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="57"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="970"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1014"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1052"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="72"/>
         <source>
 (only %1 of %2 steps were available)</source>
         <translation>
 （%2 步中只有 %1 步可用）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="964"/>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1005"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="58"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="977"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1018"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="73"/>
         <source>
 Next undo: %1</source>
         <translation>
 下一次復原: %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1015"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="59"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1028"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="74"/>
         <source>Usage: redo [count]</source>
         <translation>用法: redo [次數]</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1021"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="60"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1034"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="75"/>
         <source>No document is open, so there is nothing to redo.</source>
         <translation>沒有開啟的文件，因此沒有可重做的內容。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="949"/>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1034"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="61"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="962"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1047"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="76"/>
         <source>Nothing to redo.</source>
         <translation>沒有可重做的內容。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="953"/>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1037"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="62"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="966"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1050"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="77"/>
         <source>Redone: %1</source>
         <translation>已重做: %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="963"/>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1043"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="63"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="976"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1056"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="78"/>
         <source>
 Next redo: %1</source>
         <translation>
 下一次重做: %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1446"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1817"/>
         <source>Not set</source>
         <translation>未設定</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="5362"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="65"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6487"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="80"/>
         <source>Usage: ellipse [at] &lt;x&gt;,&lt;y&gt; major &lt;a&gt; minor &lt;b&gt;
                 [rotation &lt;deg&gt;] [angle &lt;start&gt; to &lt;end&gt;]
                 [construction]
@@ -125,68 +125,68 @@ Examples:
   ellipse at 0,0 major 40 minor 20 angle 0 to 90</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="5402"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="75"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6527"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="90"/>
         <source>Invalid rotation. Must be a number, parameter, or (expression).</source>
         <translation>旋轉無效。必須是數字、參數或（運算式）。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="5414"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="77"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6539"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="92"/>
         <source>Invalid start angle. Must be a number, parameter, or (expression).</source>
         <translation>起始角度無效。必須是數字、參數或（運算式）。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="5418"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="79"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6543"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="94"/>
         <source>Expected &apos;to&apos; between the start and end angles</source>
         <translation>起始角度與終止角度之間應為 &apos;to&apos;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="5423"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="80"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6548"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="95"/>
         <source>Invalid end angle. Must be a number, parameter, or (expression).</source>
         <translation>終止角度無效。必須是數字、參數或（運算式）。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="5428"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="82"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6553"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="97"/>
         <source>An elliptical arc needs a non-zero sweep.</source>
         <translation>橢圓弧的掃掠角度不能為零。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6299"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="98"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7427"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="113"/>
         <source>Usage: conic &lt;id&gt; rho &lt;r&gt;</source>
         <translation>用法：conic &lt;id&gt; rho &lt;r&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6307"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="99"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7435"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="114"/>
         <source>Entity %1 is not a conic arc.</source>
         <translation>實體 %1 不是圓錐曲線弧。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6312"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="100"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7440"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="115"/>
         <source>rho must be a number between 0 and 1, exclusive (&apos;%1&apos;).</source>
         <translation>rho 必須是嚴格介於 0 與 1 之間的數（&apos;%1&apos;）。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6317"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="101"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7445"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="116"/>
         <source>Entity %1 has no recoverable apex; it is not a conic arc.</source>
         <translation>無法求得實體 %1 的頂點；它不是圓錐曲線弧。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6322"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="102"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7450"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="117"/>
         <source>Updated conic %1: rho %2 (%3).</source>
         <translation>已更新圓錐曲線 %1：rho %2（%3）。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6331"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="84"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7459"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="99"/>
         <source>Usage: conic [from] &lt;x&gt;,&lt;y&gt; to &lt;x&gt;,&lt;y&gt; apex &lt;x&gt;,&lt;y&gt; rho &lt;r&gt;
              [construction]
 
@@ -214,107 +214,262 @@ Examples:
   conic 0,0 to 40,40 apex 40,0 rho 0.41421      (四分之一圓)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6350"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="103"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7478"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="118"/>
         <source>Invalid start coordinates. Use format: x,y</source>
         <translation>起點座標無效。請使用格式：x,y</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6351"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="104"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7479"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="119"/>
         <source>Expected &apos;to&apos; between the start and end points</source>
         <translation>起點與終點之間應為 &apos;to&apos;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6356"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="105"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7484"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="120"/>
         <source>Invalid end coordinates. Use format: x,y</source>
         <translation>終點座標無效。請使用格式：x,y</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6357"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="106"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7485"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="121"/>
         <source>Expected &apos;apex&apos; keyword</source>
         <translation>應為關鍵字 &apos;apex&apos;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6361"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="107"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7489"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="122"/>
         <source>Invalid apex coordinates. Use format: x,y</source>
         <translation>頂點座標無效。請使用格式：x,y</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6362"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="108"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7490"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="123"/>
         <source>Expected &apos;rho&apos; keyword</source>
         <translation>應為關鍵字 &apos;rho&apos;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6368"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="109"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7496"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="124"/>
         <source>Invalid rho. Must be a number, parameter, or (expression).</source>
         <translation>rho 無效。必須是數字、參數或（運算式）。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6373"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="110"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7501"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="125"/>
         <source>rho must be between 0 and 1, exclusive.</source>
         <translation>rho 必須嚴格介於 0 與 1 之間。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6378"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="111"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7506"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="126"/>
         <source>The two ends must be apart and the apex off their line.</source>
         <translation>兩個端點必須分開，且頂點不能位於兩者的連線上。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="6384"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="112"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7512"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="127"/>
         <source>Created %6conic arc (%5) from (%1, %2) to (%3, %4), rho %7 [id %8]</source>
         <translation>已建立%6圓錐曲線弧（%5），從 (%1, %2) 到 (%3, %4)，rho %7 [id %8]</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="3103"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="114"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7607"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="141"/>
+        <source>&quot;%1&quot; is not a camera operation. Use zoom, pan, rotate, home, view, lookat or flip.</source>
+        <translation>&quot;%1&quot; 不是攝影機操作。請使用 zoom、pan、rotate、home、view、lookat 或 flip。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7611"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="142"/>
+        <source>That camera operation needs a value; see &quot;help camera&quot;.</source>
+        <translation>該攝影機操作需要一個值；請參閱 &quot;help camera&quot;。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7613"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="143"/>
+        <source>&quot;%1&quot; is not a number.</source>
+        <translation>&quot;%1&quot; 不是數字。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7615"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="144"/>
+        <source>A zoom must be a percentage above zero.</source>
+        <translation>縮放必須是大於零的百分比。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7617"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="145"/>
+        <source>&quot;%1&quot; is not a point. Use x,y or x,y,z, a named point, or expressions.</source>
+        <translation>&quot;%1&quot; 不是點。請使用 x,y 或 x,y,z、具名點或運算式。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7620"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="146"/>
+        <source>&quot;%1&quot; is not an axis. Use x, y or z.</source>
+        <translation>&quot;%1&quot; 不是軸。請使用 x、y 或 z。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7622"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="147"/>
+        <source>&quot;%1&quot; is not a standard view. Use top, bottom, front, back, left, right or iso.</source>
+        <translation>&quot;%1&quot; 不是標準檢視。請使用 top、bottom、front、back、left、right 或 iso。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7626"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="148"/>
+        <source>&quot;%1&quot; is neither on nor off.</source>
+        <translation>&quot;%1&quot; 既不是 on 也不是 off。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7628"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7676"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="149"/>
+        <source>Unexpected &quot;%1&quot; at the end.</source>
+        <translation>結尾有非預期的 &quot;%1&quot;。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7668"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="150"/>
+        <source>Usage: viewport [status] | viewport software on|off | viewport retry | viewport camera &lt;op&gt;  (&quot;%1&quot; is none of these)</source>
+        <translation>用法: viewport [status] | viewport software on|off | viewport retry | viewport camera &lt;op&gt;  (&quot;%1&quot; 不屬於其中任何一種)</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7674"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="151"/>
+        <source>Usage: viewport software on|off</source>
+        <translation>用法: viewport software on|off</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="7690"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="152"/>
+        <source>Usage: sketch camera &lt;op&gt;   (to make a sketch: create sketch &lt;plane&gt;)</source>
+        <translation>用法: sketch camera &lt;op&gt;   (建立草圖: create sketch &lt;plane&gt;)</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="3284"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="129"/>
         <source>entity %1 (conic arc, %2, rho %3):</source>
         <translation>實體 %1（圓錐曲線弧，%2，rho %3）：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="3106"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="115"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1201"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="140"/>
+        <source>&apos;%1&apos; moves or reports a view, and this command line has none; it works in a front end with views, such as the HobbyCAD window.</source>
+        <translation>&apos;%1&apos; 用於移動或回報檢視，而此命令列沒有檢視；它在有檢視的前端中可用，例如 HobbyCAD 視窗。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1465"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="54"/>
+        <source>Usage: update [status|check|json]
+       update channel [releases|prereleases|nightly]
+       update auto [off|at_start|daily]</source>
+        <translation>用法: update [status|check|json]
+       update channel [releases|prereleases|nightly]
+       update auto [off|at_start|daily]</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1492"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="57"/>
+        <source>Update channel: %1.</source>
+        <translation>更新頻道：%1。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1493"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="58"/>
+        <source>Automatic update check: %1.</source>
+        <translation>自動檢查更新：%1。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1512"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="59"/>
+        <source>commit unknown</source>
+        <translation>提交未知</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1513"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="60"/>
+        <source>commit %1</source>
+        <translation>提交 %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1514"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="61"/>
+        <source>modified</source>
+        <translation>已修改</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1515"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="62"/>
+        <source>This build: HobbyCAD %1 (%2).</source>
+        <translation>此組建：HobbyCAD %1 (%2)。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1516"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="63"/>
+        <source>Channel: %1; automatic check: %2.</source>
+        <translation>頻道：%1；自動檢查：%2。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1526"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="64"/>
+        <source>For this computer: %1</source>
+        <translation>適用於此電腦：%1</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1528"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="65"/>
+        <source>Install it with the system&apos;s package manager.</source>
+        <translation>請使用系統的套件管理員安裝。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1530"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="66"/>
+        <source>Release page: %1</source>
+        <translation>發行頁面：%1</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="1532"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="67"/>
+        <source>Last checked: %1.</source>
+        <translation>上次檢查：%1。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="3287"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="130"/>
         <source>  start (%1, %2)</source>
         <translation>  起點  (%1, %2)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="3108"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="116"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="3289"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="131"/>
         <source>  end   (%1, %2)</source>
         <translation>  終點  (%1, %2)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="3110"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="117"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="3291"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="132"/>
         <source>  apex  (%1, %2)   (where the end tangents meet; not a stored point)</source>
         <translation>  頂點  (%1, %2)   （兩端切線的交點；不是儲存的點）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="3113"/>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="119"/>
+        <location filename="../../src/hobbycad/cli/cliengine.cpp" line="3294"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="134"/>
         <source>Change rho: conic %1 rho &lt;r&gt;. Editing a handle makes it a plain bezier.</source>
         <translation>變更 rho：conic %1 rho &lt;r&gt;。編輯控制桿會使其變成一般的貝茲曲線。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="121"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="136"/>
         <source>elliptical</source>
         <translation>橢圓</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="122"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="137"/>
         <source>parabolic</source>
         <translation>拋物線</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/cli_translator.cpp" line="123"/>
+        <location filename="../../src/hobbycad/cli_translator.cpp" line="138"/>
         <source>hyperbolic</source>
         <translation>雙曲線</translation>
     </message>
@@ -322,32 +477,32 @@ Examples:
 <context>
     <name>hobbycad</name>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="117"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="127"/>
         <source>HobbyCAD Projects (*.hcad)</source>
         <translation>HobbyCAD 專案 (*.hcad)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="119"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="129"/>
         <source>BREP Files (*.brep *.brp)</source>
         <translation>BREP 檔案 (*.brep *.brp)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="121"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="131"/>
         <source>All Files (*)</source>
         <translation>所有檔案 (*)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="123"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="133"/>
         <source>HobbyCAD Projects (*.hcad);;BREP Files (*.brep *.brp);;All Files (*)</source>
         <translation>HobbyCAD 專案 (*.hcad);;BREP 檔案 (*.brep *.brp);;所有檔案 (*)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="127"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="137"/>
         <source>HobbyCAD Projects (*.hcad);;All Files (*)</source>
         <translation>HobbyCAD 專案 (*.hcad);;所有檔案 (*)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="129"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="139"/>
         <source>HobbyCAD Projects (*.hcad);;BREP Files (*.brep *.brp)</source>
         <translation>HobbyCAD 專案 (*.hcad);;BREP 檔案 (*.brep *.brp)</translation>
     </message>
@@ -355,22 +510,22 @@ Examples:
 <context>
     <name>hobbycad::AboutDialog</name>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="36"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="37"/>
         <source>About HobbyCAD</source>
         <translation>關於 HobbyCAD</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="187"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="208"/>
         <source>Close</source>
         <translation>關閉</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="72"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="73"/>
         <source>OpenGL Information</source>
         <translation>OpenGL 資訊</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="64"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="65"/>
         <source>Open-source parametric 3D CAD for hobbyists.
 
 License: GPL 3.0 (only)
@@ -381,109 +536,125 @@ https://github.com/ayourk/HobbyCAD</source>
 https://github.com/ayourk/HobbyCAD</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="75"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="76"/>
         <source>OpenGL Version:</source>
         <translation>OpenGL 版本：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="78"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="79"/>
         <source>GLSL Version:</source>
         <translation>GLSL 版本：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="81"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="82"/>
         <source>Renderer:</source>
         <translation>算圖器：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="84"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="85"/>
         <source>Vendor:</source>
         <translation>供應商：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="96"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="97"/>
         <source>Context Creation:</source>
         <translation>環境建立：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="113"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="109"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="127"/>
         <source>(unknown)</source>
         <translation>（未知）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="101"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="102"/>
         <source>Dependencies and Platform</source>
         <translation>相依項目與平台</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="104"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="114"/>
+        <source>modified</source>
+        <translation>已修改</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="115"/>
+        <source>Commit:</source>
+        <translation>提交：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="118"/>
         <source>Qt:</source>
         <translation>Qt：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="110"/>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="113"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="124"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="127"/>
         <source>OpenCASCADE:</source>
         <translation>OpenCASCADE：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="127"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="141"/>
         <source>  (recovers from solver faults)</source>
         <translation>  （可從求解器故障中復原）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="129"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="143"/>
         <source>  (reports solver faults, cannot recover)</source>
         <translation>  （回報求解器故障，但無法復原）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="131"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="145"/>
         <source>  (stock: a solver fault ends the process)</source>
         <translation>  （標準：求解器故障會結束處理程序）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="133"/>
-        <source>Solver (libslvs):</source>
-        <translation>求解器 (libslvs):</translation>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="148"/>
+        <source>Solver (%1):</source>
+        <translation>求解器 (%1):</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="137"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="153"/>
         <source>nlohmann/json:</source>
         <translation>nlohmann/json:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="142"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="160"/>
+        <source>libcurl:</source>
+        <translation>libcurl：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="163"/>
         <source>libwebp:</source>
         <translation>libwebp:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="147"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="168"/>
         <source>stb_image:</source>
         <translation>stb_image:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="152"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="173"/>
         <source>EGL:</source>
         <translation>EGL:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="162"/>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="166"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="183"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="187"/>
         <source>Compiler:</source>
         <translation>編譯器：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="157"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="178"/>
         <source>CMake:</source>
         <translation>CMake：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="172"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="193"/>
         <source>OS:</source>
         <translation>作業系統：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="177"/>
+        <location filename="../../src/hobbycad/gui/aboutdialog.cpp" line="198"/>
         <source>Host Info:</source>
         <translation>主機資訊：</translation>
     </message>
@@ -1178,17 +1349,17 @@ Do you want to remove it from &quot;%2&quot; and assign it here?</source>
         <translation>貼上</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/clipanel.cpp" line="344"/>
-        <source>Warning: 3D viewport commands are not available in Sketch Mode. Finish or discard the sketch first.</source>
-        <translation>警告：草圖模式下無法使用三維視埠命令。請先完成或捨棄草圖。</translation>
+        <location filename="../../src/hobbycad/gui/clipanel.cpp" line="361"/>
+        <source>(remote)</source>
+        <translation>（遠端）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/clipanel.cpp" line="348"/>
-        <source>Warning: No 3D viewport available. 3D viewport commands only work in Full Mode.</source>
-        <translation>警告：沒有可用的三維視埠。三維視埠命令僅在完整模式下有效。</translation>
+        <location filename="../../src/hobbycad/gui/clipanel.cpp" line="371"/>
+        <source>Exit and quit are not available to other programs; HobbyCAD stays open.</source>
+        <translation>其他程式無法使用結束；HobbyCAD 會保持開啟。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/hobbycad/gui/clipanel.cpp" line="482"/>
+        <location filename="../../src/hobbycad/gui/clipanel.cpp" line="489"/>
         <source>-- %n more line(s); press Space, or resize --</source>
         <translation>
             <numerusform>-- 還有 %n 行；按空白鍵或調整大小 --</numerusform>
@@ -1259,6 +1430,14 @@ Do you want to remove it from &quot;%2&quot; and assign it here?</source>
         <location filename="../../src/hobbycad/gui/colorpicker.cpp" line="307"/>
         <source>Grad</source>
         <translation>百分度</translation>
+    </message>
+</context>
+<context>
+    <name>hobbycad::CommandAccess</name>
+    <message>
+        <location filename="../../src/hobbycad/gui/commandaccess.cpp" line="74"/>
+        <source>HobbyCAD has no command panel open to run commands in.</source>
+        <translation>HobbyCAD 沒有開啟可執行命令的命令面板。</translation>
     </message>
 </context>
 <context>
@@ -2118,872 +2297,942 @@ Do you want to remove it from &quot;%2&quot; and assign it here?</source>
     </message>
     <message>
         <location filename="../../src/libhobbycad/commands.cpp" line="528"/>
+        <source>Check for Updates</source>
+        <comment>help.checkUpdates</comment>
+        <translation>檢查更新</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="530"/>
+        <source>Check for &amp;Updates...</source>
+        <comment>help.checkUpdates</comment>
+        <translation>檢查更新(&amp;U)...</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="532"/>
+        <source>Ask the release feed whether a newer HobbyCAD is published. Nothing is downloaded or installed.</source>
+        <comment>help.checkUpdates</comment>
+        <translation>向發行來源查詢是否已發行較新版本的 HobbyCAD。不會下載或安裝任何內容。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="538"/>
         <source>Command Search</source>
         <comment>global.commandSearch</comment>
         <translation>命令搜尋</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="534"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="544"/>
         <source>Sketch</source>
         <comment>menu.sketch</comment>
         <translation>草圖</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="536"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="546"/>
         <source>S&amp;ketch</source>
         <comment>menu.sketch</comment>
         <translation>草圖(&amp;K)</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="538"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="548"/>
         <source>Select</source>
         <comment>sketch.select</comment>
         <translation>選取</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="544"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="554"/>
         <source>Create</source>
         <comment>group.sketch.create</comment>
         <translation>建立</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="545"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="555"/>
         <source>Create geometry</source>
         <comment>group.sketch.create</comment>
         <translation>建立幾何</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="551"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="561"/>
         <source>Line</source>
         <comment>sketch.line</comment>
         <translation>直線</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="552"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="562"/>
         <source>&amp;Line</source>
         <comment>sketch.line</comment>
         <translation>線(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="553"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="563"/>
         <source>Draw line</source>
         <comment>sketch.line</comment>
         <translation>繪製直線</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="559"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="569"/>
         <source>Rectangle</source>
         <comment>sketch.rectangle</comment>
         <translation>矩形</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="561"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="571"/>
         <source>&amp;Rectangle</source>
         <comment>sketch.rectangle</comment>
         <translation>矩形(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="562"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="572"/>
         <source>Draw rectangle</source>
         <comment>sketch.rectangle</comment>
         <translation>繪製矩形</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="570"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="580"/>
         <source>Circle</source>
         <comment>sketch.circle</comment>
         <translation>圓</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="572"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="582"/>
         <source>&amp;Circle</source>
         <comment>sketch.circle</comment>
         <translation>圓(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="574"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="584"/>
         <source>Draw circle</source>
         <comment>sketch.circle</comment>
         <translation>繪製圓</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="579"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="589"/>
         <source>Arc</source>
         <comment>sketch.arc</comment>
         <translation>圓弧</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="580"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="590"/>
         <source>&amp;Arc</source>
         <comment>sketch.arc</comment>
         <translation>弧(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="581"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="591"/>
         <source>Draw arc</source>
         <comment>sketch.arc</comment>
         <translation>繪製圓弧</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="586"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="596"/>
         <source>Spline</source>
         <comment>sketch.spline</comment>
         <translation>雲形線</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="587"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="597"/>
         <source>Draw a Bezier or Catmull-Rom spline</source>
         <comment>sketch.spline</comment>
         <translation>繪製貝茲或 Catmull-Rom 雲形線</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="595"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="605"/>
         <source>Polygon</source>
         <comment>sketch.polygon</comment>
         <translation>多邊形</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="597"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="607"/>
         <source>Draw polygon</source>
         <comment>sketch.polygon</comment>
         <translation>繪製多邊形</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="602"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="612"/>
         <source>Slot</source>
         <comment>sketch.slot</comment>
         <translation>槽</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="603"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="613"/>
         <source>Draw slot</source>
         <comment>sketch.slot</comment>
         <translation>繪製槽</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="608"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="618"/>
         <source>Ellipse</source>
         <comment>sketch.ellipse</comment>
         <translation>橢圓</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="610"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="620"/>
         <source>&amp;Ellipse</source>
         <comment>sketch.ellipse</comment>
         <translation>橢圓(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="612"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="622"/>
         <source>Draw ellipse</source>
         <comment>sketch.ellipse</comment>
         <translation>繪製橢圓</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="618"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="628"/>
         <source>Point</source>
         <comment>sketch.point</comment>
         <translation>點</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="619"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="629"/>
         <source>&amp;Point</source>
         <comment>sketch.point</comment>
         <translation>點(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="621"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="631"/>
         <source>Place point</source>
         <comment>sketch.point</comment>
         <translation>放置點</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="626"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="636"/>
         <source>Two Point</source>
         <comment>sketch.line.twoPoint</comment>
         <translation>兩點</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="633"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="643"/>
         <source>Tangent</source>
         <comment>sketch.line.tangent</comment>
         <translation>相切</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="639"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="649"/>
         <source>Construction</source>
         <comment>sketch.line.construction</comment>
         <translation>建構</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="648"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="658"/>
         <source>Corner to Corner</source>
         <comment>sketch.rectangle.corner</comment>
         <translation>角到角</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="658"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="668"/>
         <source>Center</source>
         <comment>sketch.rectangle.center</comment>
         <translation>中心</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="664"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="674"/>
         <source>3-Point (Angled)</source>
         <comment>sketch.rectangle.threePoint</comment>
         <translation>三點（傾斜）</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="673"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="683"/>
         <source>Parallelogram</source>
         <comment>sketch.rectangle.parallelogram</comment>
         <translation>平行四邊形</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="682"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="692"/>
         <source>Center + Radius</source>
         <comment>sketch.circle.centerRadius</comment>
         <translation>中心 + 半徑</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="691"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="701"/>
         <source>2-Point (Diameter)</source>
         <comment>sketch.circle.twoPoint</comment>
         <translation>兩點（直徑）</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="700"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="710"/>
         <source>3-Point</source>
         <comment>sketch.circle.threePoint</comment>
         <translation>三點</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="709"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="719"/>
         <source>Tangent to 2</source>
         <comment>sketch.circle.twoTangent</comment>
         <translation>與 2 個相切</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="718"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="728"/>
         <source>Tangent to 3</source>
         <comment>sketch.circle.threeTangent</comment>
         <translation>與 3 個相切</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="727"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="737"/>
         <source>Center + Start + End</source>
         <comment>sketch.arc.centerStartEnd</comment>
         <translation>中心 + 起點 + 終點</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="736"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="746"/>
         <source>Start + End + Radius</source>
         <comment>sketch.arc.startEndRadius</comment>
         <translation>起點 + 終點 + 半徑</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="746"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="756"/>
         <source>Tangent</source>
         <comment>sketch.arc.tangent</comment>
         <translation>相切</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="753"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="763"/>
         <source>3-Point</source>
         <comment>sketch.arc.threePoint</comment>
         <translation>三點</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="759"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="769"/>
         <source>Cubic Bezier</source>
         <comment>sketch.spline.cubicBezier</comment>
         <translation>三次貝茲</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="763"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="773"/>
         <source>&amp;Cubic Bezier</source>
         <comment>sketch.spline.cubicBezier</comment>
         <translation>三次貝茲(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="772"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="782"/>
         <source>Catmull-Rom</source>
         <comment>sketch.spline.catmullRom</comment>
         <translation>Catmull-Rom</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="776"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="786"/>
         <source>&amp;Catmull-Rom Spline</source>
         <comment>sketch.spline.catmullRom</comment>
         <translation>Catmull-Rom 雲形線(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="785"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="795"/>
         <source>Rational Bezier</source>
         <comment>sketch.spline.rational</comment>
         <translation>有理貝茲</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="789"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="799"/>
         <source>&amp;Rational Bezier</source>
         <comment>sketch.spline.rational</comment>
         <translation>有理貝茲(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="798"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="808"/>
         <source>Conic Arc (Rho)</source>
         <comment>sketch.spline.conic</comment>
         <translation>圓錐曲線弧 (Rho)</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="802"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="812"/>
         <source>Conic Arc (Rh&amp;o)</source>
         <comment>sketch.spline.conic</comment>
         <translation>圓錐曲線弧 (Rho)(&amp;O)</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="811"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="821"/>
         <source>Inscribed</source>
         <comment>sketch.polygon.inscribed</comment>
         <translation>內接</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="820"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="830"/>
         <source>Circumscribed</source>
         <comment>sketch.polygon.circumscribed</comment>
         <translation>外切</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="829"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="839"/>
         <source>Freeform</source>
         <comment>sketch.polygon.freeform</comment>
         <translation>自由形狀</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="838"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="848"/>
         <source>Center to Center</source>
         <comment>sketch.slot.centerToCenter</comment>
         <translation>中心到中心</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="847"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="857"/>
         <source>Overall Length</source>
         <comment>sketch.slot.overall</comment>
         <translation>總長度</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="856"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="866"/>
         <source>Arc Slot (Radius)</source>
         <comment>sketch.slot.arcRadius</comment>
         <translation>弧形槽（半徑）</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="865"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="875"/>
         <source>Arc Slot (Ends)</source>
         <comment>sketch.slot.arcEnds</comment>
         <translation>弧形槽（端點）</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="874"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="884"/>
         <source>Center + Axes</source>
         <comment>sketch.ellipse.centerAxes</comment>
         <translation>中心 + 軸</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="883"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="893"/>
         <source>3-Point</source>
         <comment>sketch.ellipse.threePoint</comment>
         <translation>三點</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="892"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="902"/>
         <source>Elliptical Arc</source>
         <comment>sketch.ellipse.arc</comment>
         <translation>橢圓弧</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="901"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="911"/>
         <source>Span + Rise Elliptical Arc</source>
         <comment>sketch.ellipse.spanRise</comment>
         <translation>跨度 + 矢高橢圓弧</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="910"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="920"/>
         <source>Corner Elliptical Arc</source>
         <comment>sketch.ellipse.corner</comment>
         <translation>角點橢圓弧</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="919"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="929"/>
         <source>Endpoints Elliptical Arc</source>
         <comment>sketch.ellipse.endpoints</comment>
         <translation>端點橢圓弧</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="929"/>
-        <source>Dimension</source>
-        <comment>group.sketch.constrain</comment>
-        <translation>標註</translation>
-    </message>
-    <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="933"/>
-        <source>Add dimension</source>
-        <comment>group.sketch.constrain</comment>
-        <translation>新增標註</translation>
-    </message>
-    <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="940"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="949"/>
         <source>Dimension</source>
         <comment>sketch.dimension</comment>
         <translation>標註</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="942"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="951"/>
         <source>Add dimension</source>
         <comment>sketch.dimension</comment>
         <translation>新增標註</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="948"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="957"/>
         <source>Constraint</source>
         <comment>sketch.constraint</comment>
         <translation>約束</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="949"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="958"/>
         <source>Add constraint</source>
         <comment>sketch.constraint</comment>
         <translation>新增約束</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="957"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="966"/>
         <source>Text</source>
         <comment>sketch.text</comment>
         <translation>文字</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="958"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="967"/>
         <source>Add text</source>
         <comment>sketch.text</comment>
         <translation>新增文字</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="964"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="973"/>
         <source>Trim</source>
         <comment>group.sketch.modify</comment>
         <translation>修剪</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="965"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="974"/>
         <source>Trim entity at intersections</source>
         <comment>group.sketch.modify</comment>
-        <translation>在交點處修剪實體</translation>
-    </message>
-    <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="971"/>
-        <source>Trim</source>
-        <comment>sketch.trim</comment>
-        <translation>修剪</translation>
-    </message>
-    <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="972"/>
-        <source>Trim entity at intersections</source>
-        <comment>sketch.trim</comment>
         <translation>在交點處修剪實體</translation>
     </message>
     <message>
         <location filename="../../src/libhobbycad/commands.cpp" line="980"/>
+        <source>Trim</source>
+        <comment>sketch.trim</comment>
+        <translation>修剪</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="981"/>
+        <source>Trim entity at intersections</source>
+        <comment>sketch.trim</comment>
+        <translation>在交點處修剪實體</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="989"/>
         <source>Extend</source>
         <comment>sketch.extend</comment>
         <translation>延伸</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="981"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="990"/>
         <source>Extend entity to nearest intersection</source>
         <comment>sketch.extend</comment>
         <translation>將實體延伸到最近的交點</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="989"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="998"/>
         <source>Split</source>
         <comment>sketch.split</comment>
         <translation>分割</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="990"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="999"/>
         <source>Split entity at intersections</source>
         <comment>sketch.split</comment>
         <translation>在交點處分割實體</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="998"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1007"/>
         <source>Offset</source>
         <comment>sketch.offset</comment>
         <translation>偏移</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1000"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1009"/>
         <source>Offset geometry</source>
         <comment>sketch.offset</comment>
         <translation>偏移幾何</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1005"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1014"/>
         <source>Fillet</source>
         <comment>sketch.fillet</comment>
         <translation>圓角</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1007"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1016"/>
         <source>Fillet corners</source>
         <comment>sketch.fillet</comment>
         <translation>圓角化轉角</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1012"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1021"/>
         <source>Chamfer</source>
         <comment>sketch.chamfer</comment>
         <translation>倒角</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1014"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1023"/>
         <source>Chamfer corners</source>
         <comment>sketch.chamfer</comment>
         <translation>倒角轉角</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1020"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1029"/>
         <source>Move</source>
         <comment>sketch.transform.move</comment>
         <translation>移動</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1021"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1030"/>
         <source>Move the selected geometry</source>
         <comment>sketch.transform.move</comment>
         <translation>移動所選幾何圖形</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1030"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1039"/>
         <source>Rotate</source>
         <comment>sketch.transform.rotate</comment>
         <translation>旋轉</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1031"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1040"/>
         <source>Rotate the selected geometry</source>
         <comment>sketch.transform.rotate</comment>
         <translation>旋轉所選幾何圖形</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1040"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1049"/>
         <source>Scale</source>
         <comment>sketch.transform.scale</comment>
         <translation>縮放</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1041"/>
-        <source>Scale the selected geometry</source>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1050"/>
+        <source>Scale the selected geometry with the wheel. Ctrl: width only. Alt: height only. Shift: finer steps. Click or Enter applies, Esc cancels.</source>
         <comment>sketch.transform.scale</comment>
-        <translation>縮放所選幾何圖形</translation>
+        <translation>用滾輪縮放所選幾何圖形。Ctrl：僅寬度。Alt：僅高度。Shift：更細的步長。點擊或 Enter 套用，Esc 取消。</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1050"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1094"/>
+        <source>Pattern the selected geometry. With a rectangular or path pattern selected, the wheel changes its spacing. Ctrl: across only. Alt: down only. Shift: finer steps.</source>
+        <comment>sketch.pattern</comment>
+        <translation>用所選幾何圖形建立陣列。選取矩形陣列或路徑陣列時，滾輪可改變其間距。Ctrl：僅橫向。Alt：僅縱向。Shift：更細的步長。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1117"/>
+        <source>Radial Mirror</source>
+        <comment>sketch.radialMirrorPattern</comment>
+        <translation>徑向鏡像</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1119"/>
+        <source>Mirror the selection across the arcs and rays of a cell around a center you click. With deformation on, the default, neighbors bend to meet along the arcs.</source>
+        <comment>sketch.radialMirrorPattern</comment>
+        <translation>以點擊的中心為圓心，沿單元的圓弧和射線鏡像所選內容。啟用變形時（預設），相鄰單元會彎曲並沿圓弧相接。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1135"/>
+        <source>Create a rectangular pattern. Select one and roll the wheel to change its spacing. Ctrl: across only. Alt: down only. Shift: finer steps.</source>
+        <comment>sketch.rectPattern</comment>
+        <translation>建立矩形陣列。選取後滾動滾輪可改變間距。Ctrl：僅橫向。Alt：僅縱向。Shift：更細的步長。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1174"/>
+        <source>Repeat along construction geometry. Select one and roll the wheel to change its spacing. Shift: finer steps.</source>
+        <comment>sketch.pathPattern</comment>
+        <translation>沿建構幾何圖形重複。選取後滾動滾輪可改變間距。Shift：更細的步長。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1061"/>
         <source>Mirror</source>
         <comment>sketch.transform.mirror</comment>
         <translation>鏡射</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1051"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="942"/>
+        <source>Constraint</source>
+        <comment>group.sketch.constrain</comment>
+        <translation>約束</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="944"/>
+        <source>Add constraint</source>
+        <comment>group.sketch.constrain</comment>
+        <translation>新增約束</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1062"/>
         <source>Mirror the selected geometry</source>
         <comment>sketch.transform.mirror</comment>
         <translation>鏡射所選幾何圖形</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1060"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1071"/>
         <source>Copy</source>
         <comment>sketch.transform.copy</comment>
         <translation>複製</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1061"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1072"/>
         <source>Copy the selected geometry</source>
         <comment>sketch.transform.copy</comment>
         <translation>複製所選幾何圖形</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1069"/>
-        <source>Rect Pattern</source>
-        <comment>group.sketch.pattern</comment>
-        <translation>矩形陣列</translation>
-    </message>
-    <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1073"/>
-        <source>Rect
-Pattern</source>
-        <comment>group.sketch.pattern</comment>
-        <translation>矩形
-陣列</translation>
-    </message>
-    <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1077"/>
-        <source>Create rectangular pattern</source>
-        <comment>group.sketch.pattern</comment>
-        <translation>建立矩形陣列</translation>
-    </message>
-    <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1083"/>
-        <source>Rect Pattern</source>
-        <comment>sketch.rectPattern</comment>
-        <translation>矩形陣列</translation>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1086"/>
+        <source>Tools</source>
+        <comment>group.sketch.tools</comment>
+        <translation>工具</translation>
     </message>
     <message>
         <location filename="../../src/libhobbycad/commands.cpp" line="1087"/>
-        <source>Create rectangular pattern</source>
-        <comment>sketch.rectPattern</comment>
-        <translation>建立矩形陣列</translation>
+        <source>Text, scale and projection</source>
+        <comment>group.sketch.tools</comment>
+        <translation>文字、縮放和投影</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1095"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1093"/>
+        <source>Pattern</source>
+        <comment>sketch.pattern</comment>
+        <translation>陣列</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1105"/>
+        <source>Mirror Pattern</source>
+        <comment>sketch.mirrorPattern</comment>
+        <translation>鏡像陣列</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1107"/>
+        <source>Mirror the selection as a driven pattern of one</source>
+        <comment>sketch.mirrorPattern</comment>
+        <translation>將所選內容鏡像為僅含一個實例的從動陣列</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1131"/>
+        <source>Rect Pattern</source>
+        <comment>sketch.rectPattern</comment>
+        <translation>矩形陣列</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1146"/>
         <source>Circ Pattern</source>
         <comment>sketch.circPattern</comment>
         <translation>環形陣列</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1099"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1150"/>
         <source>Create circular pattern</source>
         <comment>sketch.circPattern</comment>
         <translation>建立環形陣列</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1108"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1160"/>
+        <source>Arc Pattern</source>
+        <comment>sketch.arcPattern</comment>
+        <translation>圓弧陣列</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1162"/>
+        <source>Repeat along a construction arc</source>
+        <comment>sketch.arcPattern</comment>
+        <translation>沿建構圓弧重複</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1172"/>
+        <source>Path Pattern</source>
+        <comment>sketch.pathPattern</comment>
+        <translation>路徑陣列</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1186"/>
         <source>Projection</source>
         <comment>sketch.project</comment>
         <translation>投影</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1109"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1187"/>
         <source>Project geometry from other sketches</source>
         <comment>sketch.project</comment>
         <translation>從其他草圖投影幾何</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1117"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1195"/>
         <source>3D</source>
         <comment>sketch.toggle3d</comment>
         <translation>3D</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1118"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1196"/>
         <source>Toggle 3D sketch mode</source>
         <comment>sketch.toggle3d</comment>
         <translation>切換 3D 草圖模式</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1125"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1203"/>
         <source>Flip</source>
         <comment>sketch.flip</comment>
         <translation>翻轉</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1126"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1204"/>
         <source>Draw from the far side of the plane (heads/tails)</source>
         <comment>sketch.flip</comment>
         <translation>從平面的另一側繪製（正面/反面）</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1134"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1212"/>
         <source>Finish Sketch</source>
         <comment>sketch.finish</comment>
         <translation>完成草圖</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1135"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1213"/>
         <source>Finish editing the sketch</source>
         <comment>sketch.finish</comment>
         <translation>完成草圖編輯</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1141"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1219"/>
         <source>Curvature Comb</source>
         <comment>sketch.curvatureComb</comment>
         <translation>曲率梳</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1147"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1225"/>
         <source>Rotate Canvas CCW</source>
         <comment>sketch.rotateCCW</comment>
         <translation>畫布逆時針旋轉</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1153"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1231"/>
         <source>Rotate Canvas CW</source>
         <comment>sketch.rotateCW</comment>
         <translation>畫布順時針旋轉</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1159"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1237"/>
         <source>Reset Canvas Rotation</source>
         <comment>sketch.rotateReset</comment>
         <translation>重設畫布旋轉</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1165"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1243"/>
         <source>Toggle Construction Mode</source>
         <comment>sketch.construction</comment>
         <translation>切換建構模式</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1172"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1250"/>
         <source>Toggle Grid</source>
         <comment>sketch.toggleGrid</comment>
         <translation>切換格線</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1176"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1254"/>
         <source>Constraints</source>
         <comment>menu.constraints</comment>
         <translation>約束</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1177"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1255"/>
         <source>C&amp;onstraints</source>
         <comment>menu.constraints</comment>
         <translation>約束(&amp;O)</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1182"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1260"/>
         <source>Coincident</source>
         <comment>sketch.constrain.coincident</comment>
         <translation>重合</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1189"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1267"/>
         <source>Horizontal</source>
         <comment>sketch.constrain.horizontal</comment>
         <translation>水平</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1196"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1274"/>
         <source>Vertical</source>
         <comment>sketch.constrain.vertical</comment>
         <translation>垂直</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1203"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1281"/>
         <source>Parallel</source>
         <comment>sketch.constrain.parallel</comment>
         <translation>平行</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1210"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1288"/>
         <source>Perpendicular</source>
         <comment>sketch.constrain.perpendicular</comment>
         <translation>互相垂直</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1217"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1295"/>
         <source>Tangent</source>
         <comment>sketch.constrain.tangent</comment>
         <translation>相切</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1224"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1302"/>
         <source>Curvature (G2)</source>
         <comment>sketch.constrain.curvature</comment>
         <translation>曲率 (G2)</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1232"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1310"/>
         <source>Equal</source>
         <comment>sketch.constrain.equal</comment>
         <translation>相等</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1236"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1314"/>
         <source>Midpoint</source>
         <comment>sketch.constrain.midpoint</comment>
         <translation>中點</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1243"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1321"/>
         <source>Concentric</source>
         <comment>sketch.constrain.concentric</comment>
         <translation>同心</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1250"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1328"/>
         <source>Collinear</source>
         <comment>sketch.constrain.collinear</comment>
         <translation>共線</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1257"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1335"/>
         <source>Point on Spline</source>
         <comment>sketch.constrain.pointOnSpline</comment>
         <translation>雲形線上的點</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1264"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1342"/>
         <source>Tangent Angle</source>
         <comment>sketch.constrain.tangentAngle</comment>
         <translation>切線角度</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1271"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1349"/>
         <source>Symmetric</source>
         <comment>sketch.constrain.symmetric</comment>
         <translation>對稱</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1278"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1356"/>
         <source>Angle (2 lines)</source>
         <comment>sketch.constrain.angleTwoLines</comment>
         <translation>角度（2 條線）</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1284"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1362"/>
         <source>Fix / Unfix</source>
         <comment>sketch.constrain.fix</comment>
         <translation>固定 / 解除固定</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1290"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1368"/>
         <source>Auto Constrain</source>
         <comment>sketch.constrain.auto</comment>
         <translation>自動約束</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1298"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1376"/>
         <source>Sketch</source>
         <comment>group.design.sketch</comment>
         <translation>草圖</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1299"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1377"/>
         <source>Create a 2D sketch</source>
         <comment>group.design.sketch</comment>
         <translation>建立二維草圖</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1305"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1383"/>
         <source>Sketch</source>
         <comment>design.sketch</comment>
         <translation>草圖</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1306"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1384"/>
         <source>Create sketch on a plane</source>
         <comment>design.sketch</comment>
         <translation>在平面上建立草圖</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1313"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1391"/>
         <source>Sketch on Face</source>
         <comment>design.sketchOnFace</comment>
         <translation>在面上草圖</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1317"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1395"/>
         <source>Sketch on
 Face</source>
         <comment>design.sketchOnFace</comment>
@@ -2991,31 +3240,31 @@ Face</source>
 草圖</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1321"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1399"/>
         <source>Create sketch on existing face</source>
         <comment>design.sketchOnFace</comment>
         <translation>在既有面上建立草圖</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1329"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1407"/>
         <source>Plane</source>
         <comment>group.design.plane</comment>
         <translation>平面</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1330"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1408"/>
         <source>Create construction plane</source>
         <comment>group.design.plane</comment>
         <translation>建立建構平面</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1336"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1414"/>
         <source>Construction Plane</source>
         <comment>design.constructionPlane</comment>
         <translation>建構平面</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1340"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1418"/>
         <source>Construction
 Plane</source>
         <comment>design.constructionPlane</comment>
@@ -3023,43 +3272,43 @@ Plane</source>
 平面</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1344"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1422"/>
         <source>Create a construction plane</source>
         <comment>design.constructionPlane</comment>
         <translation>建立建構平面</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1352"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1430"/>
         <source>Solid</source>
         <comment>group.design.solid</comment>
         <translation>實體</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1353"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1431"/>
         <source>Create solid geometry</source>
         <comment>group.design.solid</comment>
         <translation>建立實體幾何</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1359"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1437"/>
         <source>Extrude</source>
         <comment>design.extrude</comment>
         <translation>擠出</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1360"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1438"/>
         <source>Extrude to add material</source>
         <comment>design.extrude</comment>
         <translation>擠出以增加材料</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1369"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1447"/>
         <source>Cut Extrude</source>
         <comment>design.cutExtrude</comment>
         <translation>擠出切除</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1371"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1449"/>
         <source>Cut
 Extrude</source>
         <comment>design.cutExtrude</comment>
@@ -3067,31 +3316,31 @@ Extrude</source>
 切除</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1372"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1450"/>
         <source>Extrude to remove material</source>
         <comment>design.cutExtrude</comment>
         <translation>擠出以移除材料</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1380"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1458"/>
         <source>Revolve</source>
         <comment>design.revolve</comment>
         <translation>旋轉</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1381"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1459"/>
         <source>Revolve to add material</source>
         <comment>design.revolve</comment>
         <translation>旋轉以增加材料</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1390"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1468"/>
         <source>Cut Revolve</source>
         <comment>design.cutRevolve</comment>
         <translation>旋轉切除</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1392"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1470"/>
         <source>Cut
 Revolve</source>
         <comment>design.cutRevolve</comment>
@@ -3099,31 +3348,31 @@ Revolve</source>
 切除</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1393"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1471"/>
         <source>Revolve to remove material</source>
         <comment>design.cutRevolve</comment>
         <translation>旋轉以移除材料</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1401"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1479"/>
         <source>Loft</source>
         <comment>design.loft</comment>
         <translation>疊層拉伸</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1402"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1480"/>
         <source>Loft to add material</source>
         <comment>design.loft</comment>
         <translation>疊層拉伸以增加材料</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1410"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1488"/>
         <source>Cut Loft</source>
         <comment>design.cutLoft</comment>
         <translation>疊層切除</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1412"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1490"/>
         <source>Cut
 Loft</source>
         <comment>design.cutLoft</comment>
@@ -3131,31 +3380,31 @@ Loft</source>
 切除</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1413"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1491"/>
         <source>Loft to remove material</source>
         <comment>design.cutLoft</comment>
         <translation>疊層拉伸以移除材料</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1421"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1499"/>
         <source>Sweep</source>
         <comment>design.sweep</comment>
         <translation>掃掠</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1422"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1500"/>
         <source>Sweep to add material</source>
         <comment>design.sweep</comment>
         <translation>掃掠以增加材料</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1431"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1509"/>
         <source>Cut Sweep</source>
         <comment>design.cutSweep</comment>
         <translation>掃掠切除</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1433"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1511"/>
         <source>Cut
 Sweep</source>
         <comment>design.cutSweep</comment>
@@ -3163,127 +3412,127 @@ Sweep</source>
 切除</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1434"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1512"/>
         <source>Sweep to remove material</source>
         <comment>design.cutSweep</comment>
         <translation>掃掠以移除材料</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1442"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1520"/>
         <source>Box</source>
         <comment>design.box</comment>
         <translation>長方體</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1444"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1522"/>
         <source>Create a box</source>
         <comment>design.box</comment>
         <translation>建立長方體</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1450"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1528"/>
         <source>Cylinder</source>
         <comment>design.cylinder</comment>
         <translation>圓柱體</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1451"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1529"/>
         <source>Create a cylinder</source>
         <comment>design.cylinder</comment>
         <translation>建立圓柱體</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1459"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1537"/>
         <source>Sphere</source>
         <comment>design.sphere</comment>
         <translation>球體</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1461"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1539"/>
         <source>Create a sphere</source>
         <comment>design.sphere</comment>
         <translation>建立球體</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1466"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1544"/>
         <source>Torus</source>
         <comment>design.torus</comment>
         <translation>環面</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1468"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1546"/>
         <source>Create a torus</source>
         <comment>design.torus</comment>
         <translation>建立環面</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1473"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1551"/>
         <source>Coil</source>
         <comment>design.coil</comment>
         <translation>螺旋</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1474"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1552"/>
         <source>Create a coil/helix</source>
         <comment>design.coil</comment>
         <translation>建立螺旋/螺旋線</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1482"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1560"/>
         <source>Pipe</source>
         <comment>design.pipe</comment>
         <translation>管路</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1483"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1561"/>
         <source>Create a pipe along a path</source>
         <comment>design.pipe</comment>
         <translation>沿路徑建立管路</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1492"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1570"/>
         <source>Fillet</source>
         <comment>group.design.fillet</comment>
         <translation>圓角</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1493"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1571"/>
         <source>Round or bevel edges</source>
         <comment>group.design.fillet</comment>
         <translation>對邊進行圓角或倒角</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1499"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1577"/>
         <source>Fillet</source>
         <comment>design.fillet</comment>
         <translation>圓角</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1501"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1579"/>
         <source>Round edges</source>
         <comment>design.fillet</comment>
         <translation>圓角化邊</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1506"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1584"/>
         <source>Chamfer</source>
         <comment>design.chamfer</comment>
         <translation>倒角</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1508"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1586"/>
         <source>Bevel edges</source>
         <comment>design.chamfer</comment>
         <translation>倒角化邊</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1514"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1592"/>
         <source>Simple Hole</source>
         <comment>group.design.hole</comment>
         <translation>簡單孔</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1516"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1594"/>
         <source>Simple
 Hole</source>
         <comment>group.design.hole</comment>
@@ -3291,19 +3540,19 @@ Hole</source>
 孔</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1517"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1595"/>
         <source>Create a simple hole</source>
         <comment>group.design.hole</comment>
         <translation>建立簡單孔</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1523"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1601"/>
         <source>Simple Hole</source>
         <comment>design.hole</comment>
         <translation>簡單孔</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1525"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1603"/>
         <source>Simple
 Hole</source>
         <comment>design.hole</comment>
@@ -3311,88 +3560,88 @@ Hole</source>
 孔</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1526"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1604"/>
         <source>Create a simple hole</source>
         <comment>design.hole</comment>
         <translation>建立簡單孔</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1535"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1613"/>
         <source>Counterbore</source>
         <comment>design.counterbore</comment>
         <translation>沉孔</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1536"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1614"/>
         <source>Counter-
 bore</source>
         <comment>design.counterbore</comment>
         <translation>沉孔</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1540"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1618"/>
         <source>Create a counterbore hole</source>
         <comment>design.counterbore</comment>
         <translation>建立沉孔</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1549"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1627"/>
         <source>Countersink</source>
         <comment>design.countersink</comment>
         <translation>埋頭孔</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1550"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1628"/>
         <source>Counter-
 sink</source>
         <comment>design.countersink</comment>
         <translation>埋頭孔</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1554"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1632"/>
         <source>Create a countersink hole</source>
         <comment>design.countersink</comment>
         <translation>建立埋頭孔</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1562"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1640"/>
         <source>Threaded Hole</source>
         <comment>design.threadedHole</comment>
         <translation>螺紋孔</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1566"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1644"/>
         <source>Threaded
 Hole</source>
         <comment>design.threadedHole</comment>
         <translation>螺紋孔</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1570"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1648"/>
         <source>Create a threaded hole</source>
         <comment>design.threadedHole</comment>
         <translation>建立螺紋孔</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1578"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1656"/>
         <source>Move</source>
         <comment>group.design.move</comment>
         <translation>移動</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1579"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1657"/>
         <source>Transform objects</source>
         <comment>group.design.move</comment>
         <translation>變換物件</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1585"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1663"/>
         <source>Move/Copy</source>
         <comment>design.move</comment>
         <translation>移動/複製</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1587"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1665"/>
         <source>Move/
 Copy</source>
         <comment>design.move</comment>
@@ -3400,79 +3649,79 @@ Copy</source>
 複製</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1588"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1666"/>
         <source>Move or copy objects</source>
         <comment>design.move</comment>
         <translation>移動或複製物件</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1596"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1674"/>
         <source>Align</source>
         <comment>design.align</comment>
         <translation>對齊</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1598"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1676"/>
         <source>Align objects</source>
         <comment>design.align</comment>
         <translation>對齊物件</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1604"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1682"/>
         <source>Mirror</source>
         <comment>group.design.mirror</comment>
         <translation>鏡射</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1605"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1683"/>
         <source>Mirror or pattern objects</source>
         <comment>group.design.mirror</comment>
         <translation>鏡射或陣列物件</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1611"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1689"/>
         <source>Mirror</source>
         <comment>design.mirror</comment>
         <translation>鏡射</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1612"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1690"/>
         <source>Mirror bodies or features</source>
         <comment>design.mirror</comment>
         <translation>鏡射實體或特徵</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1620"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1698"/>
         <source>Pattern</source>
         <comment>design.pattern</comment>
         <translation>陣列</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1621"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1699"/>
         <source>Create rectangular or circular pattern</source>
         <comment>design.pattern</comment>
         <translation>建立矩形或環形陣列</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1630"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1708"/>
         <source>Params</source>
         <comment>group.design.params</comment>
         <translation>參數</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1631"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1709"/>
         <source>Manage parameters</source>
         <comment>group.design.params</comment>
         <translation>管理參數</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1637"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1715"/>
         <source>Change Parameters</source>
         <comment>design.parameters</comment>
         <translation>變更參數</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1641"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1719"/>
         <source>Change
 Parameters</source>
         <comment>design.parameters</comment>
@@ -3480,139 +3729,139 @@ Parameters</source>
 參數</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1645"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1723"/>
         <source>Edit document parameters</source>
         <comment>design.parameters</comment>
         <translation>編輯文件參數</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1651"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1729"/>
         <source>Joint</source>
         <comment>design.joint</comment>
         <translation>接頭</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1654"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1732"/>
         <source>Measure</source>
         <comment>design.measure</comment>
         <translation>測量</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1657"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1735"/>
         <source>Toggle Visibility</source>
         <comment>design.toggleVisibility</comment>
         <translation>切換可見性</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1663"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1741"/>
         <source>Rotate Up (continuous)</source>
         <comment>nav.rotateUp</comment>
         <translation>向上旋轉（連續）</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1669"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1747"/>
         <source>Rotate Down (continuous)</source>
         <comment>nav.rotateDown</comment>
         <translation>向下旋轉（連續）</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1675"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1753"/>
         <source>Set Rotation Axis to X</source>
         <comment>nav.axisX</comment>
         <translation>將旋轉軸設為 X</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1681"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1759"/>
         <source>Set Rotation Axis to Y</source>
         <comment>nav.axisY</comment>
         <translation>將旋轉軸設為 Y</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1687"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1765"/>
         <source>Set Rotation Axis to Z</source>
         <comment>nav.axisZ</comment>
         <translation>將旋轉軸設為 Z</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1693"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1771"/>
         <source>Snap Rotate Left 90°</source>
         <comment>nav.rotateLeft</comment>
         <translation>向左貼齊旋轉 90°</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1699"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1777"/>
         <source>Snap Rotate Right 90°</source>
         <comment>nav.rotateRight</comment>
         <translation>向右貼齊旋轉 90°</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1706"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1784"/>
         <source>Rotate View</source>
         <comment>viewport.rotate</comment>
         <translation>旋轉檢視</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1709"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1787"/>
         <source>Pan View</source>
         <comment>viewport.pan</comment>
         <translation>平移檢視</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1712"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1790"/>
         <source>Zoom View</source>
         <comment>viewport.zoom</comment>
         <translation>縮放檢視</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1774"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1852"/>
         <source>Global</source>
         <comment>context.global</comment>
         <translation>全域</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1777"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1855"/>
         <source>File</source>
         <comment>context.file</comment>
         <translation>檔案</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1780"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1858"/>
         <source>Edit</source>
         <comment>context.edit</comment>
         <translation>編輯</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1783"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1861"/>
         <source>View</source>
         <comment>context.view</comment>
         <translation>檢視</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1786"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1864"/>
         <source>Construct</source>
         <comment>context.construct</comment>
         <translation>建構</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1789"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1867"/>
         <source>Sketch</source>
         <comment>context.sketch</comment>
         <translation>草圖</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1792"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1870"/>
         <source>Design</source>
         <comment>context.design</comment>
         <translation>設計</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1795"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1873"/>
         <source>Navigation</source>
         <comment>context.nav</comment>
         <translation>導覽</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/commands.cpp" line="1798"/>
+        <location filename="../../src/libhobbycad/commands.cpp" line="1876"/>
         <source>Viewport</source>
         <comment>context.viewport</comment>
         <translation>視埠</translation>
@@ -4327,73 +4576,88 @@ Your name is shown exactly as typed, in every language.</source>
     <name>hobbycad::DiagnosticDialog</name>
     <message>
         <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="24"/>
-        <source>OpenGL Diagnostic (Reduced Mode)</source>
-        <translation>OpenGL 診斷（精簡模式）</translation>
+        <source>Reduced Mode</source>
+        <translation>精簡模式</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="31"/>
-        <source>&lt;b&gt;OpenGL 3.3 or higher is required for the 3D viewport but was not detected.&lt;/b&gt;&lt;br&gt;&lt;br&gt;HobbyCAD is running in Reduced Mode. File operations, geometry tools, and scripting work normally, but the 3D viewport is disabled.</source>
-        <translation>&lt;b&gt;三維視埠需要 OpenGL 3.3 或更高版本，但未偵測到。&lt;/b&gt;&lt;br&gt;&lt;br&gt;HobbyCAD 正在精簡模式下執行。檔案操作、幾何工具與指令碼功能正常，但三維視埠已停用。</translation>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="36"/>
+        <source>&lt;b&gt;Reduced Mode was requested (HOBBYCAD_REDUCED_MODE=1).&lt;/b&gt;</source>
+        <translation>&lt;b&gt;已要求精簡模式（HOBBYCAD_REDUCED_MODE=1）。&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="40"/>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="38"/>
+        <source>&lt;b&gt;The 3D viewport could not start on this system.&lt;/b&gt;&lt;br&gt;%1</source>
+        <translation>&lt;b&gt;無法在這個系統上啟動 3D 檢視區。&lt;/b&gt;&lt;br&gt;%1</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="41"/>
+        <source>&lt;b&gt;The 3D viewport could not start on this system.&lt;/b&gt;</source>
+        <translation>&lt;b&gt;無法在這個系統上啟動 3D 檢視區。&lt;/b&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="45"/>
+        <source>HobbyCAD is running in Reduced Mode. Sketching, the model, file operations and the command line work normally; only the 3D viewport is off.</source>
+        <translation>HobbyCAD 正在以精簡模式執行。草圖、模型、檔案操作和命令列都正常運作；只有 3D 檢視區是關閉的。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="52"/>
         <source>&lt;b&gt;Detected Graphics Information:&lt;/b&gt;</source>
         <translation>&lt;b&gt;偵測到的圖形資訊：&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="52"/>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="64"/>
         <source>Copy to Clipboard</source>
         <translation>複製到剪貼簿</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="55"/>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="67"/>
         <source>Copied!</source>
         <translation>已複製！</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="66"/>
-        <source>&lt;i&gt;Tip: Check that your GPU drivers are up to date. On Linux, verify with: glxinfo | grep &quot;OpenGL version&quot;&lt;/i&gt;</source>
-        <translation>&lt;i&gt;提示：請確認 GPU 驅動程式為最新版本。在 Linux 上可用以下命令驗證：glxinfo | grep &quot;OpenGL version&quot;&lt;/i&gt;</translation>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="79"/>
+        <source>&lt;i&gt;Tip: Check that your graphics driver is installed and up to date. On Linux, glxinfo -B shows which driver is in use.&lt;/i&gt;</source>
+        <translation>&lt;i&gt;提示：請確認圖形驅動程式已安裝且為最新版本。在 Linux 上，glxinfo -B 會顯示正在使用的驅動程式。&lt;/i&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="76"/>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="126"/>
+        <source>Graphics Driver Guidance:</source>
+        <translation>圖形驅動程式指引：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="133"/>
+        <source>NVIDIA GPU detected. Install or update the NVIDIA driver; the open-source nouveau driver may not provide what the viewport needs.</source>
+        <translation>偵測到 NVIDIA GPU。請安裝或更新 NVIDIA 驅動程式；開放原始碼的 nouveau 驅動程式可能無法提供檢視區所需的功能。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="138"/>
+        <source>AMD GPU detected. Install or update its driver; on Linux, make sure the Mesa radeonsi driver is in use rather than a software fallback.</source>
+        <translation>偵測到 AMD GPU。請安裝或更新其驅動程式；在 Linux 上，請確認使用的是 Mesa radeonsi 驅動程式，而不是軟體替代。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="142"/>
+        <source>Intel GPU detected. Install or update its driver; on Linux, make sure the Mesa iris or i965 driver is in use rather than a software fallback.</source>
+        <translation>偵測到 Intel GPU。請安裝或更新其驅動程式；在 Linux 上，請確認使用的是 Mesa iris 或 i965 驅動程式，而不是軟體替代。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="146"/>
+        <source>No GPU driver was identified. A remote session, a virtual machine or a missing graphics driver is the usual cause.</source>
+        <translation>未辨識到 GPU 驅動程式。常見原因是遠端工作階段、虛擬機器或缺少圖形驅動程式。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="90"/>
         <source>Don&apos;t show this again</source>
         <translation>不再顯示</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="81"/>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="95"/>
         <source>Continue in Reduced Mode</source>
         <translation>以精簡模式繼續</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="86"/>
+        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="100"/>
         <source>Exit</source>
         <translation>結束</translation>
-    </message>
-    <message>
-        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="112"/>
-        <source>GPU Upgrade Guidance:</source>
-        <translation>GPU 升級建議：</translation>
-    </message>
-    <message>
-        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="118"/>
-        <source>NVIDIA GPU detected. OpenGL 3.3 is supported by GeForce 8000 series and newer. Update to the latest NVIDIA proprietary driver for best results.</source>
-        <translation>偵測到 NVIDIA GPU。GeForce 8000 系列及更新型號支援 OpenGL 3.3。建議更新到最新的 NVIDIA 專有驅動程式以獲得最佳效果。</translation>
-    </message>
-    <message>
-        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="124"/>
-        <source>AMD GPU detected. OpenGL 3.3 is supported by Radeon HD 2000 series and newer. On Linux, both the Mesa (radeonsi) and AMDGPU-PRO drivers support OpenGL 3.3+.</source>
-        <translation>偵測到 AMD GPU。Radeon HD 2000 系列及更新型號支援 OpenGL 3.3。在 Linux 上，Mesa（radeonsi）與 AMDGPU-PRO 驅動程式均支援 OpenGL 3.3+。</translation>
-    </message>
-    <message>
-        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="130"/>
-        <source>Intel GPU detected. OpenGL 3.3 is supported by HD Graphics 4000 (Ivy Bridge, 2012) and newer. On Linux, ensure the Mesa i965 or iris driver is active.</source>
-        <translation>偵測到 Intel GPU。HD Graphics 4000（Ivy Bridge，2012）及更新型號支援 OpenGL 3.3。在 Linux 上，請確認 Mesa i965 或 iris 驅動程式處於啟用狀態。</translation>
-    </message>
-    <message>
-        <location filename="../../src/hobbycad/gui/reduced/diagnosticdialog.cpp" line="136"/>
-        <source>GPU vendor not recognized. OpenGL 3.3 requires a GPU from approximately 2008 or newer. Please check your GPU specifications and driver version.</source>
-        <translation>未辨識 GPU 供應商。OpenGL 3.3 需要大約 2008 年或更新的 GPU。請檢查 GPU 規格與驅動程式版本。</translation>
     </message>
 </context>
 <context>
@@ -4559,218 +4823,227 @@ Your name is shown exactly as typed, in every language.</source>
 <context>
     <name>hobbycad::FullModeWindow</name>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="504"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="545"/>
         <source>Axis: X</source>
         <translation>軸：X</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="511"/>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="616"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="195"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="666"/>
         <source>Axis: %1</source>
         <translation>軸：%1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="749"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="804"/>
         <source>Name</source>
         <translation>名稱</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1465"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1720"/>
         <source>Extrude</source>
         <translation>擠出</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1499"/>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1527"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1754"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1782"/>
         <source>Revolve</source>
         <translation>旋轉</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="755"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="810"/>
         <source>Type</source>
         <translation>類型</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="776"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="831"/>
         <source>XY</source>
         <translation>XY</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="777"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="832"/>
         <source>XZ</source>
         <translation>XZ</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="778"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="833"/>
         <source>YZ</source>
         <translation>YZ</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="779"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="834"/>
         <source>Custom</source>
         <translation>自訂</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="794"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="849"/>
         <source>Offset</source>
         <translation>偏移</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="201"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="256"/>
         <source>Tangent Arc</source>
         <translation>相切圓弧</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="202"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="164"/>
+        <source>Software rendering</source>
+        <translation>軟體算繪</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="165"/>
+        <source>No hardware-accelerated OpenGL is available, so the 3D viewport runs on the software renderer. It works, but expect it to be slower.</source>
+        <translation>沒有可用的硬體加速 OpenGL，因此 3D 檢視區以軟體算繪器執行。可以正常運作，但速度會較慢。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="257"/>
         <source>There are no lines or rectangles to create a tangent arc from.
 Please draw a line or rectangle first.</source>
         <translation>沒有可用於建立相切圓弧的直線或矩形。
 請先繪製一條直線或矩形。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="220"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="275"/>
         <source>Tangent Line</source>
         <translation>切線</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="221"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="276"/>
         <source>There are no circles or arcs to create a tangent line from.
 Please draw a circle or arc first.</source>
         <translation>沒有可用於建立切線的圓或圓弧。
 請先繪製一個圓或圓弧。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="702"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="757"/>
         <source>Plane %1</source>
         <translation>平面 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="732"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="787"/>
         <source>Construction plane &apos;%1&apos; created</source>
         <translation>已建立建構平面 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="759"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="814"/>
         <source>Offset from Origin</source>
         <translation>從原點偏移</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="762"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="817"/>
         <source>Offset from Plane</source>
         <translation>從平面偏移</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="765"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="820"/>
         <source>Angled</source>
         <translation>傾斜</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="773"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="828"/>
         <source>Base Plane</source>
         <translation>基準平面</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="787"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="842"/>
         <source>Reference Plane</source>
         <translation>參考平面</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="789"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="844"/>
         <source>(none)</source>
         <translation>（無）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="795"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="850"/>
         <source>%1 mm</source>
         <translation>%1 mm</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="801"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="856"/>
         <source>Primary Rotation</source>
         <translation>主旋轉</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="804"/>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="816"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="859"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="871"/>
         <source>X</source>
         <translation>X</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="805"/>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="817"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="860"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="872"/>
         <source>Y</source>
         <translation>Y</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="806"/>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="818"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="861"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="873"/>
         <source>Z</source>
         <translation>Z</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="808"/>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="820"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="863"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="875"/>
         <source>%1° around %2</source>
         <translation>繞 %2 旋轉 %1°</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="814"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="869"/>
         <source>Secondary Rotation</source>
         <translation>次旋轉</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="829"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="884"/>
         <source>Roll</source>
         <translation>滾轉</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="830"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="885"/>
         <source>%1°</source>
         <translation>%1°</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="837"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="892"/>
         <source>Center (Absolute)</source>
         <translation>中心（絕對）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="838"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="893"/>
         <source>(%1, %2, %3) mm</source>
         <translation>(%1, %2, %3) mm</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="855"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="910"/>
         <source>Visible</source>
         <translation>可見</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="856"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="911"/>
         <source>Yes</source>
         <translation>是</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="856"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="911"/>
         <source>No</source>
         <translation>否</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="844"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="899"/>
         <source>Center (Relative)</source>
         <translation>中心（相對）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="846"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="901"/>
         <source>Relative To</source>
         <translation>相對於</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="849"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="904"/>
         <source>Base plane</source>
         <translation>基準平面</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1287"/>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1314"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1320"/>
         <source>The 3D viewport is unavailable.
 
 Sketching and file operations still work.</source>
@@ -4779,93 +5052,231 @@ Sketching and file operations still work.</source>
 草圖繪製和檔案操作仍可正常使用。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1297"/>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1321"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1324"/>
         <source>Reduced Mode: 3D viewport stopped</source>
         <translation>精簡模式: 3D 檢視區已停止</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1298"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1325"/>
         <source>The 3D viewport failed during this session and was switched off. Sketching and file operations continue; details are in the crash log.</source>
         <translation>3D 檢視區在本次工作階段中發生錯誤並已關閉。草圖繪製與檔案操作可繼續進行；詳情請見當機記錄。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1322"/>
-        <source>The 3D viewport failed during this session and was switched off. Details are in the crash log.</source>
-        <translation>3D 檢視區在本次工作階段中失敗並被關閉。詳情見當機記錄。</translation>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1450"/>
+        <source>Software Rendering</source>
+        <translation>軟體算繪</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1370"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1451"/>
+        <source>This installation has no software OpenGL renderer. Install HobbyCAD again with its software OpenGL component to use it.</source>
+        <translation>此安裝不含軟體 OpenGL 算繪器。如需使用，請重新安裝 HobbyCAD 並選取軟體 OpenGL 元件。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1457"/>
+        <source>Restart HobbyCAD?</source>
+        <translation>重新啟動 HobbyCAD？</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1458"/>
+        <source>On Windows the software renderer starts with HobbyCAD. Restart HobbyCAD now to use it?</source>
+        <translation>在 Windows 上，軟體算繪器會隨 HobbyCAD 啟動而載入。現在重新啟動 HobbyCAD 以使用它？</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1460"/>
+        <source>The project stays open; you are asked about unsaved changes first. Choose Later to switch the next time HobbyCAD starts.</source>
+        <translation>專案保持開啟；會先詢問未儲存的變更。選擇「稍後」則在下次啟動 HobbyCAD 時切換。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1463"/>
+        <source>Restart Now</source>
+        <translation>立即重新啟動</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1464"/>
+        <source>Later</source>
+        <translation>稍後</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1474"/>
+        <source>Only a software OpenGL renderer (%1) is available, and software rendering is not allowed: &quot;viewport software on&quot; or Preferences allows it.</source>
+        <translation>只有軟體 OpenGL 算繪器 (%1) 可用，但不允許軟體算繪：&quot;viewport software on&quot; 或偏好設定可以允許。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1477"/>
+        <source>It is not running (it failed to start, or was turned off); &quot;viewport retry&quot; tries again.</source>
+        <translation>它沒有執行（啟動失敗或已關閉）；&quot;viewport retry&quot; 會重試。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1484"/>
+        <source>The 3D viewport is already running.</source>
+        <translation>3D 檢視區已在執行。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1490"/>
+        <source>Starting the 3D viewport again; &quot;viewport&quot; reports whether it came up.</source>
+        <translation>正在重新啟動 3D 檢視區；&quot;viewport&quot; 會回報它是否已啟動。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1508"/>
+        <source>The 3D viewport has not started yet; it starts when it is shown.</source>
+        <translation>3D 檢視區尚未啟動；它會在顯示時啟動。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1516"/>
+        <source>3D camera: zoom %1%, looking at (%2, %3, %4) from direction (%5, %6, %7)</source>
+        <translation>3D 攝影機：縮放 %1%，從方向 (%5, %6, %7) 看向 (%2, %3, %4)</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1523"/>
+        <source>3D camera zoomed to %1%.</source>
+        <translation>3D 攝影機已縮放到 %1%。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1526"/>
+        <source>3D camera fitted to the model.</source>
+        <translation>3D 攝影機已符合模型。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1529"/>
+        <source>3D camera centered on (%1, %2, %3).</source>
+        <translation>3D 攝影機已置中於 (%1, %2, %3)。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1532"/>
+        <source>3D camera centered on the origin.</source>
+        <translation>3D 攝影機已置中於原點。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1536"/>
+        <source>The 3D camera turns around an axis: rotate x|y|z &lt;degrees&gt;.</source>
+        <translation>3D 攝影機繞軸旋轉：rotate x|y|z &lt;degrees&gt;。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1538"/>
+        <source>3D camera rotated %1 degrees around %2.</source>
+        <translation>3D 攝影機已繞 %2 旋轉 %1 度。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1542"/>
+        <source>3D camera back to its starting view.</source>
+        <translation>3D 攝影機已回到起始檢視。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1550"/>
+        <source>No sketch is open in the window to look at.</source>
+        <translation>視窗中沒有開啟的草圖可供正對。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1552"/>
+        <source>3D camera square onto the sketch&apos;s plane.</source>
+        <translation>3D 攝影機已正對草圖平面。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1555"/>
+        <source>Flip is a sketch view operation; use &quot;sketch camera flip&quot;.</source>
+        <translation>flip 是草圖檢視操作；請使用 &quot;sketch camera flip&quot;。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1625"/>
         <source>That reference depends on this plane; a loop is not allowed.</source>
         <translation>該參考依賴此平面；不允許形成迴圈。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1394"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1649"/>
         <source>This plane no longer exists.</source>
         <translation>此平面已不存在。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1399"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1654"/>
         <source>Not applied: that reference already depends on this plane, which would make a loop.</source>
         <translation>未套用：該參考已依賴此平面，這會形成迴圈。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1413"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1668"/>
         <source>Applied. Undo reverses it.</source>
         <translation>已套用。復原可將其還原。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1414"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1669"/>
         <source>Construction plane &apos;%1&apos; updated</source>
         <translation>建構平面「%1」已更新</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1486"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1741"/>
         <source>Extrude Failed</source>
         <translation>擠出失敗</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1487"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1742"/>
         <source>Extrusion failed: %1</source>
         <translation>擠出失敗：%1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1484"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1739"/>
         <source>Extrude %1</source>
         <translation>擠出 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1494"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1377"/>
+        <source>Try Software Rendering</source>
+        <translation>試用軟體算繪</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1427"/>
+        <source>The 3D viewport is off: only a software OpenGL renderer is available, and software rendering is not allowed.
+
+It works, but slowly. Sketching and file operations still work.</source>
+        <translation>3D 檢視區已關閉：只有軟體 OpenGL 算繪器可用，且未允許軟體算繪。
+
+可以使用，但速度較慢。草圖繪製與檔案操作仍可正常使用。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1432"/>
+        <source>3D viewport off</source>
+        <translation>3D 檢視區已關閉</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1433"/>
+        <source>Only a software OpenGL renderer (%1) is available, and software rendering is not allowed. Turn on &quot;Allow software OpenGL rendering&quot; in Preferences to use it.</source>
+        <translation>只有軟體 OpenGL 算繪器（%1）可用，且未允許軟體算繪。如需使用，請在偏好設定中開啟 &quot;允許軟體 OpenGL 算繪&quot;。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1545"/>
+        <source>3D camera set to the &quot;%1&quot; view.</source>
+        <translation>3D 攝影機已設為 &quot;%1&quot; 檢視。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1749"/>
         <source>Extrusion completed</source>
         <translation>擠出完成</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1510"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1765"/>
         <source>Line %1</source>
         <translation>直線 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1528"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1783"/>
         <source>Please select a construction line for the axis.</source>
         <translation>請為軸選取一條建構線。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1539"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1794"/>
         <source>Revolve Failed</source>
         <translation>旋轉失敗</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1540"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1795"/>
         <source>Revolution failed: %1</source>
         <translation>旋轉失敗：%1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1537"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1792"/>
         <source>Revolve %1</source>
         <translation>迴轉 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1547"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1802"/>
         <source>Revolution completed</source>
         <translation>旋轉完成</translation>
     </message>
@@ -4873,12 +5284,12 @@ Sketching and file operations still work.</source>
 <context>
     <name>hobbycad::MainWindow</name>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="261"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="332"/>
         <source>Recover Unsaved Work</source>
         <translation>復原未儲存的工作</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="245"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="316"/>
         <source>HobbyCAD did not exit cleanly last time.
 
 A recovery copy of your project was saved.</source>
@@ -4887,184 +5298,184 @@ A recovery copy of your project was saved.</source>
 已儲存您專案的復原副本。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="285"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="356"/>
         <source>Open Recovery Copy</source>
         <translation>開啟復原副本</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="287"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="358"/>
         <source>Ignore for Now</source>
         <translation>暫時忽略</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="315"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="389"/>
         <source>Recovered project from the last session</source>
         <translation>已復原上次工作階段的專案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="337"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="411"/>
         <source>Recovery Failed</source>
         <translation>復原失敗</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="338"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="412"/>
         <source>Could not open the recovery copy:
 %1</source>
         <translation>無法開啟復原副本：
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1202"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1327"/>
         <source>System Default (English)</source>
         <translation>系統預設（英語）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1203"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1328"/>
         <source>System Default (%1)</source>
         <translation>系統預設（%1）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1211"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1336"/>
         <source>%1 (machine translation)</source>
         <translation>%1（機器翻譯）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1289"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1419"/>
         <source>Ready</source>
         <translation>就緒</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1315"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3298"/>
         <source>OpenGL %1.%2: %3</source>
         <translation>OpenGL %1.%2: %3</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1770"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2056"/>
         <source>Terminal</source>
         <translation>終端機</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1908"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2196"/>
         <source>New document created</source>
         <translation>已建立新文件</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2645"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2933"/>
         <source>Document closed</source>
         <translation>文件已關閉</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2097"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2385"/>
         <source>Opened: %1</source>
         <translation>已開啟：%1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1353"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4279"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1580"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4802"/>
         <source>Project</source>
         <translation>專案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1498"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1725"/>
         <source>Files</source>
         <translation>檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1389"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1616"/>
         <source>mm</source>
         <translation>mm</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1389"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1616"/>
         <source>cm</source>
         <translation>cm</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1389"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1616"/>
         <source>m</source>
         <translation>m</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1389"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1616"/>
         <source>in</source>
         <translation>in</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1389"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1616"/>
         <source>ft</source>
         <translation>ft</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1406"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1633"/>
         <source>Units: %1</source>
         <translation>單位：%1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4334"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4537"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4936"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4854"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5054"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5562"/>
         <source>Origin</source>
         <translation>原點</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4614"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5131"/>
         <source>X Axis</source>
         <translation>X 軸</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4614"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5131"/>
         <source>Y Axis</source>
         <translation>Y 軸</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4297"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4820"/>
         <source>Bodies</source>
         <translation>實體</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4295"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4818"/>
         <source>Sketches</source>
         <translation>草圖</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1497"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1724"/>
         <source>Objects</source>
         <translation>物件</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1581"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4577"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1808"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5094"/>
         <source>Properties</source>
         <translation>屬性</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1605"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1832"/>
         <source>Property</source>
         <translation>屬性</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1605"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4397"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1832"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4913"/>
         <source>Value</source>
         <translation>值</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1746"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2032"/>
         <source>History</source>
         <translation>歷程</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2012"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2300"/>
         <source>Open File</source>
         <translation>開啟檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2069"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2357"/>
         <source>Opened project: %1</source>
         <translation>已開啟專案：%1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2076"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2364"/>
         <source>Could not open project:
 %1
 
@@ -5075,31 +5486,31 @@ A recovery copy of your project was saved.</source>
 %2</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2239"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2527"/>
         <source>Saved project: %1</source>
         <translation>已儲存專案：%1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2231"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2519"/>
         <source>Could not save project:
 %1</source>
         <translation>無法儲存專案：
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2266"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2303"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2554"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2591"/>
         <source>Saved: %1</source>
         <translation>已儲存：%1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2075"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2101"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2363"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2389"/>
         <source>Open Failed</source>
         <translation>開啟失敗</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="248"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="319"/>
         <source>
 
 Project: %1</source>
@@ -5108,37 +5519,37 @@ Project: %1</source>
 專案: %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="251"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="322"/>
         <source>
 Saved: %1</source>
         <translation>
 已儲存: %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="281"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="301"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="352"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="372"/>
         <source>Show Details…</source>
         <translation>顯示詳情…</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="286"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1952"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5186"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="357"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2240"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5812"/>
         <source>Delete</source>
         <translation>刪除</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="301"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="372"/>
         <source>Hide Details…</source>
         <translation>隱藏詳情…</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="327"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="401"/>
         <source>Recovered With Damage</source>
         <translation>已復原但有損壞</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="328"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="402"/>
         <source>The recovery copy opened, but %n sketch problem(s) were found in it.
 
 This is expected after a crash: the emergency save records whatever was in memory at the moment of the fault.</source>
@@ -5149,12 +5560,12 @@ This is expected after a crash: the emergency save records whatever was in memor
         </translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="348"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="422"/>
         <source>Delete Recovery Copy</source>
         <translation>刪除復原副本</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="349"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="423"/>
         <source>Permanently delete the recovered unsaved work?
 
 This cannot be undone.</source>
@@ -5163,408 +5574,465 @@ This cannot be undone.</source>
 此操作無法復原。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="355"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="429"/>
         <source>Deleted the recovery copy</source>
         <translation>已刪除復原副本</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="926"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1049"/>
         <source>Finish or cancel the current entity before changing how clicks are interpreted.</source>
         <translation>在變更點按的解釋方式之前，請先完成或取消目前實體。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3881"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4239"/>
         <source>Finish Sketch</source>
         <translation>完成草圖</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1234"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1364"/>
         <source>Empty sketch</source>
         <translation>空草圖</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1235"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1365"/>
         <source>No geometry yet.</source>
         <translation>尚無幾何圖形。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1241"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1371"/>
         <source>1 degree of freedom</source>
         <translation>1 個自由度</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1242"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1372"/>
         <source>%1 degrees of freedom</source>
         <translation>%1 個自由度</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1243"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1373"/>
         <source>The sketch can still move. Add constraints or dimensions to pin it down.</source>
         <translation>草圖仍可移動。新增約束或標註以將其固定。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1247"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1377"/>
         <source>Fully constrained</source>
         <translation>完全約束</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1249"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1379"/>
         <source>Every degree of freedom is pinned; the sketch has exactly one solution.</source>
         <translation>每個自由度都已固定；草圖恰好有一個解。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1253"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1383"/>
         <source>Over-constrained</source>
         <translation>過約束</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1255"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1385"/>
         <source>The sketch still solves, but some constraints are redundant; they repeat what others already say.</source>
         <translation>草圖仍可求解，但部分約束是冗餘的；它們重複了其他約束已表達的內容。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1259"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1389"/>
         <source>Conflicting constraints</source>
         <translation>衝突的約束</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1261"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1391"/>
         <source>No solution exists: two or more constraints contradict each other. The conflicting ones are drawn in red.</source>
         <translation>不存在解：兩個或更多約束互相矛盾。衝突的約束以紅色繪製。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1265"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1395"/>
         <source>Solver failed</source>
         <translation>求解器失敗</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1267"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1397"/>
         <source>The solver could not produce an answer. The sketch may still be satisfiable; this is not the same as a conflict.</source>
         <translation>求解器無法得出結果。草圖仍可能是可滿足的；這與衝突不同。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1322"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3305"/>
         <source>Reduced Mode</source>
         <translation>精簡模式</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1329"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3312"/>
         <source>The 3D viewport is disabled because the OCCT viewer could not start.</source>
         <translation>由於 OCCT 檢視器無法啟動，3D 檢視區已停用。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1336"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3319"/>
         <source>The 3D viewport is disabled because OpenGL 3.3+ was not detected.</source>
         <translation>由於未偵測到 OpenGL 3.3+，3D 檢視區已停用。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1340"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3323"/>
         <source>File operations and geometry operations still work normally.</source>
         <translation>檔案操作和幾何操作仍可正常運作。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1448"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1675"/>
         <source>Another %1 is already called &apos;%2&apos;.</source>
         <translation>另一個 %1 已命名為「%2」。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1458"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="197"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1471"/>
+        <source>Check for Updates</source>
+        <translation>檢查更新</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="202"/>
+        <source>Open the Release Page</source>
+        <translation>開啟發行頁面</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="202"/>
+        <source>All Releases</source>
+        <translation>所有發行版本</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="232"/>
+        <source>Remote: %1</source>
+        <translation>遠端：%1</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1341"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2002"/>
+        <source>Help</source>
+        <translation>說明</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1461"/>
+        <source>Update available</source>
+        <translation>有可用的更新</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1474"/>
+        <source>Checking for updates…</source>
+        <translation>正在檢查更新…</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1558"/>
+        <source>Command access on</source>
+        <translation>命令存取已開啟</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1560"/>
+        <source>Other programs you run on this computer can run HobbyCAD commands here (through %1). Their commands appear in the Terminal panel. Turn this off in Preferences.</source>
+        <translation>您在這台電腦上執行的程式可以在此執行 HobbyCAD 命令（透過 %1）。它們的命令會顯示在終端機面板中。可在偏好設定中關閉。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1565"/>
+        <source>Command access off</source>
+        <translation>命令存取已關閉</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1685"/>
         <source>This item cannot be renamed.</source>
         <translation>此項目無法重新命名。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1729"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1982"/>
         <source>Options</source>
         <translation>選項</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1938"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2023"/>
+        <source>This tab is a placeholder. It will show help for the tool, panel or command you are using, and the help is not written yet.</source>
+        <translation>此分頁目前只是預留位置。它將顯示您正在使用的工具、面板或命令的說明；說明內容尚未撰寫。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2226"/>
         <source>Open the sketch before calibrating its canvas</source>
         <translation>在校正草圖畫布之前請先開啟草圖</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1953"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2241"/>
         <source>Export</source>
         <translation>匯出</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1954"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2242"/>
         <source>Embed a copy</source>
         <translation>嵌入副本</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1955"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2243"/>
         <source>Link to a project file</source>
         <translation>連結到專案檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1956"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2244"/>
         <source>Editing this</source>
         <translation>正在編輯此項</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1959"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5186"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2247"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5812"/>
         <source>%1 is not implemented yet</source>
         <translation>%1 尚未實作</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1989"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2277"/>
         <source>Link to Project</source>
         <translation>連結到專案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1990"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2278"/>
         <source>Relink &apos;%1&apos;</source>
         <translation>重新連結「%1」</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2003"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2291"/>
         <source>Relinking is not implemented yet (selected: %1)</source>
         <translation>重新連結尚未實作（已選取: %1）</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2065"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2353"/>
         <source>Opened project: %1 (%n sketch(es) not finished)</source>
         <translation>
             <numerusform>已開啟專案: %1 (%n 個草圖未完成)</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2102"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2390"/>
         <source>Could not open file:
 %1</source>
         <translation>無法開啟檔案：
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2202"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2490"/>
         <source>Undo</source>
         <translation>復原</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2203"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2491"/>
         <source>Undo %1</source>
         <translation>復原 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2208"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2496"/>
         <source>Redo</source>
         <translation>重做</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2209"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2497"/>
         <source>Redo %1</source>
         <translation>重做 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2230"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2269"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2306"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2778"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2803"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2518"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2557"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2594"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3066"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3091"/>
         <source>Save Failed</source>
         <translation>儲存失敗</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2270"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2307"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2779"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2804"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2558"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2595"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3067"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3092"/>
         <source>Could not save file:
 %1</source>
         <translation>無法儲存檔案：
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2282"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2786"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2570"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3074"/>
         <source>Save As</source>
         <translation>另存新檔</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2321"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2609"/>
         <source>Import STEP File</source>
         <translation>匯入 STEP 檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2323"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2611"/>
         <source>STEP Files (*.step *.stp *.STEP *.STP);;All Files (*)</source>
         <translation>STEP 檔案 (*.step *.stp *.STEP *.STP);;所有檔案 (*)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2333"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2546"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2621"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2834"/>
         <source>Import Failed</source>
         <translation>匯入失敗</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2334"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2622"/>
         <source>Failed to import STEP file:
 %1</source>
         <translation>匯入 STEP 檔案失敗：
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2347"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2635"/>
         <source>Imported %1 shape(s) from STEP file</source>
         <translation>已從 STEP 檔案匯入 %1 個形狀</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2362"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2650"/>
         <source>Export STEP</source>
         <translation>匯出 STEP</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2363"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2410"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2651"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2698"/>
         <source>No geometry to export.
 Create some geometry first using extrude or other operations.</source>
         <translation>沒有可匯出的幾何。
 請先使用擠出或其他操作建立幾何。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2370"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2658"/>
         <source>Export STEP File</source>
         <translation>匯出 STEP 檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2372"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2660"/>
         <source>STEP Files (*.step);;All Files (*)</source>
         <translation>STEP 檔案 (*.step);;所有檔案 (*)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2388"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2434"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2517"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2626"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5266"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5295"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2676"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2722"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2805"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2914"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5892"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5921"/>
         <source>Export Failed</source>
         <translation>匯出失敗</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2389"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2677"/>
         <source>Failed to export STEP file:
 %1</source>
         <translation>匯出 STEP 檔案失敗：
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2394"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2682"/>
         <source>Exported %1 shape(s) to STEP file</source>
         <translation>已將 %1 個形狀匯出到 STEP 檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2409"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2697"/>
         <source>Export STL</source>
         <translation>匯出 STL</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2417"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2705"/>
         <source>Export STL File</source>
         <translation>匯出 STL 檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2419"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2707"/>
         <source>STL Files (*.stl);;All Files (*)</source>
         <translation>STL 檔案 (*.stl);;所有檔案 (*)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2435"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2723"/>
         <source>Failed to export STL file:
 %1</source>
         <translation>匯出 STL 檔案失敗：
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2439"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2727"/>
         <source>Exported geometry to STL file</source>
         <translation>已將幾何匯出到 STL 檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2475"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2485"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2492"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5255"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2763"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2773"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2780"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5881"/>
         <source>Export DXF</source>
         <translation>匯出 DXF</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2476"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2493"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2583"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2604"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2764"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2781"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2871"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2892"/>
         <source>The sketch is empty. Add some geometry first.</source>
         <translation>草圖是空的。請先新增幾何。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2486"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2597"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2774"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2885"/>
         <source>No sketch available for export.
 Enter sketch mode or select a completed sketch in the timeline.</source>
         <translation>沒有可匯出的草圖。
 請進入草圖模式或在時間軸中選取一個已完成的草圖。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2499"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5258"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2787"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5884"/>
         <source>Export DXF File</source>
         <translation>匯出 DXF 檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2501"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2537"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5259"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2789"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2825"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5885"/>
         <source>DXF Files (*.dxf);;All Files (*)</source>
         <translation>DXF 檔案 (*.dxf);;所有檔案 (*)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2518"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5266"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2806"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5892"/>
         <source>Failed to export DXF file.</source>
         <translation>匯出 DXF 檔案失敗。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2523"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2811"/>
         <source>Exported %1 entities to DXF file</source>
         <translation>已將 %1 個實體匯出到 DXF 檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2530"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2552"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2818"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2840"/>
         <source>Import DXF</source>
         <translation>匯入 DXF</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2531"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2819"/>
         <source>Enter a sketch first. DXF geometry is imported into the active sketch.</source>
         <translation>請先進入草圖。DXF 幾何圖形將匯入使用中草圖。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2536"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2824"/>
         <source>Import DXF File</source>
         <translation>匯入 DXF 檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2547"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2835"/>
         <source>Could not import the DXF file:
 %1</source>
         <translation>無法匯入 DXF 檔案:
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2553"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2841"/>
         <source>No supported geometry was found in the DXF file.</source>
         <translation>在 DXF 檔案中未找到支援的幾何圖形。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2565"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2853"/>
         <source>DXF Imported with Notes</source>
         <translation>匯入 DXF 並附帶備註</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2566"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2854"/>
         <source>Imported %1 entities. Notes:
 
 %2</source>
@@ -5573,186 +6041,186 @@ Enter sketch mode or select a completed sketch in the timeline.</source>
 %2</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2568"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2856"/>
         <source>Imported %1 entities from DXF</source>
         <translation>已從 DXF 匯入 %1 個實體</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2582"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2596"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2603"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5283"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2870"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2884"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2891"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5909"/>
         <source>Export SVG</source>
         <translation>匯出 SVG</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2610"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5286"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2898"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5912"/>
         <source>Export SVG File</source>
         <translation>匯出 SVG 檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2612"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5287"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2900"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5913"/>
         <source>SVG Files (*.svg);;All Files (*)</source>
         <translation>SVG 檔案 (*.svg);;所有檔案 (*)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2627"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5295"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2915"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5921"/>
         <source>Failed to export SVG file.</source>
         <translation>匯出 SVG 檔案失敗。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2632"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2920"/>
         <source>Exported %1 entities to SVG file</source>
         <translation>已將 %1 個實體匯出到 SVG 檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2748"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3036"/>
         <source>Unsaved Changes</source>
         <translation>未儲存的變更</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2749"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3037"/>
         <source>The document has been modified.</source>
         <translation>文件已被修改。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2750"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3038"/>
         <source>Do you want to save your changes?</source>
         <translation>是否要儲存變更？</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2754"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3042"/>
         <source>Close Without Saving</source>
         <translation>不儲存並關閉</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2756"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3044"/>
         <source>Save and Close</source>
         <translation>儲存並關閉</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2758"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3046"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3085"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3448"/>
         <source>Base width dimension</source>
         <translation>基礎寬度尺寸</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3094"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3457"/>
         <source>Base height dimension</source>
         <translation>基礎高度尺寸</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3103"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3466"/>
         <source>Base depth dimension</source>
         <translation>基礎深度尺寸</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3112"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3475"/>
         <source>Default fillet radius</source>
         <translation>預設圓角半徑</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3121"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3484"/>
         <source>Default angle</source>
         <translation>預設角度</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3131"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3494"/>
         <source>Extrude1 distance</source>
         <translation>擠出1 距離</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3140"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3503"/>
         <source>Fillet1 radius (uses &apos;radius&apos; param)</source>
         <translation>圓角1 半徑（使用 &apos;radius&apos; 參數）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3182"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3545"/>
         <source>Circular parameter definition (%1): not applied</source>
         <translation>循環參數定義 (%1): 未套用</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3259"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3622"/>
         <source>Parameters updated</source>
         <translation>參數已更新</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3360"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3723"/>
         <source>Click to select entities, drag to move</source>
         <translation>按一下選取實體，拖曳以移動</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3363"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3726"/>
         <source>Click to start line, click again to end</source>
         <translation>按一下開始畫線，再按一下結束</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3366"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3729"/>
         <source>Click and drag to draw rectangle</source>
         <translation>按住並拖曳以繪製矩形</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3369"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3732"/>
         <source>Click center, drag to set radius</source>
         <translation>按一下圓心，拖曳以設定半徑</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3372"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3735"/>
         <source>Click center, drag to set radius and arc</source>
         <translation>按一下圓心，拖曳以設定半徑與圓弧</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3375"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3738"/>
         <source>Click to place construction point</source>
         <translation>按一下以放置建構點</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3378"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3741"/>
         <source>Click two points or an entity to add dimension</source>
         <translation>按兩個點或一個實體以新增標註</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3381"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3744"/>
         <source>Select entities to add constraints</source>
         <translation>選取實體以新增約束</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3384"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3747"/>
         <source>Select a tool to start drawing</source>
         <translation>選取工具開始繪製</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3395"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4418"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4670"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4993"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3758"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4934"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5187"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5619"/>
         <source>Entities</source>
         <translation>實體</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3488"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3851"/>
         <source>Sketch %1</source>
         <translation>草圖 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3490"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3853"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3530"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3893"/>
         <source>Sketch Cannot Be Finished</source>
         <translation>無法完成草圖</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3533"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3896"/>
         <source>This sketch has %n problem(s), so it is not finished yet.
 
 Fix them, or discard the sketch. Saving still works in the meantime.</source>
@@ -5763,12 +6231,12 @@ Fix them, or discard the sketch. Saving still works in the meantime.</source>
         </translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3543"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3906"/>
         <source>Finishing A Damaged Sketch</source>
         <translation>完成受損的草圖</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3544"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3907"/>
         <source>HOBBYCAD_DEBUG is set, so this sketch is being kept despite %n problem(s).
 
 %1</source>
@@ -5779,823 +6247,1085 @@ Fix them, or discard the sketch. Saving still works in the meantime.</source>
         </translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3559"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3922"/>
         <source>Create %1</source>
         <translation>建立 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3559"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3922"/>
         <source>Edit %1</source>
         <translation>編輯 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3569"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3932"/>
         <source>Sketch &apos;%1&apos; saved with %2 entities</source>
         <translation>草圖 &apos;%1&apos; 已儲存，包含 %2 個實體</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3586"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3949"/>
         <source>Changes to &apos;%1&apos; discarded</source>
         <translation>已捨棄對 &apos;%1&apos; 的變更</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3588"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3951"/>
         <source>Empty sketch discarded</source>
         <translation>已捨棄空草圖</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3590"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3953"/>
         <source>Sketch discarded (%1 entities)</source>
         <translation>已捨棄草圖（%1 個實體）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3600"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3963"/>
         <source>Calibrate Background</source>
         <translation>校正背景</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3601"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3964"/>
         <source>Load a background image before calibrating it.</source>
         <translation>在校正之前請先載入背景影像。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3631"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3994"/>
         <source>Background image calibrated</source>
         <translation>背景影像已校正</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3653"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4016"/>
         <source>Background image removed</source>
         <translation>背景影像已移除</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3850"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4208"/>
         <source>Sketch mode - Draw entities or press Escape to finish</source>
         <translation>草圖模式 - 繪製實體或按 Esc 結束</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3881"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4239"/>
         <source>Save this sketch?</source>
         <translation>儲存此草圖？</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3937"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4290"/>
         <source>Sketch finished</source>
         <translation>草圖已完成</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="3985"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4338"/>
         <source>X: %1  Y: %2</source>
         <translation>X: %1  Y: %2</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4084"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4332"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4370"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4554"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4470"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4852"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4886"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5071"/>
         <source>Type</source>
         <translation>類型</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4604"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4525"/>
+        <source>%1 (not available)</source>
+        <translation>%1（不可用）</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4573"/>
+        <source>Pattern instance</source>
+        <translation>陣列實例</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5121"/>
         <source>One Side (Reverse)</source>
         <translation>單側（反向）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4605"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5122"/>
         <source>Two Sides (Symmetric)</source>
         <translation>雙側（對稱）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4614"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5131"/>
         <source>Sketch Line</source>
         <translation>草圖直線</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4992"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5314"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5434"/>
+        <source>Type %1 or %2.</source>
+        <translation>請輸入 %1 或 %2。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5318"/>
+        <source>That setting cannot be used here.</source>
+        <translation>此設定不能在此處使用。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5333"/>
+        <source>That value cannot be used here.</source>
+        <translation>此處無法使用該值。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5618"/>
         <source>%1 mm</source>
         <translation>%1 mm</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5025"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5651"/>
         <source>Origin cannot be %1</source>
         <translation>原點不能為 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5036"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5662"/>
         <source>Please select a sketch in the timeline first.</source>
         <translation>請先在時間軸中選取一個草圖。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5041"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5667"/>
         <source>Please select a sketch to %1.</source>
         <translation>請選取要%1的草圖。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5047"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5673"/>
         <source>Could not find sketch data.</source>
         <translation>找不到草圖資料。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5054"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5680"/>
         <source>No closed profiles found in the sketch.
 Make sure the sketch contains a closed loop.</source>
         <translation>草圖中未找到封閉輪廓。
 請確認草圖包含封閉迴圈。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5102"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5109"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5173"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5728"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5735"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5799"/>
         <source>Rename to %1</source>
         <translation>重新命名為 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5137"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5763"/>
         <source>edited</source>
         <translation>已編輯</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5140"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5766"/>
         <source>Editing %1 features not yet implemented</source>
         <translation>尚未實作對 %1 特徵的編輯</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5163"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5789"/>
         <source>renamed</source>
         <translation>已重新命名</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5167"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5793"/>
         <source>Rename Feature</source>
         <translation>重新命名特徵</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5167"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5793"/>
         <source>New name:</source>
         <translation>新名稱：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5176"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5802"/>
         <source>Renamed to &apos;%1&apos;</source>
         <translation>已重新命名為 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5181"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5807"/>
         <source>deleted</source>
         <translation>已刪除</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5191"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5817"/>
         <source>Delete Feature</source>
         <translation>刪除特徵</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5192"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5818"/>
         <source>Are you sure you want to delete &apos;%1&apos;?</source>
         <translation>確定要刪除「%1」嗎？</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5197"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5823"/>
         <source>Delete %1</source>
         <translation>刪除 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5200"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5826"/>
         <source>Deleted &apos;%1&apos;</source>
         <translation>已刪除 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5206"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5832"/>
         <source>suppressed</source>
         <translation>已抑制</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5212"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5838"/>
         <source>Suppress %1</source>
         <translation>抑制 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5212"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5838"/>
         <source>Unsuppress %1</source>
         <translation>取消抑制 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5216"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5842"/>
         <source>Suppressed &apos;%1&apos;</source>
         <translation>已抑制 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5216"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5842"/>
         <source>Unsuppressed &apos;%1&apos;</source>
         <translation>已取消抑制 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5228"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5229"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5854"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5855"/>
         <source>Moved &apos;%1&apos;</source>
         <translation>已移動 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5239"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5865"/>
         <source>Rollback cleared - all features active</source>
         <translation>已清除回溯 - 所有特徵均處於作用中</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5241"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5867"/>
         <source>Rolled back to &apos;%1&apos;</source>
         <translation>已回溯到 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5255"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5283"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5881"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5909"/>
         <source>The sketch &apos;%1&apos; is empty.</source>
         <translation>草圖 &apos;%1&apos; 是空的。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5269"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5895"/>
         <source>Exported &apos;%1&apos; (%2 entities) to DXF file</source>
         <translation>已將 &apos;%1&apos;（%2 個實體）匯出到 DXF 檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5298"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5924"/>
         <source>Exported &apos;%1&apos; (%2 entities) to SVG file</source>
         <translation>已將 &apos;%1&apos;（%2 個實體）匯出到 SVG 檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4087"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4389"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4473"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4905"/>
         <source>ID</source>
         <translation>ID</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4091"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4477"/>
         <source>Geometry</source>
         <translation>幾何</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4594"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5111"/>
         <source>Position</source>
         <translation>位置</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4193"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4716"/>
         <source>Center</source>
         <translation>中心</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4381"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4897"/>
         <source>Sweep Angle</source>
         <translation>掃掠角度</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4096"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4483"/>
         <source>Constrained</source>
         <translation>已約束</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4096"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4414"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4408"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4483"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4509"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4930"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5302"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5314"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5422"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5434"/>
         <source>Yes</source>
         <translation>是</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4096"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4414"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4408"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4483"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4509"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4930"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5307"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5314"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5427"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5434"/>
         <source>No</source>
         <translation>否</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4109"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4627"/>
         <source>Group</source>
         <translation>群組</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4123"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4641"/>
         <source>Members</source>
         <translation>成員</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1846"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4131"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2133"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4654"/>
         <source>point</source>
         <translation>點</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1845"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4132"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2132"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4655"/>
         <source>line</source>
         <translation>線</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4133"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4656"/>
         <source>rectangle</source>
         <translation>矩形</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1849"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4135"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2136"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4658"/>
         <source>circle</source>
         <translation>圓</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1850"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4136"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2137"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4659"/>
         <source>arc</source>
         <translation>弧</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1847"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4137"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2134"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4660"/>
         <source>spline</source>
         <translation>雲形線</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1848"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4138"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2135"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4661"/>
         <source>polygon</source>
         <translation>多邊形</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4139"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4662"/>
         <source>slot</source>
         <translation>槽</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1851"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4140"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2138"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4663"/>
         <source>ellipse</source>
         <translation>橢圓</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4134"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4657"/>
         <source>parallelogram</source>
         <translation>平行四邊形</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4141"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4664"/>
         <source>text</source>
         <translation>文字</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4142"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4665"/>
         <source>dimension</source>
         <translation>標註</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4151"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4674"/>
         <source>Click to enter the group and select this member</source>
         <translation>按一下以進入該群組並選取此成員</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4165"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4688"/>
         <source>Click to select this constraint</source>
         <translation>按一下以選取此約束</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4169"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4692"/>
         <source>Locked</source>
         <translation>已鎖定</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4178"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4701"/>
         <source>Geometric center</source>
         <translation>幾何中心</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4182"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4705"/>
         <source>Pivot</source>
         <translation>樞軸</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4184"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4707"/>
         <source>center</source>
         <translation>中心</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4188"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4711"/>
         <source>Type &quot;x, y&quot; to store a pivot on the group, or &quot;center&quot; to follow the geometric center</source>
         <translation>輸入「x, y」以在群組上儲存樞軸，或輸入「center」以跟隨幾何中心</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4191"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4714"/>
         <source>Reset pivot</source>
         <translation>重設樞軸</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4195"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4718"/>
         <source>Drop the stored pivot; the group rotates about its geometric center again (one undo step)</source>
         <translation>捨棄已儲存的樞軸；群組將再次繞其幾何中心旋轉（一個復原步驟）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4279"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4802"/>
         <source>Untitled</source>
         <translation>未命名</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4280"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4803"/>
         <source>File</source>
         <translation>檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4280"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4803"/>
         <source>Not saved yet</source>
         <translation>尚未儲存</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4281"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4804"/>
         <source>Units</source>
         <translation>單位</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4293"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4816"/>
         <source>Contents</source>
         <translation>內容</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4296"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4819"/>
         <source>Features</source>
         <translation>特徵</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4298"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4821"/>
         <source>Planes</source>
         <translation>平面</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4299"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4822"/>
         <source>Parameters</source>
         <translation>參數</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4302"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4826"/>
         <source>Pick a plane, sketch, or feature to see its properties.</source>
         <translation>選擇平面、草圖或特徵以檢視其屬性。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4303"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4827"/>
         <source>Select an item in the Project tree or the timeline.</source>
         <translation>在專案樹或時間軸中選取一項。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4321"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4841"/>
         <source>XY plane</source>
         <translation>XY 平面</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4321"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4841"/>
         <source>+Z</source>
         <translation>+Z</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4321"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4841"/>
         <source>Sketch X = global X, sketch Y = global Y</source>
         <translation>草圖 X = 全域 X，草圖 Y = 全域 Y</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4322"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4842"/>
         <source>XZ plane</source>
         <translation>XZ 平面</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4322"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4842"/>
         <source>+Y</source>
         <translation>+Y</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4322"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4842"/>
         <source>Sketch X = global X, sketch Y = global Z</source>
         <translation>草圖 X = 全域 X，草圖 Y = 全域 Z</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4323"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4843"/>
         <source>YZ plane</source>
         <translation>YZ 平面</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4323"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4843"/>
         <source>+X</source>
         <translation>+X</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4323"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4843"/>
         <source>Sketch X = global Y, sketch Y = global Z</source>
         <translation>草圖 X = 全域 Y，草圖 Y = 全域 Z</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4324"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4844"/>
         <source>Custom plane</source>
         <translation>自訂平面</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4324"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4844"/>
         <source>(derived)</source>
         <translation>（衍生）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4332"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4852"/>
         <source>Origin plane</source>
         <translation>原點平面</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4333"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4853"/>
         <source>Normal</source>
         <translation>法線</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4335"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4855"/>
         <source>Axes</source>
         <translation>軸</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4336"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4668"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4992"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4856"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5185"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5618"/>
         <source>Offset</source>
         <translation>偏移</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4336"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4856"/>
         <source>0 (fixed)</source>
         <translation>0（固定）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4338"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4858"/>
         <source>Sketches here</source>
         <translation>此處的草圖</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4338"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4858"/>
         <source>Completed sketches on this plane</source>
         <translation>此平面上已完成的草圖</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4343"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4680"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4863"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5197"/>
         <source>Actions</source>
         <translation>動作</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4344"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4864"/>
         <source>New sketch</source>
         <translation>新增草圖</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4345"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4865"/>
         <source>Starts a sketch on this plane, the same as the Sketch button while it is selected</source>
         <translation>在此平面上開始草圖，與選取時的「草圖」按鈕相同</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4349"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4869"/>
         <source>Offset or angled: Construct &gt; New Construction Plane.</source>
         <translation>偏移或傾斜：建構 &gt; 新增建構平面。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4602"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5119"/>
         <source>Distance</source>
         <translation>距離</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4612"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5129"/>
         <source>Angle</source>
         <translation>角度</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4658"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5175"/>
         <source>Custom</source>
         <translation>自訂</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4673"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5190"/>
         <source>Groups</source>
         <translation>群組</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4681"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5198"/>
         <source>Edit sketch</source>
         <translation>編輯草圖</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4682"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5199"/>
         <source>Open this sketch in the sketcher</source>
         <translation>在草圖編輯器中開啟此草圖</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4739"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4826"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5256"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5449"/>
         <source>&apos;%1&apos; is not a number or an expression.</source>
         <translation>「%1」既不是數字也不是運算式。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4811"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5401"/>
         <source>&apos;%1&apos; is not a point; use &quot;x, y&quot; (a unit may follow).</source>
         <translation>「%1」不是點；請使用「x, y」（後面可加單位）。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4839"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5329"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5462"/>
         <source>&apos;%1&apos; is not a number.</source>
         <translation>「%1」不是數字。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4743"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5260"/>
         <source>A size must be greater than zero.</source>
         <translation>大小必須大於零。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4764"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5354"/>
         <source>A group needs a name.</source>
         <translation>群組需要一個名稱。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4778"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5368"/>
         <source>&apos;%1&apos; is not a point; use &quot;x, y&quot; or &quot;center&quot;.</source>
         <translation>「%1」不是點；請使用「x, y」或「center」。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4835"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5458"/>
         <source>A radius must be a positive number.</source>
         <translation>半徑必須為正數。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4837"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5460"/>
         <source>A diameter must be a positive number.</source>
         <translation>直徑必須為正數。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4411"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4927"/>
         <source>Mode</source>
         <translation>模式</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4411"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4927"/>
         <source>Driving</source>
         <translation>驅動</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4411"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4927"/>
         <source>Reference</source>
         <translation>參考</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4414"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4930"/>
         <source>Enabled</source>
         <translation>已啟用</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1871"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4114"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4331"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4531"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2158"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4632"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4851"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5048"/>
         <source>Name</source>
         <translation>名稱</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4538"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4563"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5055"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5080"/>
         <source>Sketch</source>
         <translation>草圖</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4539"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5056"/>
         <source>Extrude</source>
         <translation>擠出</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4540"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5057"/>
         <source>Revolve</source>
         <translation>旋轉</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4541"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5058"/>
         <source>Fillet</source>
         <translation>圓角</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4542"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5059"/>
         <source>Chamfer</source>
         <translation>倒角</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4543"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5060"/>
         <source>Hole</source>
         <translation>孔</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4544"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5061"/>
         <source>Mirror</source>
         <translation>鏡射</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4545"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4496"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5062"/>
         <source>Pattern</source>
         <translation>陣列</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4546"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5063"/>
         <source>Box</source>
         <translation>長方體</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4547"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5064"/>
         <source>Cylinder</source>
         <translation>圓柱體</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4548"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5065"/>
         <source>Sphere</source>
         <translation>球體</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4549"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5066"/>
         <source>Move</source>
         <translation>移動</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4550"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4589"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5067"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5106"/>
         <source>Join</source>
         <translation>合併</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4551"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4589"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5068"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5106"/>
         <source>Cut</source>
         <translation>剪下</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4552"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4589"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5069"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5106"/>
         <source>Intersect</source>
         <translation>相交</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4334"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4594"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4854"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5111"/>
         <source>(0, 0, 0)</source>
         <translation>(0, 0, 0)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4564"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5081"/>
         <source>Click to select this sketch</source>
         <translation>按一下以選取此草圖</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4606"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5123"/>
         <source>Direction</source>
         <translation>方向</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4604"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5121"/>
         <source>One Side</source>
         <translation>單側</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4608"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4617"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5125"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5134"/>
         <source>Operation</source>
         <translation>作業</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4589"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5106"/>
         <source>New Body</source>
         <translation>新增實體</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4615"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5132"/>
         <source>Axis</source>
         <translation>軸</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1877"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4658"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2164"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5175"/>
         <source>XY</source>
         <translation>XY</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1877"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4658"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2164"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5175"/>
         <source>XZ</source>
         <translation>XZ</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1877"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4658"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2164"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5175"/>
         <source>YZ</source>
         <translation>YZ</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1876"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4659"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4661"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="2163"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5176"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5178"/>
         <source>Plane</source>
         <translation>平面</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1718"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4155"/>
-        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4671"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="1971"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="4678"/>
+        <location filename="../../src/hobbycad/gui/mainwindow.cpp" line="5188"/>
         <source>Constraints</source>
         <translation>約束</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="58"/>
+        <source>Reduced Mode was requested (HOBBYCAD_REDUCED_MODE=1).</source>
+        <translation>已要求精簡模式 (HOBBYCAD_REDUCED_MODE=1)。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="60"/>
+        <source>Reduced Mode: OpenGL could not start a 3D viewport (%1).</source>
+        <translation>精簡模式：OpenGL 無法啟動 3D 檢視區 (%1)。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="62"/>
+        <source>Reduced Mode: OpenGL could not start a 3D viewport.</source>
+        <translation>精簡模式：OpenGL 無法啟動 3D 檢視區。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="68"/>
+        <source>Mode: %1</source>
+        <translation>模式：%1</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="68"/>
+        <source>Reduced</source>
+        <translation>精簡</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="69"/>
+        <source>Full</source>
+        <translation>完整</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="72"/>
+        <source>an unknown renderer</source>
+        <translation>未知的算繪器</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="74"/>
+        <source>3D viewport: on, rendered by %1 (software)</source>
+        <translation>3D 檢視區：開啟，由 %1 算繪（軟體）</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="75"/>
+        <source>3D viewport: on, rendered by %1</source>
+        <translation>3D 檢視區：開啟，由 %1 算繪</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="77"/>
+        <source>3D viewport: off. %1</source>
+        <translation>3D 檢視區：關閉。%1</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="79"/>
+        <source>Software rendering: allowed</source>
+        <translation>軟體算繪：允許</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="80"/>
+        <source>Software rendering: not allowed</source>
+        <translation>軟體算繪：不允許</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="83"/>
+        <source>Sketch: open in the window, shown in 3D</source>
+        <translation>草圖：在視窗中開啟，以 3D 顯示</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="84"/>
+        <source>Sketch: open in the window, shown in 2D</source>
+        <translation>草圖：在視窗中開啟，以 2D 顯示</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="86"/>
+        <source>Sketch: open at the command line (%1)</source>
+        <translation>草圖：在命令列中開啟 (%1)</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="89"/>
+        <source>Sketch: none open</source>
+        <translation>草圖：未開啟</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="101"/>
+        <source>Allow Software Rendering?</source>
+        <translation>允許軟體算繪？</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="102"/>
+        <source>Another program asks to allow software OpenGL rendering. It is slow, but lets the 3D viewport run without a working GPU driver. Allow it?</source>
+        <translation>另一個程式要求允許軟體 OpenGL 算繪。它較慢，但能讓 3D 檢視區在沒有可用 GPU 驅動程式的情況下執行。是否允許？</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="106"/>
+        <source>The person declined to allow software rendering.</source>
+        <translation>使用者拒絕允許軟體算繪。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="115"/>
+        <source>Software rendering stays allowed for this run: HOBBYCAD_GL_SOFTWARE=1 is set.</source>
+        <translation>本次執行中軟體算繪維持允許：已設定 HOBBYCAD_GL_SOFTWARE=1。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="120"/>
+        <source>Software rendering is not allowed now.</source>
+        <translation>現在不允許軟體算繪。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="123"/>
+        <source>Software rendering is allowed. Reduced Mode has no 3D viewport; it applies the next time HobbyCAD starts in Full Mode.</source>
+        <translation>已允許軟體算繪。精簡模式沒有 3D 檢視區；下次 HobbyCAD 以完整模式啟動時生效。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="127"/>
+        <source>Software rendering is allowed; the 3D viewport is running or starting (&quot;viewport&quot; reports which).</source>
+        <translation>已允許軟體算繪；3D 檢視區正在執行或正在啟動（&quot;viewport&quot; 會回報是哪一種）。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="131"/>
+        <source>Software rendering is allowed; on Windows it takes effect when HobbyCAD restarts.</source>
+        <translation>已允許軟體算繪；在 Windows 上，HobbyCAD 重新啟動後生效。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="134"/>
+        <source>Software rendering is allowed.</source>
+        <translation>已允許軟體算繪。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="140"/>
+        <source>Reduced Mode has no 3D viewport; start HobbyCAD again to try Full Mode.</source>
+        <translation>精簡模式沒有 3D 檢視區；請重新啟動 HobbyCAD 以嘗試完整模式。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="159"/>
+        <source>No sketch is open in the window, so there is no sketch view. Open one from the Sketch toolbar or the Project tree.</source>
+        <translation>視窗中沒有開啟的草圖，因此沒有草圖檢視。請從草圖工具列或專案樹中開啟一個草圖。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="163"/>
+        <source>The sketch is shown in 3D. Switch it to 2D, or use &quot;viewport camera&quot;.</source>
+        <translation>草圖以 3D 顯示。請將其切換為 2D，或使用 &quot;viewport camera&quot;。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="170"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1505"/>
+        <source>There is no 3D viewport. %1</source>
+        <translation>沒有 3D 檢視區。%1</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="183"/>
+        <source>Sketch view: zoom %1%, centered on (%2, %3), turned %4 degrees, %5</source>
+        <translation>草圖檢視：縮放 %1%，置中於 (%2, %3)，旋轉 %4 度，%5</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="186"/>
+        <source>seen from behind</source>
+        <translation>從背面看</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="187"/>
+        <source>seen from the front</source>
+        <translation>從正面看</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="191"/>
+        <source>Sketch view zoomed to %1%.</source>
+        <translation>草圖檢視已縮放到 %1%。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="194"/>
+        <source>Sketch view fitted to the sketch (zoom %1%).</source>
+        <translation>草圖檢視已符合草圖（縮放 %1%）。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="199"/>
+        <source>A sketch view pans in its plane: give x,y.</source>
+        <translation>草圖檢視在其平面內平移：請提供 x,y。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="201"/>
+        <source>Sketch view centered on (%1, %2).</source>
+        <translation>草圖檢視已置中於 (%1, %2)。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="204"/>
+        <source>Sketch view centered on the origin.</source>
+        <translation>草圖檢視已置中於原點。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="208"/>
+        <source>A sketch view turns in its plane: rotate &lt;degrees&gt;, with no axis.</source>
+        <translation>草圖檢視在其平面內旋轉：rotate &lt;degrees&gt;，不帶軸。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="211"/>
+        <source>Sketch view turned to %1 degrees.</source>
+        <translation>草圖檢視已旋轉到 %1 度。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="215"/>
+        <source>Sketch view back to its starting view.</source>
+        <translation>草圖檢視已回到起始檢視。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="218"/>
+        <source>Sketch view now seen from behind the plane.</source>
+        <translation>草圖檢視現在從平面背面看。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="219"/>
+        <source>Sketch view now seen from the front.</source>
+        <translation>草圖檢視現在從正面看。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="223"/>
+        <source>That is a 3D camera operation; use &quot;viewport camera&quot;.</source>
+        <translation>這是 3D 攝影機操作；請使用 &quot;viewport camera&quot;。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/mainwindow_views.cpp" line="225"/>
+        <location filename="../../src/hobbycad/gui/full/fullmodewindow.cpp" line="1558"/>
+        <source>That camera operation does not apply here.</source>
+        <translation>該攝影機操作在此處不適用。</translation>
     </message>
 </context>
 <context>
@@ -6982,166 +7712,276 @@ Deleting it will cause errors. Continue?</source>
 <context>
     <name>hobbycad::PreferencesDialog</name>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="32"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="33"/>
         <source>Preferences</source>
         <translation>偏好設定</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="84"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="85"/>
         <source>General</source>
         <translation>一般</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="76"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="77"/>
         <source>Navigation</source>
         <translation>導覽</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="94"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="200"/>
         <source>Mouse Bindings</source>
         <translation>滑鼠繫結</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="106"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="212"/>
         <source>Preset:</source>
         <translation>預設集：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="98"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="204"/>
         <source>HobbyCAD (RMB rotate, MMB pan)</source>
         <translation>HobbyCAD（右鍵旋轉，中鍵平移）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="104"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="210"/>
         <source>Blender (MMB rotate, Shift+MMB pan)</source>
         <translation>Blender（中鍵旋轉，Shift+中鍵平移）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="102"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="208"/>
         <source>FreeCAD (MMB rotate, Shift+MMB pan)</source>
         <translation>FreeCAD（中鍵旋轉，Shift+中鍵平移）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="100"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="206"/>
         <source>Fusion 360 (MMB pan, Shift+MMB rotate)</source>
         <translation>Fusion 360（中鍵平移，Shift+中鍵旋轉）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="136"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="242"/>
         <source>Arrow Key Animation</source>
         <translation>方向鍵動畫</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="111"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="217"/>
         <source>Rotation</source>
         <translation>旋轉</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="118"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="224"/>
         <source>Default axis:</source>
         <translation>預設軸：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="115"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="221"/>
         <source>X</source>
         <translation>X</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="80"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="81"/>
         <source>Bindings</source>
         <translation>按鍵繫結</translation>
     </message>
     <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="89"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="102"/>
+        <source>Updates</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="106"/>
+        <source>Releases</source>
+        <translation>正式版</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="107"/>
+        <source>Releases and pre-releases</source>
+        <translation>正式版和預發行版</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="108"/>
+        <source>Nightly (everything)</source>
+        <translation>每夜組建（全部）</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="110"/>
+        <source>Which published versions count as an update. Nightly builds are
+made from every day&apos;s changes and are the least tested.</source>
+        <translation>哪些已發行的版本算作更新。每夜組建
+由每天的變更產生，測試最少。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="112"/>
+        <source>Channel:</source>
+        <translation>頻道：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="115"/>
+        <source>Only when asked</source>
+        <translation>僅在要求時</translation>
+    </message>
+    <message>
         <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="116"/>
+        <source>At start</source>
+        <translation>啟動時</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="117"/>
+        <source>Daily</source>
+        <translation>每天</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="118"/>
+        <source>Check:</source>
+        <translation>檢查：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="131"/>
+        <source>Check Now</source>
+        <translation>立即檢查</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="183"/>
+        <source>Open the release page</source>
+        <translation>開啟發行頁面</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="183"/>
+        <source>All releases</source>
+        <translation>所有發行版本</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="184"/>
+        <source>This build: %1.</source>
+        <translation>此組建：%1。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="189"/>
+        <source>A check reads the project&apos;s release list; the server sees this computer&apos;s address and HobbyCAD&apos;s version, nothing else. Nothing is downloaded or installed.</source>
+        <translation>檢查會讀取專案的發行清單；伺服器只會看到此電腦的位址和 HobbyCAD 的版本，其他一概看不到。不會下載或安裝任何內容。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="222"/>
         <source>Y</source>
         <translation>Y</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="117"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="223"/>
         <source>Z</source>
         <translation>Z</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="155"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="261"/>
         <source>90° duration:</source>
         <translation>90° 時長：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="201"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="307"/>
         <source>Menus and toolbars are rearranged in the Customize dialog: what a menu shows, where a tool sits, what it is called and whether it is shown at all.</source>
         <translation>選單與工具列在「自訂」對話框中重新排列：選單顯示什麼、工具放在哪裡、叫什麼名稱，以及是否顯示。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="206"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="312"/>
         <source>Open Customize Dialog...</source>
         <translation>開啟「自訂」對話框...</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="214"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="320"/>
         <source>Restore All Defaults...</source>
         <translation>還原所有預設值...</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="240"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="346"/>
         <source>Restore All Defaults</source>
         <translation>還原所有預設值</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="241"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="347"/>
         <source>Give HobbyCAD&apos;s own menus, toolbars and keys back? Every change you have made to them is dropped.</source>
         <translation>還原 HobbyCAD 內建的選單、工具列與按鍵？你對它們所做的每項變更都將被丟棄。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="267"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="373"/>
+        <source>Graphics</source>
+        <translation>圖形</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="376"/>
+        <source>Allow software OpenGL rendering (slow)</source>
+        <translation>允許軟體 OpenGL 算繪（較慢）</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="378"/>
+        <source>When no hardware-accelerated OpenGL is available, run the 3D viewport on a software renderer instead of switching to Reduced Mode.
+Turn it off again if the viewport is too slow to use. Takes effect at once; on Windows, after HobbyCAD restarts.</source>
+        <translation>沒有可用的硬體加速 OpenGL 時，以軟體算繪器執行 3D 檢視區，而不是切換到精簡模式。
+如果檢視區太慢無法使用，請再次關閉。立即生效；在 Windows 上需重新啟動 HobbyCAD 後生效。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="387"/>
+        <source>Other Programs</source>
+        <translation>其他程式</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="390"/>
+        <source>Allow other programs to run commands</source>
+        <translation>允許其他程式執行命令</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="392"/>
+        <source>Lets programs you run on this computer, such as an AI assistant through HobbyCAD&apos;s MCP bridge, run commands in this window. Each command appears in the Terminal panel. Other users of this computer cannot connect. Takes effect at once.</source>
+        <translation>允許您在這台電腦上執行的程式（例如透過 HobbyCAD 的 MCP 橋接的 AI 助理）在此視窗中執行命令。每個命令都會顯示在終端機面板中。這台電腦的其他使用者無法連線。立即生效。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="401"/>
         <source>Coordinate System</source>
         <translation>座標系</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="270"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="404"/>
         <source>Z-Up orientation (CAD convention)</source>
         <translation>Z 軸向上方向（CAD 慣例）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="272"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="406"/>
         <source>When checked, Z axis points up (CAD/engineering).
 When unchecked, Y axis points up (game engine/3D graphics).</source>
         <translation>勾選時 Z 軸向上（CAD/工程）。
 未勾選時 Y 軸向上（遊戲引擎/三維圖形）。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="279"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="413"/>
         <source>Orbit Behavior</source>
         <translation>環轉行為</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="282"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="416"/>
         <source>Orbit around selected object</source>
         <translation>繞選取物件環轉</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="284"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="418"/>
         <source>When checked, ViewCube rotations orbit around the
 center of selected objects instead of the pan position.</source>
         <translation>勾選時，ViewCube 旋轉將繞所選物件的中心，
 而不是繞平移位置。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="291"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="425"/>
         <source>Terminal</source>
         <translation>終端機</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="297"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="431"/>
         <source>Unlimited</source>
         <translation>無限制</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="298"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="432"/>
         <source> lines</source>
         <translation> 行</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="300"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="434"/>
         <source>Lines of output the CLI panel keeps.
 Unlimited grows without bound; it is a deliberate choice,
 not the default.</source>
@@ -7150,106 +7990,106 @@ not the default.</source>
 並非預設值。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="303"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="437"/>
         <source>Scrollback:</source>
         <translation>回捲緩衝:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="308"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="442"/>
         <source>Sketch</source>
         <translation>草圖</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="311"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="445"/>
         <source>Show cursor hints</source>
         <translation>顯示游標提示</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="313"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="447"/>
         <source>Show the short hint that trails the cursor while a
 drawing tool is active (e.g. &quot;Click to place center&quot;).</source>
         <translation>當繪圖工具處於使用中狀態時，顯示跟隨游標的
 簡短提示（例如「按一下以放置中心」）。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="128"/>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="147"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="234"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="253"/>
         <source> ms</source>
         <translation> ms</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="163"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="269"/>
         <source>%1 ms (%2 frames)</source>
         <translation>%1 ms（%2 影格）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="150"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="256"/>
         <source>Frame interval:</source>
         <translation>影格間隔：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="149"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="255"/>
         <source>Interval between animation frames</source>
         <translation>動畫影格之間的間隔</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="143"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="249"/>
         <source>Step size:</source>
         <translation>步階大小：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="123"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="229"/>
         <source>Degrees per step for PgUp/PgDn rotation</source>
         <translation>PgUp/PgDn 旋轉每步的度數</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="124"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="230"/>
         <source>PgUp/PgDn step:</source>
         <translation>PgUp/PgDn 步階：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="142"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="248"/>
         <source>Degrees per frame for Left/Right arrow snap</source>
         <translation>左右方向鍵貼齊時每影格的度數</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="131"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="237"/>
         <source>PgUp/PgDn interval:</source>
         <translation>PgUp/PgDn 間隔：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="130"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="236"/>
         <source>Interval between PgUp/PgDn steps</source>
         <translation>PgUp/PgDn 步階之間的間隔</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="122"/>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="141"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="228"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="247"/>
         <source>°</source>
         <translation>°</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="183"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="289"/>
         <source>Customize keyboard shortcuts and mouse bindings for all actions. Each action can have up to three bindings.</source>
         <translation>自訂所有動作的鍵盤快速鍵與滑鼠繫結。每個動作最多可有三個繫結。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="190"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="296"/>
         <source>Open Bindings Editor...</source>
         <translation>開啟繫結編輯器...</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="255"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="361"/>
         <source>Startup</source>
         <translation>啟動</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="261"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="367"/>
         <source>Restore window layout on startup</source>
         <translation>啟動時復原視窗版面配置</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="258"/>
+        <location filename="../../src/hobbycad/gui/preferencesdialog.cpp" line="364"/>
         <source>Show grid on startup</source>
         <translation>啟動時顯示格線</translation>
     </message>
@@ -7494,19 +8334,34 @@ Status: %5</source>
 <context>
     <name>hobbycad::ReducedViewport</name>
     <message>
-        <location filename="../../src/hobbycad/gui/reduced/reducedviewport.cpp" line="72"/>
-        <source>3D viewport disabled
+        <location filename="../../src/hobbycad/gui/reduced/reducedviewport.cpp" line="75"/>
+        <source>3D viewport off
 
-OpenGL 3.3 or higher is required for the 3D viewport.
-File operations and geometry tools remain available.
+Reduced Mode was requested (HOBBYCAD_REDUCED_MODE=1).
+Sketching, file operations and the command line remain available.
 
 Click here for details.</source>
-        <translation>三維視埠已停用
+        <translation>3D 檢視區已關閉
 
-三維視埠需要 OpenGL 3.3 或更高版本。
-檔案操作與幾何工具仍可使用。
+已要求精簡模式（HOBBYCAD_REDUCED_MODE=1）。
+草圖、檔案操作和命令列仍可使用。
 
-按一下此處查看詳情。</translation>
+按一下這裡查看詳細資料。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/reduced/reducedviewport.cpp" line="79"/>
+        <source>3D viewport off
+
+The 3D viewport could not start on this system.
+Sketching, file operations and the command line remain available.
+
+Click here for details.</source>
+        <translation>3D 檢視區已關閉
+
+無法在這個系統上啟動 3D 檢視區。
+草圖、檔案操作和命令列仍可使用。
+
+按一下這裡查看詳細資料。</translation>
     </message>
 </context>
 <context>
@@ -7595,20 +8450,20 @@ Click here for details.</source>
 <context>
     <name>hobbycad::SketchCanvas</name>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4006"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4037"/>
         <source>Distance</source>
         <translation>距離</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4009"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6093"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4040"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6153"/>
         <location filename="../../src/libhobbycad/sketch/dimension_field.cpp" line="32"/>
         <source>Radius</source>
         <translation>半徑</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4009"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6100"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4040"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6160"/>
         <location filename="../../src/libhobbycad/sketch/dimension_field.cpp" line="34"/>
         <source>Diameter</source>
         <translation>直徑</translation>
@@ -7619,376 +8474,386 @@ Click here for details.</source>
         <translation>角度</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6723"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6783"/>
         <source>Rectangle</source>
         <translation>矩形</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4850"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4856"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4865"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5943"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9360"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9380"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9398"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9432"/>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="155"/>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="167"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4911"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4917"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4926"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6003"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9421"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9441"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9459"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9493"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="157"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="169"/>
         <source>Split</source>
         <translation>分割</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9803"/>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="259"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9870"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="261"/>
         <source>Fillet</source>
         <translation>圓角</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9838"/>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="272"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9905"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="274"/>
         <source>Chamfer</source>
         <translation>倒角</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="3980"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4743"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4011"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4803"/>
         <source>Delete Entities</source>
         <translation>刪除實體</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="3981"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4744"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4012"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4804"/>
         <source>Delete %1 selected entities?</source>
         <translation>是否刪除所選的 %1 個實體？</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4441"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4500"/>
         <source>Create Slot from Path</source>
         <translation>從路徑建立槽</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4463"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4522"/>
         <source>Insert Fit Point</source>
         <translation>插入擬合點</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4466"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4525"/>
         <source>Open Spline</source>
         <translation>開啟雲形線</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4467"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4526"/>
         <source>Close Spline</source>
         <translation>封閉雲形線</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4471"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4530"/>
         <source>Delete Fit Point</source>
         <translation>刪除擬合點</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4492"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4551"/>
         <source>Unfix Point</source>
         <translation>取消固定點</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4500"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4559"/>
         <source>Fix This Point Instead</source>
         <translation>改為固定此點</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4501"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4560"/>
         <source>Fix Point for Resize</source>
         <translation>固定點以便調整大小</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4531"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4590"/>
         <source>Make Driven (Reference)</source>
         <translation>設為從動（參考）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4536"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4595"/>
         <source>Make Driving</source>
         <translation>設為驅動</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4544"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4603"/>
         <source>Edit Value...</source>
         <translation>編輯值...</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4549"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4872"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4608"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4933"/>
         <source>Delete</source>
         <translation>刪除</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4585"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4645"/>
         <source>Make All Normal Geometry (%1)</source>
         <translation>全部設為一般幾何（%1）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4584"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4644"/>
         <source>Make All Construction Geometry (%1)</source>
         <translation>全部設為建構幾何（%1）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4353"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4412"/>
         <source>Transform</source>
         <translation>變換</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="1618"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="1647"/>
         <source>D: %1</source>
         <translation>D: %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="2038"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="2067"/>
         <source>Editing: %1</source>
         <translation>正在編輯：%1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4299"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4333"/>
         <source>Member of Group(s): (none)</source>
         <translation>所屬群組：（無）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4302"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4336"/>
         <source>Member of Group(s): %1</source>
         <translation>所屬群組：%1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4346"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4359"/>
+        <source>Restore All Instances</source>
+        <translation>還原所有實例</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4362"/>
+        <source>Explode Pattern...</source>
+        <translation>分解陣列...</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4405"/>
         <source>Unfix</source>
         <translation>解除固定</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4346"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4405"/>
         <source>Fix</source>
         <translation>固定</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4355"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4414"/>
         <source>Move...</source>
         <translation>移動...</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4360"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4419"/>
         <source>Copy...</source>
         <translation>複製...</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4365"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4424"/>
         <source>Rotate...</source>
         <translation>旋轉...</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4370"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4429"/>
         <source>Scale...</source>
         <translation>縮放...</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4375"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4434"/>
         <source>Mirror...</source>
         <translation>鏡射...</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4382"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4441"/>
         <source>Align</source>
         <translation>對齊</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4384"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4443"/>
         <source>Align Left</source>
         <translation>靠左對齊</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4389"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4448"/>
         <source>Align Right</source>
         <translation>靠右對齊</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4394"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4453"/>
         <source>Align Top</source>
         <translation>靠上對齊</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4399"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4458"/>
         <source>Align Bottom</source>
         <translation>靠下對齊</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4406"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4465"/>
         <source>Center Horizontally</source>
         <translation>水平置中</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4411"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4470"/>
         <source>Center Vertically</source>
         <translation>垂直置中</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4418"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4477"/>
         <source>Distribute Horizontally</source>
         <translation>水平分佈</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4423"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4482"/>
         <source>Distribute Vertically</source>
         <translation>垂直分佈</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4610"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4670"/>
         <source>Set Color... (%1)</source>
         <translation>設定顏色... (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4613"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4673"/>
         <source>Entity Color</source>
         <translation>實體顏色</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4622"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4682"/>
         <source>Default (by layer)</source>
         <translation>預設（依圖層）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4645"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4705"/>
         <source>Clear Color (%1)</source>
         <translation>清除顏色 (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4665"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4725"/>
         <source>Sweep Along This Path...</source>
         <translation>沿此路徑掃掠...</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4667"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4727"/>
         <source>Sweep a width along this line or arc, leaving the path itself as the construction centerline</source>
         <translation>沿此線或弧掃掠一個寬度，將路徑本身作為建構中心線保留</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4684"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4744"/>
         <source>Group (%1 entities)</source>
         <translation>群組（%1 個實體）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4698"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4834"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4758"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4895"/>
         <source>Enter Group &quot;%1&quot;</source>
         <translation>進入群組 &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4704"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4841"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4764"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4902"/>
         <source>Ungroup &quot;%1&quot;</source>
         <translation>取消群組 &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4714"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4774"/>
         <source>Split All at Intersections</source>
         <translation>在所有交點處分割</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4729"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4789"/>
         <source>Rejoin Segments</source>
         <translation>重新連接線段</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4739"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4799"/>
         <source>Delete All (%1)</source>
         <translation>全部刪除（%1）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4768"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4784"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4829"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4845"/>
         <source>Make Normal Geometry</source>
         <translation>設為一般幾何</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4768"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4829"/>
         <source>Make Construction Geometry</source>
         <translation>設為建構幾何</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4785"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4846"/>
         <source>Make Centerline</source>
         <translation>設為中心線</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4818"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4879"/>
         <source>Leave Group &quot;%1&quot;</source>
         <translation>離開群組 &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4852"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4913"/>
         <source>At Nearest Intersections</source>
         <translation>在最近的交點處</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4857"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4918"/>
         <source>No intersections found near the click point.</source>
         <translation>在按一下的位置附近未找到交點。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4861"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4922"/>
         <source>At All Intersections</source>
         <translation>在所有交點處</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4866"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4927"/>
         <source>No intersections found on this entity.</source>
         <translation>在該實體上未找到交點。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4899"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4960"/>
         <source>Export as DXF...</source>
         <translation>匯出為 DXF...</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4902"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4963"/>
         <source>Export DXF File</source>
         <translation>匯出 DXF 檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4903"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4964"/>
         <source>DXF Files (*.dxf);;All Files (*)</source>
         <translation>DXF 檔案 (*.dxf);;所有檔案 (*)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4918"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4944"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4979"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5005"/>
         <source>Export Failed</source>
         <translation>匯出失敗</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4919"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4980"/>
         <source>Failed to export DXF file.</source>
         <translation>匯出 DXF 檔案失敗。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4923"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4984"/>
         <source>Export as SVG...</source>
         <translation>匯出為 SVG...</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4926"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4987"/>
         <source>Export SVG File</source>
         <translation>匯出 SVG 檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4927"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4988"/>
         <source>SVG Files (*.svg);;All Files (*)</source>
         <translation>SVG 檔案 (*.svg);;所有檔案 (*)</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4945"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5006"/>
         <source>Failed to export SVG file.</source>
         <translation>匯出 SVG 檔案失敗。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5042"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="7469"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5103"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="7527"/>
         <source>
 
 Conflicting constraints:
@@ -7999,17 +8864,17 @@ Conflicting constraints:
 </translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5048"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5109"/>
         <source>Cannot Convert to Driving</source>
         <translation>無法轉換為驅動</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5049"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5110"/>
         <source>Converting this dimension to driving would over-constrain the sketch.</source>
         <translation>將該標註轉換為驅動會使草圖過約束。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5051"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5112"/>
         <source>
 
 Remove or modify the conflicting constraints first.</source>
@@ -8018,75 +8883,75 @@ Remove or modify the conflicting constraints first.</source>
 請先移除或修改衝突的約束。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5797"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5857"/>
         <source>A width of %1 does not fit on an arc of radius %2: the inner edge would pass through the center. Width can be at most %3.</source>
         <translation>寬度 %1 無法放在半徑為 %2 的圓弧上：內側邊緣會穿過圓心。寬度最大為 %3。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5848"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5908"/>
         <source>Group %1</source>
         <translation>群組 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5943"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6003"/>
         <source>No intersections found between selected entities.</source>
         <translation>所選實體之間未找到交點。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6721"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6781"/>
         <source>Polygon</source>
         <translation>多邊形</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6725"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6785"/>
         <source>Parallelogram</source>
         <translation>平行四邊形</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="7485"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="7543"/>
         <source>Over-Constrained</source>
         <translation>過約束</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="7481"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="7539"/>
         <source>This dimension would over-constrain the sketch.</source>
         <translation>該標註會使草圖過約束。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="340"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="358"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="671"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8022"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="355"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="373"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="686"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8082"/>
         <source>This entity is in a locked group; unlock the group to edit it.</source>
         <translation>此實體位於已鎖定的群組中；請解鎖該群組以進行編輯。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="773"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="788"/>
         <source>Select two lines to dimension the angle between them.</source>
         <translation>選取兩條線以標註它們之間的角度。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="783"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="798"/>
         <source>The angle dimension needs two line segments.</source>
         <translation>角度標註需要兩條線段。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="788"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="803"/>
         <source>These lines are parallel; there is no angle to dimension.</source>
         <translation>這些線平行；沒有可標註的角度。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="2407"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="2436"/>
         <source>Tangent contact selected: Ctrl-click a line endpoint, then Coincident to pin it onto the circle.</source>
         <translation>已選取切點接觸: 按住 Ctrl 點按線端點，然後用「重合」將其固定到圓上。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="3921"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="3952"/>
         <source>Transform canceled; selection kept</source>
         <translation>已取消變換；保留選取</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="7487"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="7545"/>
         <source>
 
 Create a Driven (reference) dimension instead?</source>
@@ -8095,12 +8960,12 @@ Create a Driven (reference) dimension instead?</source>
 是否改為建立從動（參考）標註？</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8080"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8140"/>
         <source>Solver Unavailable</source>
         <translation>求解器無法使用</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8081"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8141"/>
         <source>Constraint solving is not available (libslvs not compiled).
 
 Dimensions will be displayed as reference values only.</source>
@@ -8109,282 +8974,388 @@ Dimensions will be displayed as reference values only.</source>
 標註將僅作為參考值顯示。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8619"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8680"/>
         <source>(none)</source>
         <translation>（無）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4336"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8882"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8907"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="4395"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8943"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8968"/>
         <source>Constrain</source>
         <translation>約束</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5205"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5266"/>
         <source>The selection is in a locked group; unlock it to delete.</source>
         <translation>所選內容位於已鎖定的群組中；請解鎖以刪除。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5579"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5639"/>
         <source>Pivot: click to place the star or drag it (snaps apply, Alt = free); Home = center; Escape cancels</source>
         <translation>樞軸：按一下以放置星標或拖曳它（套用鎖點，Alt = 自由）；Home = 中心；Esc 取消</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5580"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5640"/>
         <source>Point to point: click the point to move FROM (snaps apply); Escape cancels</source>
         <translation>點對點：按一下要移動的起點（套用鎖點）；Esc 取消</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5581"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5641"/>
         <source>Point to point: click the point to move TO (snaps apply); Escape cancels</source>
         <translation>點對點：按一下要移動到的目標點（套用鎖點）；Esc 取消</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5582"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5642"/>
         <source>Point to position: click the point on the selection that should land on the target; Escape cancels</source>
         <translation>點對位置：按一下所選內容上應落在目標處的點；Esc 取消</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5583"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5643"/>
         <source>Mirror line: click its first point (snaps apply); Escape cancels</source>
         <translation>鏡射線：按一下其第一個點（套用鎖點）；Esc 取消</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5584"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5644"/>
         <source>Mirror line: click its second point (snaps apply); Escape cancels</source>
         <translation>鏡射線：按一下其第二個點（套用鎖點）；Esc 取消</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5585"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5645"/>
         <source>Relative to: click the reference point the target is measured from (snaps apply); Escape cancels</source>
         <translation>相對於：按一下測量目標所依據的參考點（套用鎖點）；Esc 取消</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5586"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5646"/>
         <source>Free move: drag the selection to move it, drag the ring to turn it about the star (Ctrl = axis lock / 15-degree steps); Enter applies, Escape cancels</source>
         <translation>自由移動：拖曳所選內容以移動，拖曳圓環以繞星標旋轉（Ctrl = 軸鎖定 / 15 度步進）；Enter 套用，Esc 取消</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5786"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5796"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5805"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5820"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5846"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5856"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5865"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5880"/>
         <source>Sweep Along Path</source>
         <translation>沿路徑掃掠</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5786"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5846"/>
         <source>Width:</source>
         <translation>寬度:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5803"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5863"/>
         <source>Round</source>
         <translation>圓頭</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5803"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5863"/>
         <source>Flat</source>
         <translation>平頭</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5805"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5865"/>
         <source>Ends:</source>
         <translation>端部:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5821"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="5881"/>
         <source>That sweep could not be built.</source>
         <translation>無法建構該掃掠。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6110"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6170"/>
         <source>Driven (Reference)</source>
         <translation>被驅動（參考）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6829"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6889"/>
         <source>Select at least two connected lines or arcs to make a slot from a path.</source>
         <translation>選取至少兩條相連的線或弧以從路徑建立槽。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6841"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6901"/>
         <source>These do not form a slot path: %1</source>
         <translation>這些無法構成槽路徑: %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6847"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="6907"/>
         <source>A width of %1 does not fit this path: %2</source>
         <translation>寬度 %1 無法容納在此路徑上: %2</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="7479"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="7537"/>
         <source>This dimension is already implied by the existing constraints, so it would add nothing.</source>
         <translation>此標註已由現有約束隱含，因此不會增加任何內容。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8017"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8077"/>
         <source>This is projected geometry, driven by its source sketch; edit it in the source sketch, not here.</source>
         <translation>這是投影幾何圖形，由其來源草圖驅動；請在來源草圖中編輯，而不是在此處。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8683"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8744"/>
         <source>Select one Bezier spline anchor point, then apply Tangent Angle.</source>
         <translation>選取一個貝茲雲形線錨點，然後套用「切線角度」。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8689"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8750"/>
         <source>Tangent Angle applies to a Bezier spline anchor.</source>
         <translation>「切線角度」適用於貝茲雲形線錨點。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8695"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8756"/>
         <source>Select an ANCHOR point (every third control point), not a tangent handle.</source>
         <translation>請選取錨點（每第三個控制點），而不是切線控制桿。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8705"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8766"/>
         <source>Tangent Angle</source>
         <translation>切線角度</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8706"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8767"/>
         <source>Directed tangent angle (0-360 deg):</source>
         <translation>有向切線角度（0-360 度）:</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8836"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8897"/>
         <source>%1 needs %n entity(s); %2 selected. Select them (Ctrl to add), then apply.</source>
         <translation>
             <numerusform>%1 需要 %n 個實體；已選取 %2 個。選取它們（按 Ctrl 新增），然後套用。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8856"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8917"/>
         <source>%1 does not apply to those two entities. Applicable here: %2</source>
         <translation>%1 不適用於那兩個實體。此處適用: %2</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8883"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8944"/>
         <source>Select one or two entities first, then apply a constraint.</source>
         <translation>請先選取一個或兩個實體，然後套用約束。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8908"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8969"/>
         <source>No geometric constraint applies to that selection.</source>
         <translation>沒有適用於該選取的幾何約束。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8966"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9027"/>
         <source>%1 was not added: an entity it names is gone.</source>
         <translation>未加入 %1：它參照的圖元已不存在。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8969"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9030"/>
         <source>%1 was not added: the same point was picked twice.</source>
         <translation>未加入 %1：同一個點被選了兩次。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8972"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9033"/>
         <source>%1 does not apply to that selection.</source>
         <translation>%1 不適用於該選取範圍。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8975"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9036"/>
         <source>%1 must be greater than zero.</source>
         <translation>%1 必須大於零。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8978"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9039"/>
         <source>%1 is already implied by the constraints in place, so it would add nothing.</source>
         <translation>%1 已由現有約束決定，加入它不會有任何作用。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="8982"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9043"/>
         <source>%1 would over-constrain the sketch.</source>
         <translation>%1 會使草圖過度約束。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9096"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9157"/>
         <source>Auto Constrain: nothing to add.</source>
         <translation>自動約束：沒有可新增的內容。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9112"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9173"/>
         <source>Auto Constrain: added %1 constraint(s).</source>
         <translation>自動約束：已新增 %1 個約束。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9447"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9460"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9508"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9521"/>
         <source>Rejoin</source>
         <translation>重新連接</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9448"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9509"/>
         <source>Selected entity not found.</source>
         <translation>未找到所選實體。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9865"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9869"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9873"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9877"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10062"/>
+        <source>Mirror: only a straight line of some length can be the mirror axis.</source>
+        <translation>鏡像：只有具有長度的直線才能作為鏡像軸。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10090"/>
+        <source>Radial mirror: that arc passes through the selected geometry, so it cannot be an edge. Pick one clear of it.</source>
+        <translation>徑向鏡像：該圓弧穿過所選幾何圖形，不能作為邊。請選擇遠離它的圓弧。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10101"/>
+        <source>Radial mirror: the center must lie outside the selected geometry. Click a point clear of it.</source>
+        <translation>徑向鏡像：中心必須位於所選幾何圖形之外。請點擊遠離它的點。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10153"/>
+        <source>Select the geometry to repeat first, then click the construction path to follow.</source>
+        <translation>請先選擇要重複的幾何圖形，然後點擊建構路徑。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10171"/>
+        <source>A path pattern follows CONSTRUCTION geometry. Convert this to construction first, or pick a different path.</source>
+        <translation>路徑陣列跟隨建構幾何圖形。請先將其轉換為建構幾何圖形，或另選一條路徑。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10176"/>
+        <source>That is one of the entities being repeated, so it cannot also be the path to follow.</source>
+        <translation>它是被重複的圖元之一，因此不能同時作為要跟隨的路徑。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/pattern_regen.cpp" line="36"/>
+        <source>This pattern names the deformation method &quot;%1&quot;, which is not available, so its instances are placed rigidly.</source>
+        <translation>此陣列指定了不可用的變形方法「%1」，因此其實例按剛體放置。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/pattern_regen.cpp" line="40"/>
+        <source>Deformed along the path. Where an instance reaches a junction it follows the straight-ahead branch only; the material fanning into the other branches is not drawn.</source>
+        <translation>已沿路徑變形。實例到達交叉點處只跟隨直行的分支；散入其他分支的材料不會繪製。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/pattern_regen.cpp" line="44"/>
+        <source>Cannot mirror radially: part of the geometry reaches the center at (%1, %2), which an inversion sends to infinity. Move the center away from the geometry.</source>
+        <translation>無法徑向鏡像：部分幾何圖形到達了 (%1, %2) 處的中心，反演會將其送往無窮遠。請將中心移離幾何圖形。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/pattern_regen.cpp" line="48"/>
+        <source>Mirrored radially: curves with no exact image were approximated to within %1 mm.</source>
+        <translation>已徑向鏡像：沒有精確像的曲線已近似到 %1 mm 以內。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/pattern_regen.cpp" line="51"/>
+        <source>Cannot deform: the guide center at (%1, %2) lies inside the geometry, so some of it would fold through the center. Move the center out, or enlarge the radius.</source>
+        <translation>無法變形：位於 (%1, %2) 的引導中心落在幾何圖形內部，部分圖形會穿過中心折疊。請把中心移到外面，或加大半徑。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/pattern_regen.cpp" line="58"/>
+        <source>That group is not a pattern.</source>
+        <translation>該群組不是陣列。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/pattern_regen.cpp" line="61"/>
+        <source>Deformed: some edges map to spirals and were approximated to within %1 mm.</source>
+        <translation>已變形：部分邊會變為螺旋線，已按 %1 mm 的精度近似。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10321"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10536"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10619"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10818"/>
+        <location filename="../../src/libhobbycad/sketch/pattern_regen.cpp" line="55"/>
+        <source>This pattern is in a locked group; unlock the group to edit it.</source>
+        <translation>此陣列位於鎖定的群組中；請解鎖該群組後再編輯。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10341"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10449"/>
+        <source>Deformation switched off: it bends each copy to follow the guide, which only means something with Tangent orientation.</source>
+        <translation>已關閉變形：它讓每個副本沿引導線彎曲，只在切向方位下才有意義。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10356"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10457"/>
+        <source>Deformation bends each copy to follow the guide, so it needs Tangent orientation. Set orientation to Tangent first.</source>
+        <translation>變形會讓每個副本沿引導線彎曲，因此需要切向方位。請先將方位設為切向。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10745"/>
+        <source>Exploded: %1 copies are now ordinary geometry, held by %2 constraint(s). They are no longer a pattern.</source>
+        <translation>已分解：%1 個副本現在是普通幾何圖形，由 %2 個約束保持。它們不再是陣列。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10757"/>
+        <source>Explode Pattern</source>
+        <translation>分解陣列</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10758"/>
+        <source>Turn this pattern into ordinary geometry? The copies stop following their source and are held by distance constraints instead. Suppressed copies are deleted. Undo brings the pattern back.</source>
+        <translation>將此陣列轉換為一般幾何圖形？副本將不再跟隨來源，而是改由距離限制保持。被抑制的副本將被刪除。復原可還原陣列。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10827"/>
+        <source>That value cannot be used here.</source>
+        <translation>此處無法使用該值。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10865"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10869"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10873"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10877"/>
         <source>Rectangular Pattern</source>
         <translation>矩形陣列</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9866"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10866"/>
         <source>Number of copies in X direction:</source>
         <translation>X 方向的複本數：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9870"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10870"/>
         <source>Number of copies in Y direction:</source>
         <translation>Y 方向的複本數：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9874"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10874"/>
         <source>Spacing in X direction (mm):</source>
         <translation>X 方向的間距（mm）：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9878"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10878"/>
         <source>Spacing in Y direction (mm):</source>
         <translation>Y 方向的間距（mm）：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9904"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9955"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10904"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10955"/>
         <source>Pattern Error</source>
         <translation>陣列錯誤</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9918"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9922"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9926"/>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9930"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10918"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10922"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10926"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10930"/>
         <source>Circular Pattern</source>
         <translation>環形陣列</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9919"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10919"/>
         <source>Center X coordinate (mm):</source>
         <translation>中心 X 座標（mm）：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9923"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10923"/>
         <source>Center Y coordinate (mm):</source>
         <translation>中心 Y 座標（mm）：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9927"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10927"/>
         <source>Number of copies (including original):</source>
         <translation>複本數（含原件）：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="9931"/>
+        <location filename="../../src/hobbycad/gui/sketchcanvas.cpp" line="10931"/>
         <source>Total angle (degrees, 360 for full circle):</source>
         <translation>總角度（度，360 表示整圓）：</translation>
     </message>
@@ -8547,11 +9518,6 @@ Dimensions will be displayed as reference values only.</source>
         <translation>點：按一下以放置</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/texttoolhandler.cpp" line="14"/>
-        <source>Text: click to place a text label</source>
-        <translation>文字：按一下以放置文字標籤</translation>
-    </message>
-    <message>
         <location filename="../../src/libhobbycad/sketch/placement.cpp" line="324"/>
         <source>Polygon: click to add vertices</source>
         <translation>多邊形：按一下以新增頂點</translation>
@@ -8662,119 +9628,184 @@ Dimensions will be displayed as reference values only.</source>
         <translation>平行四邊形：按一下第二條邊的終點</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="32"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="34"/>
         <source>Trim: click a segment to trim (or delete if unbounded); drag across several to trim each</source>
         <translation>修剪：按一下要修剪的線段（若無邊界則刪除）；拖曳劃過多條以逐一修剪</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="78"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="80"/>
         <source>Extend: click the end to extend to the next entity</source>
         <translation>延伸：按一下要延伸的端點，延伸到下一個實體</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="96"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="98"/>
         <source>Split: click where the entity should be divided</source>
         <translation>分割：按一下實體上要分割的位置</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="156"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="158"/>
         <source>No intersection found between selected entities.</source>
         <translation>所選實體之間未找到交點。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="168"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="170"/>
         <source>Could not split entity at this location.</source>
         <translation>無法在此位置分割實體。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="180"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="182"/>
         <source>Offset: click an entity, then drag to set the distance</source>
         <translation>偏移：按一下實體，然後拖曳以設定距離</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="197"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="199"/>
         <source>Offset Distance</source>
         <translation>偏移距離</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="198"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="200"/>
         <source>Enter offset distance (mm):</source>
         <translation>輸入偏移距離（mm）：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="211"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="213"/>
         <source>Offset</source>
         <translation>偏移</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="212"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="214"/>
         <source>Offset is supported for lines, circles, and arcs.</source>
         <translation>偏移支援直線、圓和弧。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="253"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="255"/>
         <source>Fillet: click a corner between two lines to round it</source>
         <translation>圓角：按一下兩條直線之間的轉角以將其倒圓</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="259"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="261"/>
         <source>Fillet Radius</source>
         <translation>圓角半徑</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="259"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="261"/>
         <source>Enter fillet radius (mm):</source>
         <translation>輸入圓角半徑（mm）：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="259"/>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="272"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="261"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="274"/>
         <source>Click on a corner where two lines meet.</source>
         <translation>請按一下兩條直線相交的轉角。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="259"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="261"/>
         <source>Fillet requires two connected lines. Click on a line near a corner.</source>
         <translation>圓角需要兩條相連的直線。請按一下靠近轉角的直線。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="266"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="268"/>
         <source>Chamfer: click a corner between two lines to bevel it</source>
         <translation>倒角：按一下兩條直線之間的轉角以將其切斜</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="272"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="274"/>
         <source>Chamfer Distance</source>
         <translation>倒角距離</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="272"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="274"/>
         <source>Enter chamfer distance (mm):</source>
         <translation>輸入倒角距離（mm）：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="272"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="274"/>
         <source>Chamfer requires two connected lines. Click on a line near a corner.</source>
         <translation>倒角需要兩條相連的直線。請按一下靠近轉角的直線。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="279"/>
+        <location filename="../../src/hobbycad/gui/tools/patterntoolhandler.cpp" line="114"/>
+        <source>Pattern spacing: %1 along the path  -  click or Enter to apply, Esc to cancel.</source>
+        <translation>陣列間距：沿路徑 %1  -  點擊或 Enter 套用，Esc 取消。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/patterntoolhandler.cpp" line="118"/>
+        <source>Pattern spacing: across %1, down %2  -  click or Enter to apply, Esc to cancel.</source>
+        <translation>陣列間距：橫向 %1，縱向 %2  -  點擊或 Enter 套用，Esc 取消。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/patterntoolhandler.cpp" line="127"/>
+        <source>Mirror: click a line to mirror across it, or press Enter or click empty space for a fitted axis  (Ctrl = add more)</source>
+        <translation>鏡像：點擊一條直線即以其鏡像，或按 Enter、點擊空白處使用自動適配的軸  (Ctrl = 新增更多)</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/patterntoolhandler.cpp" line="130"/>
+        <source>Pattern: press Enter, or click empty space, to make it from the selection  (Ctrl = add more)</source>
+        <translation>陣列：按 Enter 或點擊空白處，即從所選內容建立  (Ctrl = 新增更多)</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/patterntoolhandler.cpp" line="138"/>
+        <source>Pattern spacing: roll the wheel to space instances along the path  (Shift = finer steps).</source>
+        <translation>陣列間距：滾動滾輪沿路徑調整實例間距  (Shift = 更細的步長)。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/patterntoolhandler.cpp" line="142"/>
+        <source>Pattern spacing: roll the wheel to change the spacing. The two spacings are linked, so either key moves both  (Shift = finer steps).</source>
+        <translation>陣列間距：滾動滾輪改變間距。兩個間距已關聯，任一鍵都會同時改變兩者  (Shift = 更細的步長)。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/patterntoolhandler.cpp" line="145"/>
+        <source>Pattern spacing: roll the wheel to change the spacing  (Ctrl = across only, Alt = down only, Shift = finer steps).</source>
+        <translation>陣列間距：滾動滾輪改變間距  (Ctrl = 僅橫向，Alt = 僅縱向，Shift = 更細的步長)。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/patterntoolhandler.cpp" line="153"/>
+        <source>Arc pattern: select entities to repeat  (Ctrl = add)</source>
+        <translation>圓弧陣列：選擇要重複的圖元  (Ctrl = 新增)</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/patterntoolhandler.cpp" line="155"/>
+        <source>Mirror: select entities to reflect  (Ctrl = add)</source>
+        <translation>鏡像：選擇要反射的圖元  (Ctrl = 新增)</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/patterntoolhandler.cpp" line="160"/>
+        <source>Radial mirror: select entities to reflect  (Ctrl = add)</source>
+        <translation>徑向鏡像：選擇要反射的圖元  (Ctrl = 新增)</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/patterntoolhandler.cpp" line="161"/>
+        <source>Radial mirror: now click an arc to mirror across, or a point or empty space for the center, outside the geometry  (Ctrl = add more geometry)</source>
+        <translation>徑向鏡像：現在在幾何圖形之外點擊要鏡像的圓弧，或點擊點或空白處作為中心  (Ctrl = 新增更多幾何圖形)</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/patterntoolhandler.cpp" line="168"/>
+        <source>Path pattern: select entities to repeat  (Ctrl = add)</source>
+        <translation>路徑陣列：選擇要重複的圖元  (Ctrl = 新增)</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/patterntoolhandler.cpp" line="169"/>
+        <source>Path pattern: now click the construction path to follow. Where you click is where the group sits.</source>
+        <translation>路徑陣列：現在點擊要跟隨的建構路徑。點擊處即為該組所在位置。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/patterntoolhandler.cpp" line="172"/>
         <source>Rectangular pattern: select entities to repeat  (Ctrl = add)</source>
         <translation>矩形陣列：選取要重複的實體  （Ctrl = 新增）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="303"/>
+        <location filename="../../src/hobbycad/gui/tools/patterntoolhandler.cpp" line="151"/>
         <source>Circular pattern: select entities to repeat  (Ctrl = add)</source>
         <translation>環形陣列：選取要重複的實體  （Ctrl = 新增）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="332"/>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="369"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="286"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="323"/>
         <source>Projection</source>
         <translation>投影</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="333"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="287"/>
         <source>There is no other sketch geometry to project.
 
 Projection brings geometry from another sketch into this one as reference (it stays driven by its source). Create geometry in another sketch first.</source>
@@ -8783,22 +9814,22 @@ Projection brings geometry from another sketch into this one as reference (it st
 投影會將另一個草圖中的幾何作為參考帶入此草圖（它仍由其來源草圖驅動）。請先在另一個草圖中建立幾何。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="341"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="295"/>
         <source>Project geometry</source>
         <translation>投影幾何</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="343"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="297"/>
         <source>Choose geometry from another sketch to project into this sketch as reference:</source>
         <translation>從另一個草圖中選擇要作為參考投影到此草圖的幾何：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="370"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="324"/>
         <source>Projected %1 item(s); %2 could not be projected yet (circles and arcs project to ellipses, which is not supported yet).</source>
         <translation>已投影 %1 項；%2 項暫時無法投影（圓和弧會投影為橢圓，目前尚不支援）。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="380"/>
+        <location filename="../../src/hobbycad/gui/tools/optoolhandlers.cpp" line="334"/>
         <source>Project: choose geometry from another sketch to bring in as reference</source>
         <translation>投影：從另一個草圖中選擇幾何作為參考帶入</translation>
     </message>
@@ -9150,6 +10181,38 @@ Please click on a line or rectangle edge.</source>
         <source>Endpoints arc: click to set the axis direction (Shift: the long way around)</source>
         <translation>端點弧：按一下以設定軸方向（Shift：走長路徑）</translation>
     </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/scaletoolhandler.cpp" line="60"/>
+        <source>Scale: select the geometry to scale first.</source>
+        <translation>縮放：請先選擇幾何圖形。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/scaletoolhandler.cpp" line="63"/>
+        <source>Scale: roll the wheel to resize  (Shift = fine, Ctrl = width only, Alt = height only).  Click or Enter to apply, Esc to cancel.</source>
+        <translation>縮放：滾動滾輪調整大小  (Shift = 微調，Ctrl = 僅寬度，Alt = 僅高度)。點擊或 Enter 套用，Esc 取消。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/scaletoolhandler.cpp" line="72"/>
+        <source>Scale: width %1%, height %2%  -  click or Enter to apply, Esc to cancel.</source>
+        <translation>縮放：寬度 %1%，高度 %2%  -  點擊或 Enter 套用，Esc 取消。</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../src/hobbycad/gui/tools/scaletoolhandler.cpp" line="164"/>
+        <source>%n circle(s) or arc(s) became ellipses: an unequal stretch cannot keep them round.</source>
+        <translation>
+            <numerusform>%n 個圓或圓弧變成了橢圓：不等比拉伸無法保持其為圓形。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/scaletoolhandler.cpp" line="69"/>
+        <source>Scale: %1%  -  click or Enter to apply, Esc to cancel.</source>
+        <translation>縮放：%1%  -  點擊或 Enter 套用，Esc 取消。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/tools/texttoolhandler.cpp" line="14"/>
+        <source>Text: click to place a text label</source>
+        <translation>文字：按一下以放置文字標籤</translation>
+    </message>
 </context>
 <context>
     <name>hobbycad::SketchEntity</name>
@@ -9496,843 +10559,1389 @@ Please click on a line or rectangle edge.</source>
 <context>
     <name>hobbycad::SketchProperties</name>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="32"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="55"/>
         <source>Position</source>
         <translation>位置</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="33"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="56"/>
         <source>Start</source>
         <translation>起點</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="34"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="57"/>
         <source>End</source>
         <translation>終點</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="35"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="58"/>
         <source>Corner %1</source>
         <translation>角點 %1</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="36"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="59"/>
         <source>Center</source>
         <translation>中心</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="37"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="60"/>
         <source>Center %1</source>
         <translation>中心 %1</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="38"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="61"/>
         <source>Major axis</source>
         <translation>長軸</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="39"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="62"/>
         <source>Minor axis</source>
         <translation>短軸</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="40"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="63"/>
         <source>Handle (derived)</source>
         <translation>控制桿（推導）</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="41"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="64"/>
         <source>Point %1</source>
         <translation>點 %1</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="42"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="65"/>
         <source>Length</source>
         <translation>長度</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="43"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="66"/>
         <source>Width</source>
         <translation>寬度</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="44"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="67"/>
         <source>Height</source>
         <translation>高度</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="45"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="68"/>
         <source>Radius</source>
         <translation>半徑</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="46"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="69"/>
         <source>Diameter</source>
         <translation>直徑</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="47"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="70"/>
         <source>Start Angle</source>
         <translation>起始角度</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="48"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="71"/>
         <source>Sweep Angle</source>
         <translation>掃掠角度</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="49"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="72"/>
         <source>Sides</source>
         <translation>邊數</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="50"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="73"/>
         <source>Major Radius</source>
         <translation>長半軸</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="51"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="74"/>
         <source>Minor Radius</source>
         <translation>短半軸</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="52"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="75"/>
         <source>Control Points</source>
         <translation>控制點</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="53"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="76"/>
         <source>Text</source>
         <translation>文字</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="54"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="77"/>
         <source>Font Size</source>
         <translation>字型大小</translation>
     </message>
     <message>
-        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="55"/>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="78"/>
         <source>Rotation</source>
         <translation>旋轉</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="79"/>
+        <source>Count across</source>
+        <translation>橫向數量</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="80"/>
+        <source>Count up</source>
+        <translation>縱向數量</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="81"/>
+        <source>Spacing across</source>
+        <translation>橫向間距</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="82"/>
+        <source>Spacing up</source>
+        <translation>縱向間距</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="83"/>
+        <source>Pattern angle</source>
+        <translation>陣列角度</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="84"/>
+        <source>Instance angle</source>
+        <translation>實例角度</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="85"/>
+        <source>Count</source>
+        <translation>數量</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="86"/>
+        <source>Guide radius</source>
+        <translation>導引半徑</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="87"/>
+        <source>Swept angle</source>
+        <translation>掃掠角度</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="88"/>
+        <source>First angle</source>
+        <translation>起始角度</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="89"/>
+        <source>Link spacings</source>
+        <translation>關聯間距</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="90"/>
+        <source>Keep spacing when resized</source>
+        <translation>調整大小時保持間距</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="91"/>
+        <source>Center pinned</source>
+        <translation>中心已固定</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="92"/>
+        <source>Deformation</source>
+        <translation>變形</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="93"/>
+        <source>Spacing along path</source>
+        <translation>沿路徑間距</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="94"/>
+        <source>Path sampling</source>
+        <translation>路徑取樣</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="95"/>
+        <source>Join tolerance</source>
+        <translation>連接公差</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="96"/>
+        <source>Font</source>
+        <translation>字型</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="97"/>
+        <source>Bold</source>
+        <translation>粗體</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="98"/>
+        <source>Italic</source>
+        <translation>斜體</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="99"/>
+        <source>Mirror angle</source>
+        <translation>鏡像角度</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="100"/>
+        <source>Cell half width</source>
+        <translation>單元半寬</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="101"/>
+        <source>Cell half height</source>
+        <translation>單元半高</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="102"/>
+        <source>Mirror north</source>
+        <translation>鏡像到北</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="103"/>
+        <source>Mirror north-east</source>
+        <translation>鏡像到東北</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="104"/>
+        <source>Mirror east</source>
+        <translation>鏡像到東</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="105"/>
+        <source>Mirror south-east</source>
+        <translation>鏡像到東南</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="106"/>
+        <source>Mirror south</source>
+        <translation>鏡像到南</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="107"/>
+        <source>Mirror south-west</source>
+        <translation>鏡像到西南</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="108"/>
+        <source>Mirror west</source>
+        <translation>鏡像到西</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="109"/>
+        <source>Mirror north-west</source>
+        <translation>鏡像到西北</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="110"/>
+        <source>Center X</source>
+        <translation>中心 X</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="111"/>
+        <source>Center Y</source>
+        <translation>中心 Y</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="112"/>
+        <source>Inner radius</source>
+        <translation>內半徑</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="113"/>
+        <source>Outer radius</source>
+        <translation>外半徑</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="114"/>
+        <source>Mirror outward</source>
+        <translation>向外鏡像</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="115"/>
+        <source>Mirror outward, counterclockwise</source>
+        <translation>向外、逆時針鏡像</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="116"/>
+        <source>Mirror counterclockwise</source>
+        <translation>逆時針鏡像</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="117"/>
+        <source>Mirror inward, counterclockwise</source>
+        <translation>向內、逆時針鏡像</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="118"/>
+        <source>Mirror inward</source>
+        <translation>向內鏡像</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="119"/>
+        <source>Mirror inward, clockwise</source>
+        <translation>向內、順時針鏡像</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="120"/>
+        <source>Mirror clockwise</source>
+        <translation>順時針鏡像</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="121"/>
+        <source>Mirror outward, clockwise</source>
+        <translation>向外、順時針鏡像</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="122"/>
+        <source>Flip</source>
+        <translation>翻轉</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="123"/>
+        <source>Suppressed</source>
+        <translation>已抑制</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="124"/>
+        <source>No flip</source>
+        <translation>不翻轉</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="125"/>
+        <source>Horizontal</source>
+        <translation>水平</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="126"/>
+        <source>Vertical</source>
+        <translation>垂直</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="127"/>
+        <source>Both</source>
+        <translation>兩者</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="128"/>
+        <source>Instance index</source>
+        <translation>實例索引</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="129"/>
+        <source>None</source>
+        <translation>無</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="130"/>
+        <source>Justification</source>
+        <translation>對齊</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="131"/>
+        <source>Line spacing</source>
+        <translation>行距</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="132"/>
+        <source>Letter spacing</source>
+        <translation>字元間距</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="133"/>
+        <source>First-line indent</source>
+        <translation>首行縮排</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="134"/>
+        <source>Left</source>
+        <translation>靠左對齊</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="136"/>
+        <source>Centered</source>
+        <translation>置中</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="137"/>
+        <source>Right</source>
+        <translation>靠右對齊</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="138"/>
+        <source>Justify</source>
+        <translation>左右對齊</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="139"/>
+        <source>Justify all</source>
+        <translation>左右對齊（含末行）</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="140"/>
+        <source>Frame margin</source>
+        <translation>邊框邊距</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="141"/>
+        <source>Vertical alignment</source>
+        <translation>垂直對齊</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="142"/>
+        <source>Fit to frame</source>
+        <translation>符合邊框</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="143"/>
+        <source>Top</source>
+        <translation>靠上</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="144"/>
+        <source>Middle</source>
+        <translation>置中</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="145"/>
+        <source>Bottom</source>
+        <translation>靠下</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="146"/>
+        <source>Fit width</source>
+        <translation>符合寬度</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="147"/>
+        <source>Fit height</source>
+        <translation>符合高度</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="148"/>
+        <source>Stretch to fill</source>
+        <translation>延展填滿</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="149"/>
+        <source>Fit proportionally</source>
+        <translation>等比例符合</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="150"/>
+        <source>Offset from path</source>
+        <translation>距路徑的偏移</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="151"/>
+        <source>Start along path</source>
+        <translation>沿路徑的起點</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="152"/>
+        <source>Reverse path</source>
+        <translation>反轉路徑</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="153"/>
+        <source>Direction across</source>
+        <translation>橫向方向</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="154"/>
+        <source>Direction up</source>
+        <translation>縱向方向</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="155"/>
+        <source>Distance type across</source>
+        <translation>橫向距離類型</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="156"/>
+        <source>Distance type up</source>
+        <translation>縱向距離類型</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="157"/>
+        <source>Margin across</source>
+        <translation>橫向邊距</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="158"/>
+        <source>Margin up</source>
+        <translation>縱向邊距</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="161"/>
+        <source>Rightward</source>
+        <translation>向右</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="162"/>
+        <source>Leftward</source>
+        <translation>向左</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="163"/>
+        <source>Centered on source</source>
+        <translation>以來源為中心</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="164"/>
+        <source>Upward</source>
+        <translation>向上</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="165"/>
+        <source>Downward</source>
+        <translation>向下</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="166"/>
+        <source>Spacing</source>
+        <translation>間距</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="167"/>
+        <source>Total extent</source>
+        <translation>總長度</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/property_schema.cpp" line="168"/>
+        <source>Span with margins</source>
+        <translation>含邊距的跨度</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/deform.cpp" line="26"/>
+        <source>Bend</source>
+        <translation>彎曲</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/deform.cpp" line="27"/>
+        <source>Flow</source>
+        <translation>流動</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/sketch/deform.cpp" line="28"/>
+        <source>Invert</source>
+        <translation>反演</translation>
     </message>
 </context>
 <context>
     <name>hobbycad::SketchPropertiesWidget</name>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="125"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="139"/>
         <source>Background Image</source>
         <translation>背景影像</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="129"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="506"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="513"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="143"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="523"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="530"/>
         <source>File:</source>
         <translation>檔案：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="135"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="149"/>
         <source>No image selected</source>
         <translation>未選取影像</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="138"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="152"/>
         <source>...</source>
         <translation>...</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="140"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="154"/>
         <source>Browse for a different image file</source>
         <translation>瀏覽其他影像檔案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="149"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="163"/>
         <source>Edit Position</source>
         <translation>編輯位置</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="151"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="165"/>
         <source>Enable interactive repositioning and resizing of the background image</source>
         <translation>啟用背景影像的互動式移動與縮放</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="155"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="169"/>
         <source>Remove</source>
         <translation>移除</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="156"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="170"/>
         <source>Remove the background image</source>
         <translation>移除背景影像</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="161"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="175"/>
         <source>Calibrate Scale</source>
         <translation>校準比例</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="162"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="176"/>
         <source>Set the scale by picking two points with a known distance</source>
         <translation>透過挑選兩個已知距離的點來設定比例</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="166"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="180"/>
         <source>Export to Project</source>
         <translation>匯出到專案</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="167"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="181"/>
         <source>Save the image file to the project directory</source>
         <translation>將影像檔案儲存到專案目錄</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="173"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="187"/>
         <source>Opacity:</source>
         <translation>不透明度：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="183"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="197"/>
         <source>%</source>
         <translation>%</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="214"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="223"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="232"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="241"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="228"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="237"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="246"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="255"/>
         <source> mm</source>
         <translation> mm</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="217"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="231"/>
         <source>Position X:</source>
         <translation>位置 X:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="226"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="240"/>
         <source>Position Y:</source>
         <translation>位置 Y:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="235"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="249"/>
         <source>Size W:</source>
         <translation>大小 寬:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="244"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="258"/>
         <source>Size H:</source>
         <translation>大小 高:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="250"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="264"/>
         <source>°</source>
         <translation>°</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="251"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="265"/>
         <source>Rotation angle (will be normalized to 0-360°)</source>
         <translation>旋轉角度（將正規化為 0–360°）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="254"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1238"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="268"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1607"/>
         <source>Rotation:</source>
         <translation>旋轉：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="272"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="286"/>
         <source>Scale:</source>
         <translation>縮放：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="276"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="290"/>
         <source>The image&apos;s pixel size and its scale. Two scales appear when the
 aspect lock is off and the picture has been stretched.</source>
         <translation>影像的像素尺寸及其比例。關閉長寬比鎖定並拉伸
 圖片後，會顯示兩個比例。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="283"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="297"/>
         <source>Lock aspect ratio</source>
         <translation>鎖定長寬比</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="285"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="299"/>
         <source>Keep the picture&apos;s own proportions (one scale for both axes).
 Off, width and height move independently and the scale splits into X and Y.</source>
         <translation>保持圖片自身的比例（兩個軸使用同一比例）。
 關閉後，寬度與高度可分別調整，比例會分為 X 與 Y。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="295"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="309"/>
         <source>Grayscale</source>
         <translation>灰階</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="296"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="310"/>
         <source>Convert image to grayscale for easier tracing</source>
         <translation>將影像轉換為灰階以便更容易描摹</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="308"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="322"/>
         <source>Contrast:</source>
         <translation>對比：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="318"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="332"/>
         <source>Brightness:</source>
         <translation>亮度：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="325"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="339"/>
         <source>↔</source>
         <translation>↔</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="327"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="341"/>
         <source>Flip horizontally (mirror)</source>
         <translation>水平翻轉（鏡射）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="331"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="345"/>
         <source>↕</source>
         <translation>↕</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="333"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="347"/>
         <source>Flip vertically</source>
         <translation>垂直翻轉</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="339"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="353"/>
         <source>↺</source>
         <translation>↺</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="341"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="355"/>
         <source>Rotate 90° counter-clockwise</source>
         <translation>逆時針旋轉 90°</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="345"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="359"/>
         <source>↻</source>
         <translation>↻</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="347"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="361"/>
         <source>Rotate 90° clockwise</source>
         <translation>順時針旋轉 90°</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="351"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="365"/>
         <source>180°</source>
         <translation>180°</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="353"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="370"/>
         <source>Rotate 180°</source>
         <translation>旋轉 180°</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="364"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="381"/>
         <source>Selected Entity</source>
         <translation>所選實體</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="370"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="387"/>
         <source>No entity selected</source>
         <translation>未選取實體</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="382"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="431"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="399"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="448"/>
         <source>Type:</source>
         <translation>類型：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="385"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="402"/>
         <source>ID:</source>
         <translation>ID：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="388"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="405"/>
         <source>Construction:</source>
         <translation>建構：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="404"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1488"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="421"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1859"/>
         <source>Point:</source>
         <translation>點:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="418"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="435"/>
         <source>Projection:</source>
         <translation>投影:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="434"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="451"/>
         <source>Value:</source>
         <translation>值：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="437"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="454"/>
         <source>Constrained:</source>
         <translation>已約束：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="444"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="461"/>
         <source>Label Angle:</source>
         <translation>標籤角度：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="504"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="510"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="521"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="527"/>
         <source>File (embedded):</source>
         <translation>檔案（已嵌入）：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="509"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="526"/>
         <source>(embedded image)</source>
         <translation>（嵌入的影像）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="613"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="615"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="685"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="687"/>
         <source>Driven by a dimension; edit the dimension instead.</source>
         <translation>由標註驅動；請改為編輯標註。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="701"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="739"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="773"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="811"/>
         <source>Yes</source>
         <translation>是</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="701"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="739"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="773"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="811"/>
         <source>No</source>
         <translation>否</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="735"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="807"/>
         <source>Conic arc, %1</source>
         <translation>圓錐曲線弧，%1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1522"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1380"/>
+        <source>Margin across:</source>
+        <translation>橫向邊距：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1389"/>
+        <source>Up measures:</source>
+        <translation>縱向度量：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1391"/>
+        <source>Margin up:</source>
+        <translation>縱向邊距：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1393"/>
+        <source>Up runs:</source>
+        <translation>縱向方向：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1893"/>
         <source>Center</source>
         <translation>中心</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="784"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="856"/>
         <source>sketch %1, entity %2</source>
         <translation>草圖 %1，實體 %2</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="787"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="639"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="641"/>
+        <source> per side</source>
+        <translation>（每側）</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="859"/>
         <source>%1
 (reference: edit it in the source sketch)</source>
         <translation>%1
 （參考：請在來源草圖中編輯）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="836"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="908"/>
         <source>Set by rho and the apex. Edit rho in the Conic section; a handle edit in the Bezier anchor section makes this a plain Bezier.</source>
         <translation>由 rho 與頂點決定。請在「圓錐曲線」區段編輯 rho；在「貝茲錨點」區段編輯控制桿會使其變成一般的貝茲曲線。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="974"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1046"/>
         <source>Pixel size unknown until the image loads.</source>
         <translation>在影像載入前，像素尺寸未知。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="977"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1049"/>
         <source>%1 x %2 px; 1 mm = %3 px%4</source>
         <translation>%1 x %2 像素；1 mm = %3 像素%4</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="979"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1051"/>
         <source> (calibrated)</source>
         <translation>（已校準）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="982"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1054"/>
         <source>%1 x %2 px; stretched: X %3 mm/px, Y %4 mm/px</source>
         <translation>%1 x %2 像素；已拉伸：X %3 mm/像素，Y %4 mm/像素</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1170"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1242"/>
         <source>Bezier Anchor</source>
         <translation>貝茲錨點</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1179"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1251"/>
         <source>Tangent angle:</source>
         <translation>切線角度:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1185"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1257"/>
         <source>In handle length:</source>
         <translation>入控制桿長度:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1191"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1263"/>
         <source>Out handle length:</source>
         <translation>出控制桿長度:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1197"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1269"/>
         <source>Weight (rational):</source>
         <translation>權重（有理）:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1201"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1273"/>
         <source>Bezier Leg</source>
         <translation>貝茲腿</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1207"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1279"/>
         <source>Leg length:</source>
         <translation>腿長:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1213"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1294"/>
+        <source>Pattern</source>
+        <translation>陣列</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1319"/>
+        <source>Restore All Instances</source>
+        <translation>還原所有實例</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1321"/>
+        <source>Explode Pattern...</source>
+        <translation>分解陣列...</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1374"/>
+        <source>Count across:</source>
+        <translation>橫向數量：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1376"/>
+        <source>Spacing across:</source>
+        <translation>橫向間距：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1378"/>
+        <source>Across measures:</source>
+        <translation>橫向度量：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1382"/>
+        <source>Across runs:</source>
+        <translation>橫向方向：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1385"/>
+        <source>Count up:</source>
+        <translation>縱向數量：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1387"/>
+        <source>Spacing up:</source>
+        <translation>縱向間距：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1396"/>
+        <source>The direction the first axis runs. The second stays perpendicular to it.</source>
+        <translation>第一軸的方向。第二軸始終與其垂直。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1398"/>
+        <source>Pattern angle:</source>
+        <translation>陣列角度：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1401"/>
+        <source>Turns every instance in place, about the group pivot carried to its position. Where instances SIT is unaffected.</source>
+        <translation>圍繞移至各自位置的群組基準點，將每個實例原地旋轉。實例所在的位置不變。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1404"/>
+        <source>Instance angle:</source>
+        <translation>實例角度：</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1531"/>
+        <source>%1 (not available)</source>
+        <translation>%1（不可用）</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1582"/>
         <source>Ellipse</source>
         <translation>橢圓</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1222"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1591"/>
         <source>Major radius:</source>
         <translation>長半軸：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1229"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1598"/>
         <source>Minor radius:</source>
         <translation>短半軸：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1242"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1611"/>
         <source>Elliptical arc</source>
         <translation>橢圓弧</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1253"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1622"/>
         <source>Arc start:</source>
         <translation>弧起點：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1261"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1630"/>
         <source>Arc sweep:</source>
         <translation>弧掃掠：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1266"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1635"/>
         <source>Show axes</source>
         <translation>顯示軸</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1267"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1636"/>
         <source>Draw this ellipse&apos;s major and minor axis points and lines so they can be dragged and dimensioned. Overrides the Sketch Options default for this ellipse.</source>
         <translation>繪製此橢圓長軸與短軸的點與線，以便拖曳與標註。對此橢圓覆寫草圖選項中的預設值。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1330"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1699"/>
         <source>Conic</source>
         <translation>圓錐曲線</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1341"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1710"/>
         <source>0.5 is a parabola; less is an elliptical arc, more a hyperbola. The ends, their tangents and the apex stay.</source>
         <translation>0.5 為拋物線；較小為橢圓弧，較大為雙曲線。端點、端點切線與頂點維持不變。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1345"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1714"/>
         <source>Rho:</source>
         <translation>Rho：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1348"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1717"/>
         <source>Kind:</source>
         <translation>類型：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1354"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1723"/>
         <source>Where the end tangents meet. Not a stored point: drag an end or a handle on the canvas to move it.</source>
         <translation>兩端切線的交點。它不是儲存的點：要移動它，請在畫布上拖曳端點或控制桿。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1356"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1725"/>
         <source>Apex:</source>
         <translation>頂點：</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1366"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1735"/>
         <source>parabolic</source>
         <translation>拋物線</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1367"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1736"/>
         <source>hyperbolic</source>
         <translation>雙曲線</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1368"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1737"/>
         <source>elliptical</source>
         <translation>橢圓</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1376"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1745"/>
         <source>(none: the end tangents are parallel)</source>
         <translation>（無：兩端切線平行）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1419"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1788"/>
         <source>Transform</source>
         <translation>變換</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1449"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1820"/>
         <source>Translate</source>
         <translation>平移</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1449"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1820"/>
         <source>Rotate</source>
         <translation>旋轉</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1449"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1820"/>
         <source>Scale</source>
         <translation>縮放</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1449"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1820"/>
         <source>Mirror</source>
         <translation>鏡射</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1450"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1821"/>
         <source>Point to point</source>
         <translation>點對點</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1450"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1821"/>
         <source>Point to position</source>
         <translation>點對位置</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1450"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1821"/>
         <source>Free move</source>
         <translation>自由移動</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1451"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1822"/>
         <source>Move type:</source>
         <translation>移動類型:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1456"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1827"/>
         <source>X distance:</source>
         <translation>X 距離:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1456"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1827"/>
         <source>Y distance:</source>
         <translation>Y 距離:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1459"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1508"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1830"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1879"/>
         <source>Angle:</source>
         <translation>角度:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1462"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1833"/>
         <source>Factor:</source>
         <translation>係數:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1465"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1836"/>
         <source>Horizontal axis through pivot</source>
         <translation>過樞軸的水平軸</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1465"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1836"/>
         <source>Vertical axis through pivot</source>
         <translation>過樞軸的垂直軸</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1465"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1836"/>
         <source>Picked line</source>
         <translation>已選取的線</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1467"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1838"/>
         <source>Axis:</source>
         <translation>軸:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1468"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1839"/>
         <source>Pick line point A</source>
         <translation>選取線點 A</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1469"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1840"/>
         <source>Pick line point B</source>
         <translation>選取線點 B</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1471"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1842"/>
         <source>Line A:</source>
         <translation>線 A:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1472"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1843"/>
         <source>Line B:</source>
         <translation>線 B:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1476"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1847"/>
         <source>Pick from point</source>
         <translation>選取起點</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1477"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1848"/>
         <source>Pick to point</source>
         <translation>選取目標點</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1479"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1850"/>
         <source>From:</source>
         <translation>從:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1480"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1851"/>
         <source>To:</source>
         <translation>到:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1481"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1852"/>
         <source>Δ (x, y):</source>
         <translation>Δ (x, y):</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1485"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1856"/>
         <source>Pick point on selection</source>
         <translation>在所選內容上選取點</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1492"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1863"/>
         <source>Absolute</source>
         <translation>絕對</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1492"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1863"/>
         <source>Relative to reference</source>
         <translation>相對於參考</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1494"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1865"/>
         <source>Target is:</source>
         <translation>目標為:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1495"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1866"/>
         <source>Pick reference</source>
         <translation>選取參考</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1497"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1868"/>
         <source>Reference:</source>
         <translation>參考:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1499"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1569"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1870"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1940"/>
         <source>Target X:</source>
         <translation>目標 X:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1499"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1570"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1870"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1941"/>
         <source>Target Y:</source>
         <translation>目標 Y:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1506"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1877"/>
         <source>Drag the selection to move it; drag the ring to turn it about the star. Ctrl = axis lock / 15° steps.</source>
         <translation>拖曳所選內容以移動；拖曳圓環以繞星標旋轉。Ctrl = 軸鎖定 / 15° 步進。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1508"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1879"/>
         <source>dx:</source>
         <translation>dx:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1508"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1879"/>
         <source>dy:</source>
         <translation>dy:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1521"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1892"/>
         <source>Set pivot</source>
         <translation>設定樞軸</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1524"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1895"/>
         <source>Pivot X:</source>
         <translation>樞軸 X:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1524"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1895"/>
         <source>Pivot Y:</source>
         <translation>樞軸 Y:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1526"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1897"/>
         <source>Pivot is:</source>
         <translation>樞軸為:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1530"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1901"/>
         <source>Create copy</source>
         <translation>建立副本</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1532"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1903"/>
         <source>Apply</source>
         <translation>套用</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1569"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1940"/>
         <source>Offset X:</source>
         <translation>偏移 X:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1570"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1941"/>
         <source>Offset Y:</source>
         <translation>偏移 Y:</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1601"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1972"/>
         <source>Not set</source>
         <translation>未設定</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1609"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1708"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1980"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="2081"/>
         <source>transient (no group)</source>
         <translation>暫時（無群組）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1610"/>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1708"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1981"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="2081"/>
         <source>stored on the group</source>
         <translation>儲存在群組上</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1610"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1981"/>
         <source>geometric center</source>
         <translation>幾何中心</translation>
     </message>
@@ -10357,57 +11966,57 @@ Off, width and height move independently and the scale splits into X and Y.</sou
         <translation>選取測量偏移所依據的參考點</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1655"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="2028"/>
         <source>Not possible: %1.</source>
         <translation>無法進行: %1。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1657"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="2030"/>
         <source>Preview shown; Apply to commit.</source>
         <translation>已顯示預覽；套用以認可。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1708"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="2081"/>
         <source>geometric center (stored at Apply if you move it)</source>
         <translation>幾何中心（若移動它，將在套用時儲存）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1741"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="2114"/>
         <source> (not on selection)</source>
         <translation>（不在所選內容上）</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1774"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="2147"/>
         <source>Canceled; selection kept.</source>
         <translation>已取消；保留選取。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1826"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="2199"/>
         <source>Not applied: %1.</source>
         <translation>未套用: %1。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1830"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="2203"/>
         <source>Applied%1%2</source>
         <translation>已套用%1%2</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1830"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="2203"/>
         <source> to a copy</source>
         <translation>到副本</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1097"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1169"/>
         <source>Load Failed</source>
         <translation>載入失敗</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="266"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="280"/>
         <source> mm/px</source>
         <translation> mm/像素</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="267"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="281"/>
         <source>Millimeters of sketch per image pixel: the picture&apos;s scale.
 Type it when you know it (a 300 DPI scan is 25.4/300 = 0.0847),
 or use Calibrate Scale to measure it from two known points.</source>
@@ -10416,29 +12025,29 @@ or use Calibrate Scale to measure it from two known points.</source>
 或使用「校準比例」透過兩個已知點測量。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1098"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1170"/>
         <source>Failed to load the image file.</source>
         <translation>載入影像檔案失敗。</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1150"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1222"/>
         <source>Export Complete</source>
         <translation>匯出完成</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1151"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1223"/>
         <source>Background image exported to:
 %1</source>
         <translation>背景影像已匯出到：
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1153"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1225"/>
         <source>Export Failed</source>
         <translation>匯出失敗</translation>
     </message>
     <message>
-        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1154"/>
+        <location filename="../../src/hobbycad/gui/sketchpropertieswidget.cpp" line="1226"/>
         <source>Failed to export the background image to the project directory.</source>
         <translation>將背景影像匯出到專案目錄失敗。</translation>
     </message>
@@ -10562,6 +12171,137 @@ Error: %1</source>
         <location filename="../../src/hobbycad/gui/timelinewidget.cpp" line="768"/>
         <source>Delete</source>
         <translation>刪除</translation>
+    </message>
+</context>
+<context>
+    <name>hobbycad::UpdateService</name>
+    <message>
+        <location filename="../../src/hobbycad/gui/updateservice.cpp" line="183"/>
+        <source>Checking for updates…</source>
+        <translation>正在檢查更新…</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/updateservice.cpp" line="199"/>
+        <source>Last checked %1.</source>
+        <translation>上次檢查 %1。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/updateservice.cpp" line="213"/>
+        <source>For this computer: %1</source>
+        <translation>適用於此電腦：%1</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/updateservice.cpp" line="215"/>
+        <source>Install it with the system&apos;s package manager.</source>
+        <translation>請使用系統的套件管理員安裝。</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/updateservice.cpp" line="221"/>
+        <source>commit unknown</source>
+        <translation>提交未知</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/updateservice.cpp" line="222"/>
+        <source>commit %1</source>
+        <translation>提交 %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/hobbycad/gui/updateservice.cpp" line="227"/>
+        <source>modified</source>
+        <translation>已修改</translation>
+    </message>
+</context>
+<context>
+    <name>hobbycad::Updates</name>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="60"/>
+        <source>Not checked yet.</source>
+        <translation>尚未檢查。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="62"/>
+        <source>The release feed was not found (HTTP 404).</source>
+        <translation>找不到發行來源 (HTTP 404)。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="63"/>
+        <source>The release feed&apos;s limit on checks is reached; try again after %1.</source>
+        <translation>已達到發行來源的檢查次數限制；請在 %1 之後重試。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="66"/>
+        <source>Couldn&apos;t reach the release feed: %1</source>
+        <translation>無法連線至發行來源：%1</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="68"/>
+        <source>The release feed answered HTTP %1.</source>
+        <translation>發行來源回應 HTTP %1。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="70"/>
+        <source>The release feed&apos;s answer couldn&apos;t be read.</source>
+        <translation>無法讀取發行來源的回應。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="72"/>
+        <source>No releases published yet.</source>
+        <translation>尚未發行任何版本。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="74"/>
+        <source>Nothing published on this channel yet.</source>
+        <translation>此頻道尚未發行任何內容。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="76"/>
+        <source>Nightly from %1 is newer than this build.</source>
+        <translation>%1 的每夜組建比此組建更新。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="77"/>
+        <source>Nightly from %1 (%2) is newer than this build.</source>
+        <translation>%1 的每夜組建 (%2) 比此組建更新。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="79"/>
+        <source>HobbyCAD %1 (pre-release) is available (you have %2).</source>
+        <translation>HobbyCAD %1（預發行版）可供使用（目前版本 %2）。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="82"/>
+        <source>HobbyCAD %1 is available (you have %2).</source>
+        <translation>HobbyCAD %1 可供使用（目前版本 %2）。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="83"/>
+        <source>Nightly from %1 is available; this build&apos;s commit is unknown, so it can&apos;t be compared.</source>
+        <translation>%1 的每夜組建可供使用；此組建的提交未知，因此無法比較。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="86"/>
+        <source>Up to date (the newest on this channel is %1).</source>
+        <translation>已是最新版本（此頻道最新版本為 %1）。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="88"/>
+        <source>Not asked again: the release feed&apos;s limit hasn&apos;t reset yet.</source>
+        <translation>未再次查詢：發行來源的限制尚未重設。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="90"/>
+        <source>Not asked again: the last check was less than %1 s ago.</source>
+        <translation>未再次查詢：距上次檢查不到 %1 秒。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="92"/>
+        <source>This build has no update check (it was built without libcurl).</source>
+        <translation>此組建不支援檢查更新（組建時未使用 libcurl）。</translation>
+    </message>
+    <message>
+        <location filename="../../src/libhobbycad/update_check.cpp" line="94"/>
+        <source>This build has no update check (no release feed is configured).</source>
+        <translation>此組建不支援檢查更新（未設定發行來源）。</translation>
     </message>
 </context>
 </TS>

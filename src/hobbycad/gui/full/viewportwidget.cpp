@@ -15,8 +15,9 @@
 // =====================================================================
 
 #include "viewportwidget.h"
+#include "../settingvalue.h"
 #include <hobbycad/units.h>
-#include <hobbycad/opengl_info.h>
+#include <hobbycad/occt_gl_info.h>
 #include <hobbycad/occt_failure.h>
 #include <hobbycad/crashhandler.h>
 #include <hobbycad/geometry/types.h>
@@ -61,6 +62,7 @@
 #include <gp_Vec.hxx>
 
 #include <cmath>
+#include <cstdlib>
 #include <stdexcept>
 
 namespace hobbycad {
@@ -477,12 +479,43 @@ void ViewportWidget::initViewer()
     // append what the process can see about the driver environment, so the
     // crash log names the cause (a kernel/user-space driver version mismatch
     // is the common one) instead of leaving it to be guessed.
+#ifdef __APPLE__
+    // HOBBYCAD_GL_SOFTWARE=1 asks for Apple's software renderer outright, to
+    // see the viewport as a Mac without a usable GPU would.
+    if (const char* sw = std::getenv("HOBBYCAD_GL_SOFTWARE"); sw && sw[0] == '1')
+        graphicDriver->ChangeOptions().contextNoAccel = true;
+#endif
     try {
         m_view->SetWindow(nativeWindow);
     } catch (const Standard_Failure& e) {
-        throw std::runtime_error(std::string(occtFailureMessage(e)) + "\n"
-            + describeGlDriverEnvironment(displayConnection->GetDisplayAspect()));
+        const std::string failure = occtFailureMessage(e);
+        bool recovered = false;
+#ifdef __APPLE__
+        // OCCT asks macOS for an ACCELERATED context, and there is none when
+        // no GPU OpenGL renderer is loaded: a virtual machine, or a GPU macOS
+        // drives through Metal only. Apple's software renderer still provides
+        // OpenGL 4.1 core, more than the viewport needs, so try it once
+        // before giving up. Slower, but a 3D viewport rather than none.
+        if (!graphicDriver->Options().contextNoAccel
+            && settingBool(settings::keys::AllowSoftwareGL)) {
+            graphicDriver->ChangeOptions().contextNoAccel = true;
+            try {
+                m_view->SetWindow(nativeWindow);
+                recovered = true;
+            } catch (const Standard_Failure&) {
+            }
+        }
+#endif
+        if (!recovered) {
+            throw std::runtime_error(failure + "\n"
+                + describeGlDriverEnvironment(displayConnection->GetDisplayAspect()));
+        }
     }
+    // The context exists now on every platform (on Windows it did not until
+    // SetWindow), so it can say which renderer is really drawing.
+    hobbycad::fillGlInfoFromDriver(graphicDriver, m_contextInfo);
+    m_softwareRendering = graphicDriver->Options().contextNoAccel
+        || hobbycad::isSoftwareRendererName(m_contextInfo.renderer);
 
     // Create the interactive context
     m_context = new AIS_InteractiveContext(m_viewer);
@@ -1366,6 +1399,52 @@ void ViewportWidget::panTo(double x, double y, double z)
     m_view->Redraw();
     updateScaleBar();
     update();
+}
+
+void ViewportWidget::setStandardView(hobbycad::view::StandardView view)
+{
+    if (m_view.IsNull()) return;
+    using hobbycad::view::StandardView;
+    if (view == StandardView::Iso) {
+        resetCamera();   // the starting view, animated as the Home button does
+        return;
+    }
+    // OCCT's own named orientations, so "front" means here what it means in
+    // the ViewCube and in Look At.
+    V3d_TypeOfOrientation o = V3d_TypeOfOrientation_Zup_Top;
+    if (m_zUpOrientation) {
+        switch (view) {
+        case StandardView::Top:    o = V3d_TypeOfOrientation_Zup_Top;    break;
+        case StandardView::Bottom: o = V3d_TypeOfOrientation_Zup_Bottom; break;
+        case StandardView::Front:  o = V3d_TypeOfOrientation_Zup_Front;  break;
+        case StandardView::Back:   o = V3d_TypeOfOrientation_Zup_Back;   break;
+        case StandardView::Left:   o = V3d_TypeOfOrientation_Zup_Left;   break;
+        case StandardView::Right:  o = V3d_TypeOfOrientation_Zup_Right;  break;
+        case StandardView::Iso:    break;
+        }
+    } else {
+        switch (view) {
+        case StandardView::Top:    o = V3d_TypeOfOrientation_Yup_Top;    break;
+        case StandardView::Bottom: o = V3d_TypeOfOrientation_Yup_Bottom; break;
+        case StandardView::Front:  o = V3d_TypeOfOrientation_Yup_Front;  break;
+        case StandardView::Back:   o = V3d_TypeOfOrientation_Yup_Back;   break;
+        case StandardView::Left:   o = V3d_TypeOfOrientation_Yup_Left;   break;
+        case StandardView::Right:  o = V3d_TypeOfOrientation_Yup_Right;  break;
+        case StandardView::Iso:    break;
+        }
+    }
+    m_view->SetProj(o, !m_zUpOrientation);
+    m_view->Redraw();
+    updateScaleBar();
+    update();
+}
+
+void ViewportWidget::viewDirection(double& x, double& y, double& z) const
+{
+    x = y = 0.0;
+    z = 1.0;
+    if (m_view.IsNull()) return;
+    m_view->Proj(x, y, z);
 }
 
 void ViewportWidget::cameraTarget(double& x, double& y, double& z) const

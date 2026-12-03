@@ -210,10 +210,14 @@ int main()
         slots[0] = "Ctrl+Alt+L";
         c.setBinding("sketch.line", slots);
         check(c.elements().size() == 2 && c.bindings().size() == 1, "three entries in three areas");
-        check(resolve(base, c).defaultBindings().size() == base.defaultBindings().size(),
+        // Held by name: a range-for over resolve(...).defaultBindings() keeps only
+        // the returned reference alive, not the Arrangement it points into, so the
+        // loop would read freed memory (Apple clang showed it; GCC hid it).
+        const Arrangement resolved = resolve(base, c);
+        check(resolved.defaultBindings().size() == base.defaultBindings().size(),
               "a binding entry replaces the default rather than adding one");
         bool bound = false;
-        for (const auto& b : resolve(base, c).defaultBindings()) {
+        for (const auto& b : resolved.defaultBindings()) {
             if (b.first == "sketch.line" && b.second[0] == "Ctrl+Alt+L") bound = true;
         }
         check(bound, "and the command carries the person's key");

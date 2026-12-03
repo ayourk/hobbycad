@@ -21,16 +21,72 @@
 //
 // =====================================================================
 
-#include "hobbycad/opengl_info.h"
+#include "hobbycad/occt_gl_info.h"
 
 #include <Aspect_DisplayConnection.hxx>
+#include <Graphic3d_DiagnosticInfo.hxx>
+#include <OpenGl_Context.hxx>
 #include <OpenGl_GraphicDriver.hxx>
 #include <Standard_Failure.hxx>
+#include <Standard_Version.hxx>
+#include <TCollection_AsciiString.hxx>
+#if OCC_VERSION_HEX >= 0x070800
+#include <NCollection_IndexedDataMap.hxx>
+#else
+#include <TColStd_IndexedDataMapOfStringString.hxx>
+#endif
 #include "hobbycad/occt_failure.h"
 
+#include <cstdio>
 #include <string>
 
 namespace hobbycad {
+
+namespace {
+// The dictionary DiagnosticInformation() fills. From OCCT 7.8 it is spelled
+// out, as OCCT 8 asks (it deprecates the TColStd name); before 7.8 the map
+// carries a third template argument, the hasher, and the TColStd name is
+// the only spelling that matches the declaration.
+#if OCC_VERSION_HEX >= 0x070800
+using GlDiagnosticDict = NCollection_IndexedDataMap<TCollection_AsciiString, TCollection_AsciiString>;
+#else
+using GlDiagnosticDict = TColStd_IndexedDataMapOfStringString;
+#endif
+} // namespace
+
+void fillGlInfoFromDriver(const Handle(Graphic3d_GraphicDriver)& driver, OpenGLInfo& info)
+{
+    try {
+        Handle(OpenGl_GraphicDriver) glDriver = Handle(OpenGl_GraphicDriver)::DownCast(driver);
+        if (glDriver.IsNull())
+            return;
+        const Handle(OpenGl_Context)& context = glDriver->GetSharedContext();
+        if (context.IsNull() || !context->MakeCurrent())
+            return;
+
+        GlDiagnosticDict dict;
+        context->DiagnosticInformation(dict, Graphic3d_DiagnosticInfo_Device);
+        const auto value = [&dict](const char* key) {
+            const TCollection_AsciiString* found = dict.Seek(TCollection_AsciiString(key));
+            return found ? std::string(found->ToCString()) : std::string();
+        };
+        if (info.renderer.empty())
+            info.renderer = value("GLdevice");
+        if (info.vendor.empty())
+            info.vendor = value("GLvendor");
+        if (info.version.empty()) {
+            info.version = value("GLversion");
+            int major = 0, minor = 0;
+            if (std::sscanf(info.version.c_str(), "%d.%d", &major, &minor) == 2) {
+                info.majorVersion = major;
+                info.minorVersion = minor;
+            }
+        }
+    } catch (...) {
+        // Diagnostics only: a context that cannot say what it is leaves the
+        // fields empty, as they were.
+    }
+}
 
 void probeOcctViewer(OpenGLInfo& info)
 {
@@ -47,6 +103,10 @@ void probeOcctViewer(OpenGLInfo& info)
 
         info.occtViewerProbed = true;
         info.occtViewerWorks  = (driver->InitContext() == true);
+        // Where InitContext() made a context (EGL, GLX, macOS) it names the
+        // renderer even when Qt's probe could not. Windows makes none here.
+        if (info.occtViewerWorks)
+            fillGlInfoFromDriver(driver, info);
 
         if (!info.occtViewerWorks && info.errorMessage.empty()) {
             info.errorMessage =

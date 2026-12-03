@@ -5,7 +5,9 @@
 #include "hobbycad/opengl_info.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 
 #if HOBBYCAD_HAS_QT
@@ -64,6 +66,30 @@ static std::string formatField(const std::string& label, const std::string& valu
         first = false;
     }
     return result;
+}
+
+bool reducedModeRequested()
+{
+    const char* forced = std::getenv("HOBBYCAD_REDUCED_MODE");
+    return forced && forced[0] == '1';
+}
+
+bool isSoftwareRendererName(const std::string& renderer)
+{
+    std::string r = renderer;
+    std::transform(r.begin(), r.end(), r.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    for (const char* name : {"llvmpipe", "softpipe", "swrast", "software rasterizer",
+                             "apple software renderer", "gdi generic"}) {
+        if (r.find(name) != std::string::npos)
+            return true;
+    }
+    return false;
+}
+
+bool OpenGLInfo::softwareRenderer() const
+{
+    return isSoftwareRendererName(renderer);
 }
 
 std::string OpenGLInfo::summary() const

@@ -25,6 +25,9 @@ on:
   workflow_call:
 
 env:
+  # Every package ships the update check: without libcurl the build fails
+  # instead of quietly leaving it out (cmake/HobbyCADUpdates.cmake).
+  HOBBYCAD_UPDATE_CHECK: "ON"
   ACTIONS_STEP_DEBUG: true
   ACTIONS_RUNNER_DEBUG: true
 
@@ -113,12 +116,12 @@ jobs:
         run: cp -a /opt/occt/usr/local/. /usr/local/
 
       # Built against the versions.json pins, from checksum-verified
-      # sources, statically (Arch ships no OpenCASCADE 8 and no libslvs).
+      # sources, statically (Arch ships no OpenCASCADE 8 and no libslvshc).
       - name: Build pinned dependencies
         run: |
           scripts/ci/build-nlohmann-json.sh
           scripts/ci/build-libwebp.sh
-          scripts/ci/build-libslvs.sh --static
+          scripts/ci/build-libslvshc.sh --static
 
           # MeshFix is not built: nothing in the package uses it (devtest
           # only probes for it), and it is the planned auto-repair backend
@@ -144,8 +147,10 @@ jobs:
 
       - name: Create PKGBUILD
         run: |
-          VERSION=$(sed -nE 's/^[[:space:]]*VERSION[[:space:]]+([0-9.]+).*/\1/p' CMakeLists.txt | head -1)
-          if [ -z "$VERSION" ]; then echo "::warning::version not found in CMakeLists.txt; using the 0.0.0 sentinel"; VERSION=0.0.0; fi
+          # The package version (cmake/HobbyCADVersion.cmake): 0.0.1, or the base
+          # plus a nightly stamp.
+          VERSION=$(cmake -DFIELD=full -P cmake/HobbyCADVersion.cmake)
+          [ -n "$VERSION" ] || { echo "::error::cmake/HobbyCADVersion.cmake gave no version"; exit 1; }
 
           mkdir -p pkgbuild
           cp packaging/arch/PKGBUILD pkgbuild/PKGBUILD

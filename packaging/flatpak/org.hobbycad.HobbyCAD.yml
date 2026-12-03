@@ -10,6 +10,10 @@ finish-args:
   - --device=dri
   - --filesystem=home
   - --talk-name=org.freedesktop.Notifications
+  # The update check reads the release feed (cmake/HobbyCADUpdates.cmake),
+  # only when the person asks or chose automatic checks; nothing else in
+  # HobbyCAD uses the network. libcurl comes with the KDE runtime.
+  - --share=network
 
 modules:
   # OpenCASCADE 8.0.1 with the HobbyCAD +p1 series, the PPA's orig tarball
@@ -32,31 +36,24 @@ modules:
         url: https://github.com/ayourk/hobbycad-vcpkg/releases/download/sources/opencascade_8.0.1+p1.orig.tar.xz
         sha256: 966a79fb0fbed4f947b6a3cc456eed61dd584f8a165869afa9f9d232f275172e
 
-  # libslvs (SolveSpace constraint solver library). The PPA's orig tarball,
-  # published as a release asset of ayourk/hobbycad-vcpkg because Launchpad
-  # drops superseded source files; the HobbyCAD series (3.2p1) is baked in.
-  - name: libslvs
+  # libslvshc, the HobbyCAD fork of SolveSpace's constraint solver library:
+  # the fork's release tarball, the same file the PPA's slvshc builds from.
+  # It carries every submodule (Eigen included, used because the runtime has
+  # none) and its version, and the library target builds with nothing else.
+  - name: libslvshc
     buildsystem: cmake-ninja
     builddir: true
     config-opts:
       - -DCMAKE_BUILD_TYPE=Release
-      - -DBUILD_LIB=ON
+      - -DCMAKE_INSTALL_LIBDIR=lib
       - -DENABLE_GUI=OFF
       - -DENABLE_CLI=OFF
       - -DENABLE_OPENMP=OFF
       - -DENABLE_TESTS=OFF
     sources:
       - type: archive
-        url: https://github.com/ayourk/hobbycad-vcpkg/releases/download/sources/libslvs_3.2.git.20260914+p1.orig.tar.gz
-        sha256: c6ccc639b43113733b39d7adaa0d0b05061194fcb0abc22abf758b08a6f42a98
-      - type: archive
-        url: https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz
-        sha256: 8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72
-        dest: extlib/eigen
-      - type: shell
-        commands:
-          - for submod in zlib libpng freetype cairo pixman angle; do mkdir -p extlib/$submod && echo "# stub" > extlib/$submod/CMakeLists.txt; done
-          - sed -i 's/set(CMAKE_CXX_STANDARD 11)/set(CMAKE_CXX_STANDARD 14)/' CMakeLists.txt
+        url: https://github.com/ayourk/solvespace/releases/download/v3.3hc.2026.12.01/solvespace-3.3hc.2026.12.01.tar.xz
+        sha256: ea3405efbce7870e11b99e6618cadac62e23ab49187103bd61571c3c33b4175f
 
   # libwebp, the pinned version, so the WebP path is the same as every
   # other channel's rather than the runtime's copy.
@@ -120,6 +117,9 @@ modules:
     buildsystem: cmake-ninja
     config-opts:
       - -DCMAKE_BUILD_TYPE=Release
+      # The update check is required: the runtime carries libcurl, and
+      # flatpak-builder passes no environment through to see CI's setting.
+      - -DHOBBYCAD_UPDATE_CHECK=ON
     sources:
       - type: dir
         path: .

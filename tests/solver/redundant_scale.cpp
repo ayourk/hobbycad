@@ -96,18 +96,32 @@ int main()
     std::printf("SolveSpace #1769 scale-conditioning test (fork 20260904+p1)\n");
 
     // (1) GUARD: practical size range, well-conditioned (60-degree wedge).
+    // It reaches 1e7 because that is where #1769 shows on this system: a
+    // rank test that scales only by the largest column (stock, and upstream
+    // PR #1818) reports a false redundancy there, so a guard stopping at 1e6
+    // passed without the fix (measured 2026-11-20).
     std::printf("-- guard: practical range, 60-degree wedge --\n");
-    const double scales[] = {1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0};
+    const double scales[] = {1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0, 10000000.0};
     Probe base = run1(scales[0], 60.0);
-    bool dofStable = true, verdictStable = true, agrees = true;
+    // Anchor the base case absolutely: the scale checks below only compare
+    // each scale with this one, so a failure shared by every scale (no solve,
+    // dof drift, a false redundancy at s=1 too) would otherwise pass them all.
+    check(base.solved && base.state == SketchState::FullyConstrained,
+          "base case (scale 1): the tangent+diameter system solves, fully constrained");
+    check(base.dof == 0, "base case (scale 1): dof is 0 (the system is determined)");
+    check(!rankRedundant(base) && base.nProbe == 0,
+          "base case (scale 1): nothing is redundant (rank verdict and removal probe agree)");
+    bool dofStable = true, verdictStable = true, agrees = true, allSolved = true;
     for (double s : scales) {
         Probe p = run1(s, 60.0);
         std::printf("   scale %10.0f : dof=%d solved=%s state=%-17s code=%d failedIds=%d probe=%d\n",
                     s, p.dof, p.solved ? "y" : "n", sketchStateName(p.state), p.code, p.nFailed, p.nProbe);
+        if (!p.solved) allSolved = false;
         if (p.dof != base.dof) dofStable = false;
         if (rankRedundant(p) != rankRedundant(base)) verdictStable = false;
         if (rankRedundant(p) && p.nProbe == 0) agrees = false;   // #1769 false positive
     }
+    check(allSolved, "practical range: every scale solves");
     check(dofStable, "practical range: dof is scale-invariant");
     check(verdictStable, "practical range: redundancy verdict is scale-invariant");
     check(agrees, "practical range: rank verdict agrees with the removal-probe oracle (no #1769)");

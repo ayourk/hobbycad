@@ -73,7 +73,6 @@ struct HOBBYCAD_EXPORT Entity {
     bool fontBold = false;                ///< Bold text
     bool fontItalic = false;              ///< Italic text
     double textRotation = 0.0;            ///< Text rotation in degrees
-
     // Arc slot specific
     bool arcFlipped = false;              ///< For arc slots: true = >180 degree arc
     // Spline flavor
@@ -121,13 +120,59 @@ struct HOBBYCAD_EXPORT Entity {
     /// entity projectionSourceId onto this sketch's plane; a solve re-derives
     /// its points from the source through the two planes' bases (see
     /// updateProjectionFromSource). The source may live on a DIFFERENT plane;
-    /// projection is the cross-plane analogue of the offset link. The projected
+    /// projection is the cross-plane counterpart of the offset link. The projected
     /// entity is reference geometry: driven by its source, not the solver.
     int    projectionSourceId = -1;
     /// Which sketch owns the projection source (-1 = same sketch / unset).
     /// Entity ids are unique only within a sketch, so cross-sketch projection
     /// needs both ids to resolve the source at solve time.
     int    projectionSourceSketchId = -1;
+
+    /// Associative pattern link. When >= 0, this entity is one instance of a
+    /// pattern whose source is entity patternSourceId, re-derived at solve by
+    /// updatePatternInstance the way a projection is re-derived from its
+    /// source. Same-plane and same-sketch, so no second id is needed.
+    ///
+    /// Like a projection, an instance is reference geometry driven by its
+    /// source, not the solver, so it carries NO constraints of its own and
+    /// adds no degrees of freedom.
+    int    patternSourceId = -1;
+    /// Which instance this is. The index is an instance's STABLE identity
+    /// across a regeneration (an entity id is not) so suppression is
+    /// keyed by it. Meaning per pattern kind:
+    ///   rectangular    ix = grid column, iy = grid row
+    ///   circular/arc   ix = position around the guide, iy = 0
+    ///   path (a tree)  ix = branch, iy = position along that branch
+    int    patternIx = 0;
+    int    patternIy = 0;
+    /// Derived at regeneration from the group's suppressed list, never
+    /// authored here. A suppressed instance stays visible as a placeholder
+    /// (dashed, in its own color) so it can be clicked to bring back,
+    /// and is kept out of profiles the way construction geometry is.
+    ///
+    /// NOT the construction flag: on a path pattern that flag marks an
+    /// entity as part of the GUIDE, and adding guide geometry adds
+    /// instances, so reusing it here would feed the rule into itself.
+    bool   patternSuppressed = false;
+    /// The undeformed profile a DEFORMED pattern is generated from.
+    ///
+    /// Deformation breaks the rule that holds everywhere else in this
+    /// feature: that instance (0,0) simply IS the source. A deformed
+    /// instance is not congruent with its source, so the source stops
+    /// being part of the output and becomes only the definition: the
+    /// flat development of the bent result, which is worth keeping and
+    /// editing but must not be drawn as though it were geometry in the
+    /// sketch.
+    ///
+    /// So it is treated exactly as a suppressed instance is: still there,
+    /// still selectable and editable, dashed, and kept out of profiles so
+    /// it cannot close one and extrude into a solid nobody asked for. A
+    /// field of its own rather than a reuse of `patternSuppressed`,
+    /// because a master is not suppressed and the panel must not say it
+    /// is.
+    ///
+    /// Derived at regeneration, never authored here.
+    bool   patternFlatMaster = false;
 
     // State
     bool isConstruction = false;          ///< Construction geometry flag

@@ -1,0 +1,39 @@
+# .github/workflows/update-feed.yml
+#
+# Rewrite the release feed HobbyCAD's update check reads (releases.json on
+# the "updates" release; cmake/HobbyCADUpdates.cmake names it) whenever a
+# release is published, edited or deleted, so the check learns of it at
+# once. release.yml creates its releases as drafts; publishing one is what
+# starts this. nightly.yml rewrites the feed itself after replacing the
+# nightly, because a release the workflow token creates starts no other
+# workflow. Dispatch it by hand to rebuild the feed at any time.
+
+name: Update Feed
+
+on:
+  release:
+    types: [published, edited, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-feed
+  cancel-in-progress: false
+
+jobs:
+  feed:
+    name: Rewrite releases.json
+    # The feed's own release changing must not rewrite the feed again.
+    if: github.event_name == 'workflow_dispatch' || github.event.release.tag_name != 'updates'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Rewrite the feed
+        shell: bash
+        run: scripts/ci/publish-update-feed.sh

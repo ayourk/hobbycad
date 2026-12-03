@@ -50,6 +50,21 @@ std::string translateThroughQt(const char* context, const char* source,
 //  `cmake --build build --target hobbycad_lupdate` must report it.
 //
 [[maybe_unused]] const char* const kCliMessages[] = {
+    // update (cliengine.cpp cmdUpdate)
+    QT_TRANSLATE_NOOP("QObject", "Usage: update [status|check|json]\n"
+                                 "       update channel [releases|prereleases|nightly]\n"
+                                 "       update auto [off|at_start|daily]"),
+    QT_TRANSLATE_NOOP("QObject", "Update channel: %1."),
+    QT_TRANSLATE_NOOP("QObject", "Automatic update check: %1."),
+    QT_TRANSLATE_NOOP("QObject", "commit unknown"),
+    QT_TRANSLATE_NOOP("QObject", "commit %1"),
+    QT_TRANSLATE_NOOP("QObject", "modified"),
+    QT_TRANSLATE_NOOP("QObject", "This build: HobbyCAD %1 (%2)."),
+    QT_TRANSLATE_NOOP("QObject", "Channel: %1; automatic check: %2."),
+    QT_TRANSLATE_NOOP("QObject", "For this computer: %1"),
+    QT_TRANSLATE_NOOP("QObject", "Install it with the system's package manager."),
+    QT_TRANSLATE_NOOP("QObject", "Release page: %1"),
+    QT_TRANSLATE_NOOP("QObject", "Last checked: %1."),
     QT_TRANSLATE_NOOP("QObject", "Usage: undo [count]"),
     QT_TRANSLATE_NOOP("QObject", "No document is open, so there is nothing to undo."),
     QT_TRANSLATE_NOOP("QObject", "Nothing to undo."),
@@ -121,6 +136,20 @@ std::string translateThroughQt(const char* context, const char* source,
     QT_TRANSLATE_NOOP("QObject", "elliptical"),
     QT_TRANSLATE_NOOP("QObject", "parabolic"),
     QT_TRANSLATE_NOOP("QObject", "hyperbolic"),
+    // View commands: viewport, cameras (cliengine.cpp)
+    QT_TRANSLATE_NOOP("QObject", "'%1' moves or reports a view, and this command line has none; it works in a front end with views, such as the HobbyCAD window."),
+    QT_TRANSLATE_NOOP("QObject", "\"%1\" is not a camera operation. Use zoom, pan, rotate, home, view, lookat or flip."),
+    QT_TRANSLATE_NOOP("QObject", "That camera operation needs a value; see \"help camera\"."),
+    QT_TRANSLATE_NOOP("QObject", "\"%1\" is not a number."),
+    QT_TRANSLATE_NOOP("QObject", "A zoom must be a percentage above zero."),
+    QT_TRANSLATE_NOOP("QObject", "\"%1\" is not a point. Use x,y or x,y,z, a named point, or expressions."),
+    QT_TRANSLATE_NOOP("QObject", "\"%1\" is not an axis. Use x, y or z."),
+    QT_TRANSLATE_NOOP("QObject", "\"%1\" is not a standard view. Use top, bottom, front, back, left, right or iso."),
+    QT_TRANSLATE_NOOP("QObject", "\"%1\" is neither on nor off."),
+    QT_TRANSLATE_NOOP("QObject", "Unexpected \"%1\" at the end."),
+    QT_TRANSLATE_NOOP("QObject", "Usage: viewport [status] | viewport software on|off | viewport retry | viewport camera <op>  (\"%1\" is none of these)"),
+    QT_TRANSLATE_NOOP("QObject", "Usage: viewport software on|off"),
+    QT_TRANSLATE_NOOP("QObject", "Usage: sketch camera <op>   (to make a sketch: create sketch <plane>)"),
 };
 
 }  // namespace

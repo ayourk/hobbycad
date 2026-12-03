@@ -43,10 +43,13 @@ int main() {
        "rename Second to the first sketch's id number");
     CliResult amb = f.run(subst("select sketch %1", clash).c_str());
     ck(amb.exitCode != 0 && contains(amb.error, "id="), "the bare token is refused as ambiguous");
-    ck(f.run(subst("select sketch id=%1", clash).c_str()).exitCode == 0,
+    CliResult byClash = f.run(subst("select sketch id=%1", clash).c_str());
+    ck(byClash.exitCode == 0 && contains(byClash.output, "'First'"),
        "id=<n> still picks the one with that id");
 
-    ck(f.run("rename sketch First Second2").exitCode == 0, "rename by name");
+    ck(f.run("rename sketch First Second2").exitCode == 0 &&
+       f.proj().sketches()[0].name == "Second2",
+       "rename by name");
     ck(f.run("rename plane Nope X").exitCode != 0, "no planes: refused");
     if (fails==0) std::printf("cli object_refs: ALL PASS\n"); else std::printf("cli object_refs: %d FAIL\n", fails);
     return fails ? 1 : 0;

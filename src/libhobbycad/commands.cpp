@@ -524,6 +524,16 @@ std::vector<Command> buildCommands()
                 "hobbycad::Commands",
                 "&About HobbyCAD...",
                 "help.about")));
+    add(cmd("help.checkUpdates", Kind::Action, "global")
+            .withLabel(HOBBYCAD_TRANSLATE_NOOP3(
+                "hobbycad::Commands", "Check for Updates", "help.checkUpdates"))
+            .withMenuText(HOBBYCAD_TRANSLATE_NOOP3(
+                "hobbycad::Commands", "Check for &Updates...", "help.checkUpdates"))
+            .withTooltip(HOBBYCAD_TRANSLATE_NOOP3(
+                "hobbycad::Commands",
+                "Ask the release feed whether a newer HobbyCAD is published. "
+                "Nothing is downloaded or installed.",
+                "help.checkUpdates")));
     add(cmd("global.commandSearch", Kind::Action, "global")
             .withLabel(HOBBYCAD_TRANSLATE_NOOP3(
                 "hobbycad::Commands",
@@ -924,16 +934,15 @@ std::vector<Command> buildCommands()
             .inMode(CreationMode::EllipseEndpointsArc)
             .asVariant()
             .needing(RequiresSketch));
+    // Constraints first (Aaron, 2026-09-21: "Dimension shouldn't be primary,
+    // Constraints should be"), so the group shows Constraint until another
+    // of its tools is picked.
     add(cmd("group.sketch.constrain", Kind::Group, "sketch")
-            .withIcon("measure", "SP_FileDialogInfoView")
+            .withIcon("draw-connector", "SP_DialogOkButton")
             .withLabel(HOBBYCAD_TRANSLATE_NOOP3(
-                "hobbycad::Commands",
-                "Dimension",
-                "group.sketch.constrain"))
+                "hobbycad::Commands", "Constraint", "group.sketch.constrain"))
             .withTooltip(HOBBYCAD_TRANSLATE_NOOP3(
-                "hobbycad::Commands",
-                "Add dimension",
-                "group.sketch.constrain")));
+                "hobbycad::Commands", "Add constraint", "group.sketch.constrain")));
     add(cmd("sketch.dimension", Kind::Tool, "sketch")
             .withIcon("measure", "SP_FileDialogInfoView")
             .withLabel(
@@ -1034,14 +1043,16 @@ std::vector<Command> buildCommands()
                 "sketch.transform.rotate"))
             .withArg(2)
             .needing(RequiresSketch | RequiresSelection));
-    add(cmd("sketch.transform.scale", Kind::Action, "sketch")
+    add(cmd("sketch.transform.scale", Kind::Tool, "sketch")
             .withIcon("zoom-fit-best", "SP_FileDialogDetailedView")
             .withLabel(
                 HOBBYCAD_TRANSLATE_NOOP3("hobbycad::Commands", "Scale", "sketch.transform.scale"))
             .withTooltip(HOBBYCAD_TRANSLATE_NOOP3(
                 "hobbycad::Commands",
-                "Scale the selected geometry",
+                "Scale the selected geometry with the wheel. Ctrl: width only. Alt: "
+                "height only. Shift: finer steps. Click or Enter applies, Esc cancels.",
                 "sketch.transform.scale"))
+            .forTool(SketchTool::Scale)
             .withArg(3)
             .needing(RequiresSketch | RequiresSelection));
     add(cmd("sketch.transform.mirror", Kind::Action, "sketch")
@@ -1064,20 +1075,57 @@ std::vector<Command> buildCommands()
                 "sketch.transform.copy"))
             .withArg(1)
             .needing(RequiresSketch | RequiresSelection));
-    add(cmd("group.sketch.pattern", Kind::Group, "sketch")
-            .withIcon("view-grid", "SP_FileDialogListView")
-            .withLabel(HOBBYCAD_TRANSLATE_NOOP3(
-                "hobbycad::Commands",
-                "Rect Pattern",
-                "group.sketch.pattern"))
-            .withToolbarText(HOBBYCAD_TRANSLATE_NOOP3(
-                "hobbycad::Commands",
-                "Rect\nPattern",
-                "group.sketch.pattern"))
+    // Tools that make or change something without drawing geometry (Aaron,
+    // 2026-09-21: "I'm expecting there to be a tools button ... This is where
+    // things like Scale and Text will go"). It replaces the pattern group,
+    // which the patterns had left for Create, holding Projection alone and
+    // still labeled "Rect Pattern". Like Create it names a category and opens
+    // its list rather than running one of them.
+    add(cmd("group.sketch.tools", Kind::Group, "sketch")
+            .withIcon("applications-utilities", "SP_DesktopIcon")
+            .withLabel(HOBBYCAD_TRANSLATE_NOOP3("hobbycad::Commands", "Tools", "group.sketch.tools"))
             .withTooltip(HOBBYCAD_TRANSLATE_NOOP3(
                 "hobbycad::Commands",
-                "Create rectangular pattern",
-                "group.sketch.pattern")));
+                "Text, scale and projection",
+                "group.sketch.tools")));
+    add(cmd("sketch.pattern", Kind::Tool, "sketch")
+            .withIcon("view-grid", "SP_FileDialogListView")
+            .withLabel(HOBBYCAD_TRANSLATE_NOOP3("hobbycad::Commands", "Pattern", "sketch.pattern"))
+            .withTooltip(HOBBYCAD_TRANSLATE_NOOP3(
+                "hobbycad::Commands",
+                "Pattern the selected geometry. With a rectangular or path pattern "
+                "selected, the wheel changes its spacing. Ctrl: across only. Alt: down "
+                "only. Shift: finer steps.",
+                "sketch.pattern"))
+            .forTool(SketchTool::Pattern)
+            .inMode(CreationMode::PatternMirror)
+            .needing(RequiresSketch));
+    add(cmd("sketch.mirrorPattern", Kind::Tool, "sketch")
+            .withIcon("object-flip-horizontal", "SP_ArrowRight")
+            .withLabel(HOBBYCAD_TRANSLATE_NOOP3(
+                "hobbycad::Commands", "Mirror Pattern", "sketch.mirrorPattern"))
+            .withTooltip(HOBBYCAD_TRANSLATE_NOOP3(
+                "hobbycad::Commands",
+                "Mirror the selection as a driven pattern of one",
+                "sketch.mirrorPattern"))
+            .forTool(SketchTool::Pattern)
+            .inMode(CreationMode::PatternMirror)
+            .asVariant()
+            .needing(RequiresSketch));
+    add(cmd("sketch.radialMirrorPattern", Kind::Tool, "sketch")
+            .withIcon("draw-donut", "SP_BrowserReload")
+            .withLabel(HOBBYCAD_TRANSLATE_NOOP3(
+                "hobbycad::Commands", "Radial Mirror", "sketch.radialMirrorPattern"))
+            .withTooltip(HOBBYCAD_TRANSLATE_NOOP3(
+                "hobbycad::Commands",
+                "Mirror the selection across the arcs and rays of a cell around a center "
+                "you click. With deformation on, the default, neighbors bend to meet "
+                "along the arcs.",
+                "sketch.radialMirrorPattern"))
+            .forTool(SketchTool::Pattern)
+            .inMode(CreationMode::PatternRadialMirror)
+            .asVariant()
+            .needing(RequiresSketch));
     add(cmd("sketch.rectPattern", Kind::Tool, "sketch")
             .withIcon("view-grid", "SP_FileDialogListView")
             .withLabel(HOBBYCAD_TRANSLATE_NOOP3(
@@ -1086,9 +1134,12 @@ std::vector<Command> buildCommands()
                 "sketch.rectPattern"))
             .withTooltip(HOBBYCAD_TRANSLATE_NOOP3(
                 "hobbycad::Commands",
-                "Create rectangular pattern",
+                "Create a rectangular pattern. Select one and roll the wheel to change "
+                "its spacing. Ctrl: across only. Alt: down only. Shift: finer steps.",
                 "sketch.rectPattern"))
-            .forTool(SketchTool::RectPattern)
+            .forTool(SketchTool::Pattern)
+            .inMode(CreationMode::PatternRectangular)
+            .asVariant()
             .needing(RequiresSketch));
     add(cmd("sketch.circPattern", Kind::Tool, "sketch")
             .withIcon("view-refresh", "SP_BrowserReload")
@@ -1100,7 +1151,34 @@ std::vector<Command> buildCommands()
                 "hobbycad::Commands",
                 "Create circular pattern",
                 "sketch.circPattern"))
-            .forTool(SketchTool::CircPattern)
+            .forTool(SketchTool::Pattern)
+            .inMode(CreationMode::PatternCircular)
+            .asVariant()
+            .needing(RequiresSketch));
+    add(cmd("sketch.arcPattern", Kind::Tool, "sketch")
+            .withIcon("draw-arc", "SP_BrowserReload")
+            .withLabel(HOBBYCAD_TRANSLATE_NOOP3(
+                "hobbycad::Commands", "Arc Pattern", "sketch.arcPattern"))
+            .withTooltip(HOBBYCAD_TRANSLATE_NOOP3(
+                "hobbycad::Commands",
+                "Repeat along a construction arc",
+                "sketch.arcPattern"))
+            .forTool(SketchTool::Pattern)
+            .inMode(CreationMode::PatternArc)
+            .asVariant()
+            .needing(RequiresSketch));
+    add(cmd("sketch.pathPattern", Kind::Tool, "sketch")
+            .withIcon("draw-bezier-curves", "SP_ArrowForward")
+            .withLabel(HOBBYCAD_TRANSLATE_NOOP3(
+                "hobbycad::Commands", "Path Pattern", "sketch.pathPattern"))
+            .withTooltip(HOBBYCAD_TRANSLATE_NOOP3(
+                "hobbycad::Commands",
+                "Repeat along construction geometry. Select one and roll the wheel to "
+                "change its spacing. Shift: finer steps.",
+                "sketch.pathPattern"))
+            .forTool(SketchTool::Pattern)
+            .inMode(CreationMode::PatternPath)
+            .asVariant()
             .needing(RequiresSketch));
     add(cmd("sketch.project", Kind::Tool, "sketch")
             .withIcon("transform-move", "SP_ArrowDown")

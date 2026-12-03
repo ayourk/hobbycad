@@ -70,7 +70,7 @@
       OpenGL          3D viewport symbol linkage
 
     Phase 1, Basic Modeling (optional):
-      libslvs         SolveSpace constraint solver
+      libslvshc       SolveSpace constraint solver, HobbyCAD fork
 
     Phase 3, Python / Plugins (optional):
       pybind11        Embedded Python interpreter
@@ -99,7 +99,7 @@
       [PASS] OpenGL 4.6 (Mesa): Mesa Intel(R) UHD Graphics 770 (ADL-S GT1)
 
       -- Phase 1: Basic Modeling --
-      [PASS] libslvs: solver invoked OK (result=0)
+      [PASS] libslvshc: solver invoked OK (result=0)
 
       -- Phase 3: Python / Plugins / Version Control --
       [PASS] pybind11 2.11.1: embedded Python 3.12.3 OK
@@ -196,7 +196,7 @@
     - pkg-config is used as fallback for libraries without CMake
       config files
     - libtbb-dev is required (OCCT links against TBB)
-    - PPA packages available for libslvs, libopenmesh, lib3mf,
+    - PPA packages available for slvshc, libopenmesh, lib3mf,
       meshfix
     - See dev_environment_setup.txt Sections 4-5 for package lists
 

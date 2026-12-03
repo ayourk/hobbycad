@@ -28,6 +28,7 @@
        2.8  SVG Files (.svg)
        2.9  XPM Files (.xpm)
        2.10 Data/Config Files (AUTHORS, .gitignore, etc.)
+       2.11 Python Scripts (.py)
     3. File Naming Conventions
     4. Directory Structure and File Placement
        4.1  HobbyCAD (ayourk/hobbycad) — Main Application
@@ -339,6 +340,41 @@
   For files that cannot contain comments (JSON, etc.), the file path
   and purpose should be documented in the nearest README.txt.
 
+
+  2.11  PYTHON SCRIPTS (.py)
+  ---------------------------
+
+    #!/usr/bin/env python3
+    # =====================================================================
+    #  tools/mcp/hobbycad-mcp.py — MCP server for a running HobbyCAD
+    #  SPDX-License-Identifier: GPL-3.0-only
+    #  Part of HobbyCAD (ayourk/hobbycad)
+    # =====================================================================
+    #
+    #  Description of what the script does, and how to run it.
+    # =====================================================================
+
+  Rules:
+    - Shebang (#!/usr/bin/env python3) first, header block right after it
+    - Scripts run directly are executable (chmod +x)
+    - Python 3.8 is the floor, for every Python file in the repository.
+      macOS 11, HobbyCAD's minimum, ships Python 3.8.2 with the Xcode
+      Command Line Tools, and the macOS builds and test suites run there.
+      Nothing newer: no str.removeprefix/removesuffix, no list[str] or
+      dict[str, int] annotations evaluated at runtime (use typing.List
+      or "from __future__ import annotations"), no "X | None" types, no
+      match statements, no parenthesized context managers, no zip(strict=),
+      no tomllib or zoneinfo, no functools.cache.
+    - Check a new or changed script with vermin, which reads the minimum
+      version from the syntax and the library calls together:
+          vermin --no-tips --eval-annotations --violations -t=3.8- <files>
+      (pip install vermin, in a container or virtual environment; it
+      must report no violations). Every script in the repository passed
+      this on 2026-10-05, needing 3.7.
+    - Standard library only, for scripts that run on a person's machine
+      (tools/mcp/hobbycad-mcp.py); developer tools may say what they need
+      in their header.
+
 ================================================================================
   3. FILE NAMING CONVENTIONS
 ================================================================================
@@ -471,7 +507,7 @@
           preferencesdialog.h/.cpp Preferences dialog
           clipanel.h/.cpp          Embedded CLI terminal widget
           themevalidator.h/.cpp    QSS theme validation utility
-          full/                    Full Mode (OpenGL 3.3+)
+          full/                    Full Mode (3D viewport)
             viewportwidget.h/.cpp  OCCT 3D viewport
             fullmodewindow.h/.cpp  Full Mode window
             scalebarwidget.h/.cpp  Scale bar overlay
@@ -535,10 +571,13 @@
       lib3mf/
         portfile.cmake
         vcpkg.json
-      libslvs/
+      libslvs/                       superseded by libslvshc
         portfile.cmake
         vcpkg.json
-        0001-handle-missing-git-directory.patch
+      libslvshc/
+        portfile.cmake
+        usage
+        vcpkg.json
       meshfix/
         portfile.cmake
         vcpkg.json
@@ -554,6 +593,7 @@
       baseline.json
       l-/lib3mf.json
       l-/libslvs.json
+      l-/libslvshc.json
       m-/meshfix.json
       o-/openmesh.json
 
@@ -572,7 +612,8 @@
       opencascade@8.0.1.rb         current pin (PPA 8.0.1+p1 tarball)
       libzip@1.7.3.rb
       libgit2@1.9.2.rb
-      libslvs.rb                   HobbyCAD series tarball (3.2p1)
+      libslvs.rb                   HobbyCAD series tarball (3.2p1), superseded
+      libslvshc.rb                 the fork's release tarball (3.3hc)
       openmesh.rb
       lib3mf.rb
       meshfix.rb

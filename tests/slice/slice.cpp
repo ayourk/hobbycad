@@ -11,6 +11,7 @@
 #include <BRepMesh_IncrementalMesh.hxx>
 #include <string>
 #include <array>
+#include <cmath>
 #include <cstdio>
 #include <vector>
 #include <algorithm>
@@ -101,10 +102,17 @@ int main(){
         ck(res.success, "cube slices+lofts into a solid");
         ck(res.sections >= 2, "at least two section wires were lofted");
         if (res.success) {
-            GProp_GProps props; BRepGProp::VolumeProperties(res.shape, props);
+            // Adaptive integration (Eps): the default Gauss order under-counts a
+            // B-spline loft by ~24% (0.667 against a meshed 0.877), which the old
+            // 0.3..1.6 window hid. Sections sit at slab centers, so the loft
+            // spans (1 - 1/N) of the cube's height; the unit square section is
+            // an interpolated spline, a few tenths of a percent over.
+            GProp_GProps props; BRepGProp::VolumeProperties(res.shape, props, 1e-6);
             const double vol = props.Mass();
-            std::printf("    loft: sections=%d volume=%.4f\n", res.sections, vol);
-            ck(vol > 0.3 && vol < 1.6, "the lofted solid has a plausible volume (~1 for a unit cube)");
+            const double expect = 1.0 * (1.0 - 1.0 / 8.0);
+            std::printf("    loft: sections=%d volume=%.4f (expect %.4f)\n", res.sections, vol, expect);
+            ck(std::fabs(vol - expect) < 0.01 * expect,
+               "the lofted solid's volume is the cube's section times the lofted span, within 1%");
         }
     }
     // ---- full public path: box shape -> STL file -> stlToStep -> read STEP --
@@ -122,10 +130,14 @@ int main(){
         auto rr = hobbycad::step_io::readStep(step);
         ck(rr.success && !rr.shapes.empty(), "the STEP reads back with shapes");
         if (!rr.shapes.empty()) {
-            GProp_GProps pr; BRepGProp::VolumeProperties(rr.shapes[0], pr);
+            // Same geometry as the cube loft above: a 2x2 section over
+            // (1 - 1/24) of the box's height of 2, adaptively integrated.
+            GProp_GProps pr; BRepGProp::VolumeProperties(rr.shapes[0], pr, 1e-6);
             const double vol = pr.Mass();
-            std::printf("    >> round-trip STEP volume=%.3f (box 2^3 = 8)\n", vol);
-            ck(vol > 4.0 && vol < 9.0, "round-trip STEP solid has ~box volume");
+            const double expect = 4.0 * 2.0 * (1.0 - 1.0 / 24.0);
+            std::printf("    >> round-trip STEP volume=%.4f (expect %.4f)\n", vol, expect);
+            ck(std::fabs(vol - expect) < 0.01 * expect,
+               "round-trip STEP solid has the box's lofted volume, within 1%");
         }
     }
     std::printf("%s\n", fails? "FAILED":"OK");

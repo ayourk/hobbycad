@@ -51,6 +51,7 @@ int main()
                             keys::SpinInterval, keys::SnapStepDeg, keys::SnapInterval,
                             keys::ShowGrid, keys::RestoreSession, keys::CliScrollback,
                             keys::ZUpOrientation, keys::OrbitSelected, keys::ShowCursorHints,
+                            keys::AllowSoftwareGL,
                             keys::SketchShowPoints, keys::SketchShowConstraints,
                             keys::SketchShowDimensions, keys::SketchShowProfiles,
                             keys::SketchShowGrid, keys::SketchSnapToGrid}) {
@@ -68,6 +69,14 @@ int main()
     check(validChoice(keys::MousePreset, "blender") == "blender"
               && validChoice(keys::MousePreset, "maya") == "hobbycad",
           "an unknown preset falls back to the default");
+    // A Mac without accelerated OpenGL has no other way to a 3D viewport, so
+    // software rendering is on there; elsewhere it is opt-in.
+#ifdef __APPLE__
+    check(defaultBool(keys::AllowSoftwareGL), "software OpenGL is allowed by default on macOS");
+#else
+    check(!defaultBool(keys::AllowSoftwareGL),
+          "software OpenGL is opt-in by default off macOS");
+#endif
     check(!findSetting("preferences/nothing") && !defaultBool("preferences/nothing")
               && clampInt("preferences/nothing", 5) == 5,
           "an unknown key has no setting and changes nothing");

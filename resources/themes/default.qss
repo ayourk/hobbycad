@@ -35,5 +35,33 @@ QFrame#ReducedViewport {
 }
 
 
+/* ----- Sketch Properties panel sections: title inside the frame ----- */
+/* A header row at the top of each collapsible section rather than a title
+   across its border, so a collapsed section is just that row. Styling the
+   box drops the native frame, so the frame is drawn here from the palette. */
+
+#SketchProperties QGroupBox {
+    border: 1px solid palette(mid);
+    border-radius: 4px;
+    margin-top: 0px;
+    padding-top: 1.7em;
+}
+
+#SketchProperties QGroupBox::title {
+    subcontrol-origin: padding;
+    subcontrol-position: top left;
+    padding: 4px 6px;
+}
+
+
 /* ----- Everything else: platform native (no overrides) ----- */
 
+/* ----- Links -----
+ * A stylesheet has no property for a rich-text link's color, so the theme
+ * names it on hobbycad::ThemeColors (src/hobbycad/gui/themecolors.h), which
+ * HobbyCAD copies into the palette.
+ */
+hobbycad--ThemeColors {
+    qproperty-link: #0b5cad;
+    qproperty-linkVisited: #6a3fa0;
+}

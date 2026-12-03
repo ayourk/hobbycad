@@ -38,6 +38,7 @@
 #include <hobbycad/sketch/solver.h>
 #include <hobbycad/sketch/handles.h>
 #include <hobbycad/sketch/edit_session.h>
+#include <hobbycad/sketch/pattern_regen.h>
 #include <hobbycad/sketch/handle_drag.h>
 #include <hobbycad/sketch/pick.h>
 #include <hobbycad/sketch/selection.h>
@@ -611,6 +612,17 @@ public:
     /// Reset view to fit all entities
     void resetView();
 
+    /// The zoom of the starting view (resetView), pixels per world unit;
+    /// "sketch camera zoom 100" means this scale.
+    static constexpr double kHomeZoom = 5.0;
+
+    /// Set the zoom in pixels per world unit, kept within the range the
+    /// wheel allows; returns what it became.
+    double setZoomFactor(double pixelsPerUnit);
+
+    /// Center the view on a point of the sketch plane.
+    void setViewCenter(const QPointF& center);
+
     /// Zoom to fit
     void zoomToFit();
 
@@ -908,6 +920,210 @@ public:
 
     /// Create chamfer (beveled corner) between two connected lines
     void chamferCorner(int lineId1, int lineId2, double distance);
+
+    /// Create a DRIVEN rectangular pattern of the selected entities: a
+    /// Pattern group holding the sources and their instances, where every
+    /// instance is re-derived from its source at each solve and adds no
+    /// degrees of freedom. One compound undo covers the whole thing.
+    ///
+    /// Returns false, with a message on toolHintChanged, when the
+    /// definition cannot be realized (an extent axis with one instance).
+    bool createRectPattern(const sketch::RectPatternDef& def);
+
+    /// A rectangular pattern for the current selection whose instances do
+    /// not overlap: each spacing is the selection's extent plus the default
+    /// gap. What the pattern tool starts from.
+    sketch::RectPatternDef defaultRectPattern() const;
+
+    /// Create a DRIVEN circular or arc pattern of the selected entities.
+    ///
+    /// The guide is a real construction circle (or arc, when `arcGuide`) the
+    /// pattern OWNS: it is added to the group, driven by the pattern's own
+    /// numbers, and goes when the pattern goes. A path guide will be the
+    /// other way round: geometry the person drew, only referenced.
+    bool createCircPattern(const sketch::CircPatternDef& def, bool arcGuide);
+
+    /// Build a pattern that FOLLOWS construction geometry.
+    ///
+    /// `guideClickId` is one entity of the guide and `seed` is where on it
+    /// the person clicked. The rest of the guide is found by following
+    /// coincident endpoints out from there, so a chain or tree is picked with
+    /// one click rather than a dozen, and because connectivity is by
+    /// coincident endpoints, a construction line that merely CROSSES the
+    /// guide is not swept in.
+    ///
+    /// Unlike every other kind, the guide is REFERENCED rather than owned: it
+    /// does not join the group, and deleting the pattern leaves it alone.
+    bool createPathPattern(int guideClickId, const Point2D& seed);
+
+    /// Mirror the selection: a pattern of exactly ONE instance.
+    ///
+    /// Unlike the Mirror TRANSFORM, which stamps a copy that then goes its
+    /// own way, this copy is driven: it follows its source, adds no degrees
+    /// of freedom and is re-derived every solve. The line is a real
+    /// construction line the pattern owns, so it can be dimensioned and
+    /// snapped to.
+    bool createMirrorPattern(const sketch::MirrorPatternDef& def);
+
+    /// The selected geometry a new pattern is made from, in the order it was
+    /// selected. One place for every pattern kind's create.
+    void gatherPatternSources(std::vector<int>& ids, std::vector<sketch::Entity>& sources) const;
+
+    /// True when the selection can seed a new pattern: something is selected
+    /// and none of it already belongs to a pattern (a source, an instance or
+    /// a pattern's own scaffolding). There is no pattern of a pattern, and a
+    /// selected pattern is what the spacing wheel acts on instead.
+    bool selectionIsPatternable() const;
+
+    /// Radial-mirror the selection about `center`: the cell (an annular
+    /// sector) is fitted to the selection around that point, and each chosen
+    /// neighbor lies across one of its arcs or rays. Refused, with a hint,
+    /// when the center lies on or inside the selection.
+    bool createRadialMirrorPattern(const Point2D& center, int arcId = -1, int pointId = -1);
+
+    /// The Mirror tool's second step: adopt the line at `lineId` as the axis
+    /// and make the mirror. False, doing nothing, when it is not a line (or
+    /// is part of the selection), so the click can be taken as selection.
+    bool createMirrorPatternOnLine(int lineId);
+
+    /// The Radial Mirror tool's second step. An arc or circle hit is adopted
+    /// as an edge; a point hit is the center, unless it sits on an arc, which
+    /// is then adopted; anything else puts the center at `snapped`.
+    void createRadialMirrorFromClick(int hitId, const Point2D& snapped);
+
+    /// Show `shown`'s pattern definition WITHOUT recording undo: the
+    /// instances regenerate so the change can be seen, and nothing is kept.
+    ///
+    /// For a gesture that changes a pattern continuously (the wheel on its
+    /// spacing) where every notch should be visible but only the finished
+    /// gesture should be one undo step. The regeneration itself is the
+    /// preview, so the preview and the result cannot disagree.
+    bool previewPatternDefinition(int groupId, const SketchGroup& shown);
+
+    /// Finish such a gesture: put `original` back, then apply `final` as ONE
+    /// undo step, exactly as a panel edit would record it.
+    bool commitPatternDefinition(int groupId, const SketchGroup& original,
+                                 const SketchGroup& final);
+
+    /// Set one of a pattern group's numbers by name ("countX", "distanceX",
+    /// "angle", ...), regenerate its instances and push one compound undo.
+    /// The panel and the properties tree both come through here.
+    bool applyPatternEdit(int groupId, const std::string& property, double value);
+
+    /// Set one of a pattern group's CHOICES by name ("directionX",
+    /// "directionY", "distanceTypeX", "distanceTypeY") regenerate and push
+    /// one compound undo. `value` is the enum's own ordinal.
+    ///
+    /// Separate from applyPatternEdit because these are not numbers a person
+    /// types; they are a fixed set the panel offers as a list.
+    bool applyPatternOption(int groupId, const std::string& option, int value);
+
+    /// The deformation method an option names: "deformation" with the index
+    /// of the panel's choice (rigid, then each method registered for the
+    /// kind), or the older "allowDeformation" on or off. False when the index
+    /// is out of range.
+    bool deformationOption(sketch::PatternKind kind, const std::string& option, int value,
+                           std::string& key) const;
+
+    /// Suppress or restore one instance of a pattern, by entity.
+    ///
+    /// A suppressed instance is NOT deleted: it stays as a dashed
+    /// placeholder so it can be clicked to bring back, and is kept out of
+    /// profiles. The state lives on the group, keyed by the instance's
+    /// index, because an entity id is remade on every regeneration.
+    bool setPatternInstanceSuppressed(int entityId, bool suppressed);
+
+    /// Flip one instance in its own frame (PatternFlip: none, horizontal,
+    /// vertical or both), by entity. Kept on the group by index, like
+    /// suppression. The flip is applied to the source before the instance is
+    /// placed or deformed.
+    bool setPatternInstanceFlip(int entityId, unsigned flip);
+
+    /// The flip of the instance an entity belongs to (PatternFlipNone when it
+    /// is not an instance).
+    unsigned patternInstanceFlip(int entityId) const;
+
+    /// The pattern group an instance entity belongs to, or null.
+    SketchGroup* patternGroupOfInstance(int entityId);
+
+    /// Restore every suppressed instance of a pattern group.
+    bool restoreAllPatternInstances(int groupId);
+
+    /// Turn a pattern into ordinary geometry held by constraints, and stop
+    /// being a pattern.
+    ///
+    /// The instances become real: they lose their link to the source, gain
+    /// degrees of freedom, and gain Distance constraints holding the spacing
+    /// they had. That is the trade: a driven pattern of twelve costs no
+    /// degrees of freedom and cannot be dimensioned; exploded, it costs
+    /// twenty-four and can. One way, one undo.
+    ///
+    /// Suppressed instances are deleted rather than freed: a person
+    /// suppressed them to say they should not be there.
+    bool explodePattern(int groupId);
+
+    /// Explode after asking, for the menu and the panel; the command line
+    /// and the tests call explodePattern directly.
+    bool requestExplodePattern(int groupId);
+
+    /// Scale a whole pattern (every kind) by one factor.
+    ///
+    /// The MASTER scales and the layout scales with it: the source geometry
+    /// about the group pivot, and the distances that place the instances
+    /// (spacings and margins, or the guide radius) by the same factor. So
+    /// the pattern keeps its proportions rather than the copies drifting
+    /// apart from a source that grew.
+    ///
+    /// The instances follow because they are driven; nothing scales them
+    /// directly.
+    ///
+    /// **Scale what the pattern OWNS, never what it only references**
+    /// (Aaron, 2026-09-18: "scaling more than the source geometry on a path
+    /// based pattern does not stretch the path"). A circular pattern created
+    /// its guide circle, so the radius scales with it. A path pattern only
+    /// references a path the person drew for their own reasons, so scaling
+    /// must leave that path exactly where it is and scale the spacing along
+    /// it instead. Same rule that keeps a path alive when its pattern is
+    /// deleted.
+    bool scalePattern(int groupId, double factor);
+
+    /// Select exactly a group's members, so a pattern regeneration leaves the
+    /// selection covering the whole pattern rather than part of it.
+    void selectGroupMembers(const SketchGroup& group);
+
+    /// Rebuild a pattern group's instances from its definition: move the
+    /// ones that still belong, add the ones that appeared, remove the ones
+    /// that fell outside. Fills `subs` with the undo records rather than
+    /// pushing, so a caller can bundle it with its own changes.
+    ///
+    /// A caller records the group's own change (modifyGroup) AFTER this
+    /// returns, never before. The record replaces the whole group, member
+    /// list included, and the instances added here are only in that list
+    /// once this has run: recorded first, a redo restored a group that did
+    /// not list its own instances.
+    bool regeneratePatternGroup(int groupId, std::vector<sketch::UndoCommand>& subs);
+
+    /// Re-derive every pattern from its current source (and a mirror from
+    /// its referenced axis) after a solve or during a drag, as offsets,
+    /// slots and projections are. Unrecorded and quiet.
+    void followPatternSources();
+
+    /// What regeneration runs with (the deformation tolerance).
+    sketch::PatternRegenOptions patternRegenOptions() const;
+
+    /// Replay, forward, the changes the library made to its copy of the
+    /// entities, so this sketch reaches the same state.
+    void applyPatternChanges(const std::vector<sketch::UndoCommand>& changes);
+
+    /// Say why a regeneration refused, or what it wants known.
+    void showPatternRegeneration(const sketch::PatternRegeneration& made);
+
+    /// Make a pattern group of the selection through the library: `group`
+    /// carries the kind, the definition and the sources as members. One undo
+    /// step. Selects the new pattern, or (`selectAfter` false) only reports
+    /// its first source as modified.
+    bool createPatternFromSelection(SketchGroup group, sketch::PatternGuideShape guideShape,
+                                    const char* description, bool selectAfter);
 
     /// Create rectangular pattern of selected entities
     void createRectangularPattern();
@@ -1259,6 +1475,15 @@ public:
     void setEntityCenterline(int entityId, bool isCenterline);
 
 private:
+    /// How far a deformed edge may stray from its true curve, in mm.
+    ///
+    /// It only ever applies to edges a circle cannot map exactly: a
+    /// straight edge at constant radius becomes a true Arc and one along a
+    /// radius stays a Line, so a rectilinear source is not affected by this
+    /// at all. It also serves as the "same radius" threshold, which is the
+    /// consistent reading: two ends within the tolerance of one radius
+    /// are at one radius, as far as anyone can draw.
+    double m_deformTolerance = 0.01;
     bool m_showConstruction = true;
     bool m_showProjected = true;
     bool m_showUnconstrainedPoints = true;
@@ -1835,6 +2060,7 @@ private:
     QStringList groupNamesForEntity(int eid) const;
     QSet<int> groupIdsForSelection(const QSet<int>& ids) const;
     void addGroupInfoLabel(QMenu& menu, const QSet<int>& entityIds);
+    void addPatternMenu(QMenu& menu, const QSet<int>& entityIds);
     void addConstrainMenu(QMenu& menu);
     void addTransformAlignMenus(QMenu& menu);
     // mousePressEvent

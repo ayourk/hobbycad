@@ -357,7 +357,7 @@ void addMenus(Arrangement& a)
         .separator()
         .commands({"sketch.constrain.auto"});
 
-    menu("menu.help").commands({"help.about"});
+    menu("menu.help").commands({"help.checkUpdates"}).separator().commands({"help.about"});
 }
 
 /// A tool group on a toolbar: `activates` is what a click runs before
@@ -384,14 +384,14 @@ void addSketchToolbar(Arrangement& a)
         .sub("group.sketch.create").separator()
         .sub("group.sketch.constrain").separator()
         .sub("group.sketch.modify").separator()
-        .sub("group.sketch.pattern").separator()
+        .sub("group.sketch.tools").separator()
         .commands({"sketch.toggle3d", "sketch.flip"}).separator()
         .commands({"sketch.finish"});
 
     group(a, "group.sketch.create", "")
         .commands({"sketch.line", "sketch.rectangle", "sketch.circle", "sketch.arc",
                    "sketch.spline", "sketch.polygon", "sketch.slot", "sketch.ellipse",
-                   "sketch.point"});
+                   "sketch.pattern", "sketch.point"});
     variants(a, "sketch.line",
              {"sketch.line.twoPoint", "sketch.line.tangent", "sketch.line.construction"});
     variants(a, "sketch.rectangle",
@@ -417,15 +417,18 @@ void addSketchToolbar(Arrangement& a)
              {"sketch.ellipse.centerAxes", "sketch.ellipse.threePoint", "sketch.ellipse.arc",
               "sketch.ellipse.spanRise", "sketch.ellipse.corner", "sketch.ellipse.endpoints"});
 
-    group(a, "group.sketch.constrain", "sketch.dimension")
-        .commands({"sketch.dimension", "sketch.constraint", "sketch.text"});
+    group(a, "group.sketch.constrain", "sketch.constraint")
+        .commands({"sketch.constraint", "sketch.dimension"});
     group(a, "group.sketch.modify", "sketch.trim")
         .commands({"sketch.trim", "sketch.extend", "sketch.split", "sketch.offset",
                    "sketch.fillet", "sketch.chamfer", "sketch.transform.move",
-                   "sketch.transform.rotate", "sketch.transform.scale",
+                   "sketch.transform.rotate",
                    "sketch.transform.mirror", "sketch.transform.copy"});
-    group(a, "group.sketch.pattern", "sketch.rectPattern")
-        .commands({"sketch.rectPattern", "sketch.circPattern", "sketch.project"});
+    variants(a, "sketch.pattern", {"sketch.mirrorPattern", "sketch.radialMirrorPattern",
+                                   "sketch.rectPattern", "sketch.circPattern",
+                                   "sketch.arcPattern", "sketch.pathPattern"});
+    group(a, "group.sketch.tools", "")
+        .commands({"sketch.text", "sketch.transform.scale", "sketch.project"});
 }
 
 void addModelToolbar(Arrangement& a)

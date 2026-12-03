@@ -33,13 +33,18 @@ SYSTEM REQUIREMENTS
 
 Minimum (Full Mode):
 - Linux, Windows 10+, or macOS 11+
-- OpenGL 3.3+ capable GPU with 1 GB+ VRAM
+- A GPU with a working OpenGL driver (OpenGL 3.3+ recommended) and
+  1 GB+ VRAM. Full Mode is chosen when OpenCASCADE can actually start
+  its viewport, not by version number. Without one, a software renderer
+  can run the viewport when allowed in Preferences (on by default on
+  macOS).
 - 8 GB RAM
 - 2 GB disk space
 
 Reduced Mode:
-- Works without OpenGL 3.3
-- GUI launches with all non-visual features functional
+- Used when no 3D viewport can start, or when asked for with
+  HOBBYCAD_REDUCED_MODE=1
+- GUI launches with all non-3D visual features functional
 - 3D viewport replaced with informational panel
 
 Command-Line Mode:

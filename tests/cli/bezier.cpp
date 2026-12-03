@@ -9,6 +9,11 @@
 #include <cstdio>
 
 #include <cmath>
+#if defined(__has_include)
+#  if __has_include(<slvs.h>)
+#    include <slvs.h>   // SLVS_HAS_TRUE_CURVATURE
+#  endif
+#endif
 #include "cliengine.h"
 #include "clihistory.h"
 #include "headlesshost.h"
@@ -89,8 +94,12 @@ int main() {
     {
         Fixture f;
         f.run("create sketch XY b");
-        CliResult r = f.run("bezier 0,0");
-        ck(r.exitCode != 0, "a single anchor is rejected");
+        // A handle makes it long enough to pass the usage guard, so the
+        // anchor count is what refuses it.
+        CliResult r = f.run("bezier 0,0 out 0 1");
+        ck(r.exitCode != 0 &&
+           contains(r.error, "A bezier needs at least two anchors."),
+           "a single anchor is rejected");
     }
 
     // ---- points <id> shows a Bezier as anchors + handles ----------------
@@ -214,7 +223,7 @@ int main() {
     {
         Fixture f;
         f.run("create sketch XY g");
-        // control polygon (0,0)(0,1)(1,1)(1,0): start curvature is -1 (R=1)
+        // control polygon (0,0)(0,1)(1,1)(1,0): start curvature is -2/3 (R=1.5)
         CliResult bz = f.run("bezier 0,0 out 90 1  1,0 in 90 1");
         const int bid = idFromOutput(bz.output);
         ck(bid > 0, "bezier created");
@@ -226,14 +235,25 @@ int main() {
         f.run("finish");
         const auto& es = f.entities();
         double kappa = 0.0; bool got = false;
+        // True curvature: the Bezier derivatives at the start are
+        // C' = 3 (P1 - P0) and C'' = 6 (P0 - 2 P1 + P2). Without the 3 and 6
+        // the measure is 1.5 times too large, which is what libslvshc 3.3hc
+        // dimensioned, so this test passed against that bug.
         for (const auto& e : es) if (e.type == sketch::EntityType::Spline && e.points.size() >= 3) {
-            const double Tx = e.points[1].x - e.points[0].x, Ty = e.points[1].y - e.points[0].y;
-            const double Sx = e.points[0].x - 2*e.points[1].x + e.points[2].x;
-            const double Sy = e.points[0].y - 2*e.points[1].y + e.points[2].y;
+            const double Tx = 3 * (e.points[1].x - e.points[0].x), Ty = 3 * (e.points[1].y - e.points[0].y);
+            const double Sx = 6 * (e.points[0].x - 2*e.points[1].x + e.points[2].x);
+            const double Sy = 6 * (e.points[0].y - 2*e.points[1].y + e.points[2].y);
             const double m = std::hypot(Tx, Ty);
             if (m > 1e-9) { kappa = (Tx*Sy - Ty*Sx) / (m*m*m); got = true; }
         }
+#if defined(SLVS_HAS_TRUE_CURVATURE)
         ck(got && std::fabs(std::fabs(kappa) - 0.25) < 1e-3, "radius 4 -> |curvature| = 0.25 after solve");
+#else
+        // libslvshc before SLVS_HAS_TRUE_CURVATURE dimensions 1.5x the true
+        // curvature, so radius 4 solves to a true radius of 6.
+        ck(got && std::fabs(std::fabs(kappa) - 0.25 / 1.5) < 1e-3,
+           "radius 4 -> |curvature| = 1/6 after solve (libslvshc without true curvature)");
+#endif
         ck(got && kappa < 0.0, "the original (negative) bend direction is kept");
     }
     // ---- rational bezier via per-anchor weight ---------------------------

@@ -46,6 +46,10 @@ bool sameEntity(const Entity& a, const Entity& b)
         && a.offsetDistance == b.offsetDistance && a.offsetSide == b.offsetSide
         && a.projectionSourceId == b.projectionSourceId
         && a.projectionSourceSketchId == b.projectionSourceSketchId
+        && a.patternSourceId == b.patternSourceId
+        && a.patternIx == b.patternIx && a.patternIy == b.patternIy
+        && a.patternSuppressed == b.patternSuppressed
+        && a.patternFlatMaster == b.patternFlatMaster
         && a.isConstruction == b.isConstruction && a.isCenterline == b.isCenterline
         && a.color == b.color && a.constrained == b.constrained
         && a.groupId == b.groupId;
@@ -61,12 +65,101 @@ bool sameConstraint(const Constraint& a, const Constraint& b)
         && a.supplementary == b.supplementary;
 }
 
+/// Two pattern definitions, field by field. A parameter edit is invisible
+/// to diffCommand without this, so a changed spacing would never reach the
+/// undo stack.
+bool samePattern(const RectPatternDef& a, const RectPatternDef& b)
+{
+    return a.countX == b.countX && a.countY == b.countY
+        && sameNumber(a.distanceX, b.distanceX) && sameNumber(a.distanceY, b.distanceY)
+        && a.distanceTypeX == b.distanceTypeX && a.distanceTypeY == b.distanceTypeY
+        && a.directionX == b.directionX && a.directionY == b.directionY
+        && sameNumber(a.angle, b.angle) && sameNumber(a.instanceAngle, b.instanceAngle)
+        && a.hasPivot == b.hasPivot && a.pivot == b.pivot
+        && a.linkSpacing == b.linkSpacing && sameNumber(a.spacingRatio, b.spacingRatio)
+        // sizedExtentX/Y are bookkeeping the follow pass rewrites, not state
+        // a person edits, so they are deliberately not compared.
+        && a.keepSpacingOnResize == b.keepSpacingOnResize
+        && sameNumber(a.marginX, b.marginX) && sameNumber(a.marginY, b.marginY);
+}
+
+bool sameCircPattern(const CircPatternDef& a, const CircPatternDef& b)
+{
+    return a.count == b.count && sameNumber(a.totalAngle, b.totalAngle)
+        && sameNumber(a.startAngle, b.startAngle) && sameNumber(a.radius, b.radius)
+        && a.fit == b.fit && a.direction == b.direction && a.orientation == b.orientation
+        && sameNumber(a.instanceAngle, b.instanceAngle)
+        // The center counts when it is pinned; unpinned it is bookkeeping
+        // regeneration rewrites from where the source sits.
+        && a.hasCenter == b.hasCenter && (!a.hasCenter || a.center == b.center)
+        && a.deformation == b.deformation;
+}
+
+/// Undo diffing must see every field, or an edit silently fails to record.
+bool samePathPattern(const PathPatternDef& a, const PathPatternDef& b)
+{
+    return a.pathEntityIds == b.pathEntityIds
+        && a.seed.x == b.seed.x && a.seed.y == b.seed.y
+        && a.spacing == b.spacing
+        && a.direction == b.direction
+        && a.orientation == b.orientation
+        && a.instanceAngle == b.instanceAngle
+        && a.deformation == b.deformation
+        && a.instancesAreReal == b.instancesAreReal
+        && a.tessellation == b.tessellation
+        && a.tolerance == b.tolerance;
+}
+
+/// Undo diffing must see every field, or an edit silently fails to record.
+bool sameMirrorPattern(const MirrorPatternDef& a, const MirrorPatternDef& b)
+{
+    for (int i = 0; i < 4; ++i)
+        if (a.lineIds[i] != b.lineIds[i]) return false;
+    return a.center.x == b.center.x && a.center.y == b.center.y
+        && a.halfWidth == b.halfWidth && a.halfHeight == b.halfHeight
+        && a.angle == b.angle && a.neighbors == b.neighbors
+        && a.axisLineId == b.axisLineId;
+}
+
+bool sameRadialMirrorPattern(const RadialMirrorPatternDef& a, const RadialMirrorPatternDef& b)
+{
+    for (int i = 0; i < 4; ++i)
+        if (a.edgeIds[i] != b.edgeIds[i]) return false;
+    return a.center.x == b.center.x && a.center.y == b.center.y
+        && a.innerRadius == b.innerRadius && a.outerRadius == b.outerRadius
+        && a.startAngle == b.startAngle && a.sweep == b.sweep
+        && a.neighbors == b.neighbors && a.deformation == b.deformation
+        && a.axisArcId == b.axisArcId && a.axisEdge == b.axisEdge
+        && a.centerPointId == b.centerPointId;
+}
+
+namespace {
+
+bool samePatternFlips(const std::vector<PatternInstanceFlip>& a,
+                      const std::vector<PatternInstanceFlip>& b)
+{
+    if (a.size() != b.size()) return false;
+    for (std::size_t i = 0; i < a.size(); ++i)
+        if (a[i].ix != b[i].ix || a[i].iy != b[i].iy || a[i].flip != b[i].flip) return false;
+    return true;
+}
+
+}  // namespace
+
 bool sameGroup(const Group& a, const Group& b)
 {
     return a.id == b.id && a.name == b.name && a.kind == b.kind
         && a.entityIds == b.entityIds && a.constraintIds == b.constraintIds
         && a.childGroupIds == b.childGroupIds && a.parentGroupId == b.parentGroupId
-        && a.locked == b.locked && a.hasPivot == b.hasPivot && a.pivot == b.pivot;
+        && a.locked == b.locked && a.hasPivot == b.hasPivot && a.pivot == b.pivot
+        && a.hasPattern == b.hasPattern && a.patternKind == b.patternKind
+        && a.patternGuideId == b.patternGuideId
+        && a.patternSuppressed == b.patternSuppressed
+        && samePatternFlips(a.patternFlips, b.patternFlips)
+        && samePattern(a.pattern, b.pattern) && sameCircPattern(a.circPattern, b.circPattern)
+        && samePathPattern(a.pathPattern, b.pathPattern)
+        && sameMirrorPattern(a.mirrorPattern, b.mirrorPattern)
+        && sameRadialMirrorPattern(a.radialMirrorPattern, b.radialMirrorPattern);
 }
 
 // ---- Listener ---------------------------------------------------------

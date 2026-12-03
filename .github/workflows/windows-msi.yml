@@ -94,19 +94,19 @@ jobs:
         # changes each major version, and a new one needs his acceptance again.
         run: dotnet tool install --global wix --version 7.0.0
 
+      # Every spelling of the version (key=value; msi is the one an MSI can
+      # hold), from cmake/HobbyCADVersion.cmake.
       - name: Get version
         id: version
         shell: pwsh
         run: |
-          $version = Select-String -Path CMakeLists.txt -Pattern '^\s*VERSION\s+([0-9.]+)' |
-                     ForEach-Object { $_.Matches[0].Groups[1].Value }
-          if (-not $version) { Write-Host "::warning::version not found in CMakeLists.txt; using the 0.0.0 sentinel"; $version = "0.0.0" }
-          echo "VERSION=$version" >> $env:GITHUB_OUTPUT
+          cmake -DOUT="$env:GITHUB_OUTPUT" -P cmake/HobbyCADVersion.cmake
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Create WiX source file
         shell: pwsh
         run: |
-          $version = "${{ steps.version.outputs.VERSION }}"
+          $version = "${{ steps.version.outputs.msi }}"
 
           @"
           <?xml version="1.0" encoding="UTF-8"?>
@@ -122,7 +122,11 @@ jobs:
 
               <StandardDirectory Id="ProgramFiles6432Folder">
                 <Directory Id="INSTALLFOLDER" Name="HobbyCAD">
-                  <Directory Id="BinFolder" Name="bin" />
+                  <Directory Id="BinFolder" Name="bin">
+                    <Directory Id="MesaFolder" Name="mesa">
+                      <Directory Id="MesaLicensesFolder" Name="licenses" />
+                    </Directory>
+                  </Directory>
                 </Directory>
               </StandardDirectory>
 
@@ -159,6 +163,15 @@ jobs:
                 <Files Include="staging\crt\*.dll" />
               </ComponentGroup>
 
+              <!-- Mesa's llvmpipe software OpenGL (scripts/ci/stage-mesa.ps1): inert unless the "Allow software
+                   OpenGL rendering" preference is on, so it is installed by default and can be left out -->
+              <ComponentGroup Id="SoftwareGLComponents" Directory="MesaFolder">
+                <Files Include="staging\bin\mesa\*" />
+              </ComponentGroup>
+              <ComponentGroup Id="SoftwareGLLicenses" Directory="MesaLicensesFolder">
+                <Files Include="staging\bin\mesa\licenses\*" />
+              </ComponentGroup>
+
               <Icon Id="HobbyCADIcon" SourceFile="staging\bin\hobbycad.exe" />
 
               <!-- Qt 6.4 needs Windows 10 1809 (build 17763); refuse older systems here rather than failing at first launch.
@@ -173,6 +186,11 @@ jobs:
                 <ComponentGroupRef Id="ProductComponents" />
                 <ComponentGroupRef Id="RuntimeComponents" />
               </Feature>
+              <Feature Id="SoftwareGLFeature" Title="Software OpenGL (Mesa)" Level="1"
+                       Description="A software renderer for the 3D viewport on machines without a usable OpenGL driver; used only when allowed in Preferences.">
+                <ComponentGroupRef Id="SoftwareGLComponents" />
+                <ComponentGroupRef Id="SoftwareGLLicenses" />
+              </Feature>
 
             </Package>
           </Wix>
@@ -180,7 +198,7 @@ jobs:
 
       # Without -arch WiX builds a 32-bit package: ProgramFiles6432Folder becomes Program Files (x86)
       - name: Build MSI
-        run: wix build -acceptEula wix7 -arch x64 hobbycad.wxs -o HobbyCAD-${{ steps.version.outputs.VERSION }}-x64.msi
+        run: wix build -acceptEula wix7 -arch x64 hobbycad.wxs -o HobbyCAD-${{ steps.version.outputs.file }}-x64.msi
 
       - name: Upload MSI
         uses: actions/upload-artifact@v7
@@ -248,19 +266,19 @@ jobs:
         # changes each major version, and a new one needs his acceptance again.
         run: dotnet tool install --global wix --version 7.0.0
 
+      # Every spelling of the version (key=value; msi is the one an MSI can
+      # hold), from cmake/HobbyCADVersion.cmake.
       - name: Get version
         id: version
         shell: pwsh
         run: |
-          $version = Select-String -Path CMakeLists.txt -Pattern '^\s*VERSION\s+([0-9.]+)' |
-                     ForEach-Object { $_.Matches[0].Groups[1].Value }
-          if (-not $version) { Write-Host "::warning::version not found in CMakeLists.txt; using the 0.0.0 sentinel"; $version = "0.0.0" }
-          echo "VERSION=$version" >> $env:GITHUB_OUTPUT
+          cmake -DOUT="$env:GITHUB_OUTPUT" -P cmake/HobbyCADVersion.cmake
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Create WiX source file
         shell: pwsh
         run: |
-          $version = "${{ steps.version.outputs.VERSION }}"
+          $version = "${{ steps.version.outputs.msi }}"
 
           @"
           <?xml version="1.0" encoding="UTF-8"?>
@@ -333,7 +351,7 @@ jobs:
           "@ | Out-File -FilePath "hobbycad.wxs" -Encoding UTF8
 
       - name: Build MSI
-        run: wix build -acceptEula wix7 -arch arm64 hobbycad.wxs -o HobbyCAD-${{ steps.version.outputs.VERSION }}-arm64.msi
+        run: wix build -acceptEula wix7 -arch arm64 hobbycad.wxs -o HobbyCAD-${{ steps.version.outputs.file }}-arm64.msi
 
       - name: Upload MSI
         uses: actions/upload-artifact@v7

@@ -7,6 +7,7 @@
 #include "arrangementstore.h"
 #include "bindingsdialog.h"
 #include "customizedialog.h"
+#include "updateservice.h"
 
 #include <QMessageBox>
 
@@ -26,8 +27,8 @@
 
 namespace hobbycad {
 
-PreferencesDialog::PreferencesDialog(QWidget* parent)
-    : QDialog(parent)
+PreferencesDialog::PreferencesDialog(QWidget* parent, UpdateService* updates)
+    : QDialog(parent), m_updates(updates)
 {
     setWindowTitle(tr("Preferences"));
     setMinimumSize(560, 400);
@@ -83,6 +84,111 @@ void PreferencesDialog::createPages()
     // General page
     m_pageList->addItem(tr("General"));
     m_pageStack->addWidget(createGeneralPage());
+
+    // Updates page
+    m_pageList->addItem(tr("Updates"));
+    m_pageStack->addWidget(createUpdatesPage());
+}
+
+// Is there a newer HobbyCAD (hobbycad/update_check.h)? Check and tell
+// only: the download is the person's, from the release page. Automatic
+// checks are off until chosen, since a check tells the feed's host this
+// computer's address and the program's version.
+QWidget* PreferencesDialog::createUpdatesPage()
+{
+    auto* page = new QWidget;
+    auto* layout = new QVBoxLayout(page);
+
+    auto* group = new QGroupBox(tr("Updates"));
+    auto* form = new QFormLayout(group);
+
+    m_updateChannel = new QComboBox;
+    m_updateChannel->addItem(tr("Releases"), QStringLiteral("releases"));
+    m_updateChannel->addItem(tr("Releases and pre-releases"), QStringLiteral("prereleases"));
+    m_updateChannel->addItem(tr("Nightly (everything)"), QStringLiteral("nightly"));
+    m_updateChannel->setToolTip(
+        tr("Which published versions count as an update. Nightly builds are\n"
+           "made from every day's changes and are the least tested."));
+    form->addRow(tr("Channel:"), m_updateChannel);
+
+    m_updateAuto = new QComboBox;
+    m_updateAuto->addItem(tr("Only when asked"), QStringLiteral("off"));
+    m_updateAuto->addItem(tr("At start"), QStringLiteral("at_start"));
+    m_updateAuto->addItem(tr("Daily"), QStringLiteral("daily"));
+    form->addRow(tr("Check:"), m_updateAuto);
+
+    m_updateResult = new QLabel;
+    m_updateResult->setWordWrap(true);
+    m_updateResult->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    form->addRow(m_updateResult);
+
+    m_updateInstall = new QLabel;
+    m_updateInstall->setWordWrap(true);
+    m_updateInstall->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    form->addRow(m_updateInstall);
+
+    auto* row = new QHBoxLayout;
+    m_updateCheckNow = new QPushButton(tr("Check Now"));
+    row->addWidget(m_updateCheckNow);
+    row->addStretch();
+    m_updateLink = new QLabel;
+    m_updateLink->setTextFormat(Qt::RichText);
+    m_updateLink->setOpenExternalLinks(true);
+    row->addWidget(m_updateLink);
+    form->addRow(row);
+
+    m_updateBuild = new QLabel;
+    m_updateBuild->setWordWrap(true);
+    m_updateBuild->setObjectName(QStringLiteral("PreferencesNote"));
+    m_updateBuild->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    form->addRow(m_updateBuild);
+
+    layout->addWidget(group);
+    layout->addStretch();
+
+    connect(m_updateChannel, qOverload<int>(&QComboBox::currentIndexChanged), this,
+            &PreferencesDialog::refreshUpdates);
+    if (m_updates) {
+        connect(m_updateCheckNow, &QPushButton::clicked, this,
+                [this] { m_updates->checkInBackground(true); });
+        connect(m_updates, &UpdateService::changed, this, &PreferencesDialog::refreshUpdates);
+    } else {
+        m_updateCheckNow->setEnabled(false);
+    }
+    return page;
+}
+
+void PreferencesDialog::refreshUpdates()
+{
+    if (!m_updateResult)
+        return;
+    const auto channel = updates::parseChannel(m_updateChannel->currentData().toString().toStdString())
+                             .value_or(updates::Channel::Releases);
+    if (!m_updates) {
+        m_updateResult->clear();
+        m_updateInstall->clear();
+        m_updateLink->clear();
+        m_updateBuild->clear();
+        return;
+    }
+    const bool available = m_updates->unavailableText().isEmpty();
+    m_updateCheckNow->setEnabled(available && !m_updates->checking());
+    m_updateResult->setText(m_updates->resultText(channel));
+    const QString install = m_updates->installText(channel);
+    m_updateInstall->setText(install);
+    m_updateInstall->setVisible(!install.isEmpty());
+    const bool update = m_updates->verdictFor(channel).updateAvailable;
+    m_updateLink->setText(QStringLiteral("<a href=\"%1\">%2</a>")
+                              .arg(m_updates->pageUrl(channel).toHtmlEscaped(),
+                                   update ? tr("Open the release page") : tr("All releases")));
+    QString note = tr("This build: %1.").arg(m_updates->buildText());
+    const QString last = m_updates->lastCheckedText();
+    if (!last.isEmpty())
+        note += QLatin1Char(' ') + last;
+    note += QLatin1Char(' ')
+            + tr("A check reads the project's release list; the server sees this computer's "
+                 "address and HobbyCAD's version, nothing else. Nothing is downloaded or installed.");
+    m_updateBuild->setText(note);
 }
 
 QWidget* PreferencesDialog::createNavigationPage()
@@ -263,6 +369,34 @@ QWidget* PreferencesDialog::createGeneralPage()
 
     layout->addWidget(startupGroup);
 
+    // Graphics group: what the 3D viewport may run on
+    auto* graphicsGroup = new QGroupBox(tr("Graphics"));
+    auto* graphicsForm = new QFormLayout(graphicsGroup);
+
+    m_allowSoftwareGL = new QCheckBox(tr("Allow software OpenGL rendering (slow)"));
+    m_allowSoftwareGL->setToolTip(
+        tr("When no hardware-accelerated OpenGL is available, run the 3D viewport "
+           "on a software renderer instead of switching to Reduced Mode.\n"
+           "Turn it off again if the viewport is too slow to use. Takes effect "
+           "at once; on Windows, after HobbyCAD restarts."));
+    graphicsForm->addRow(m_allowSoftwareGL);
+
+    layout->addWidget(graphicsGroup);
+
+    // Other programs: command access (hobbycad/remote/), off by default
+    auto* accessGroup = new QGroupBox(tr("Other Programs"));
+    auto* accessForm = new QFormLayout(accessGroup);
+
+    m_allowCommandAccess = new QCheckBox(tr("Allow other programs to run commands"));
+    m_allowCommandAccess->setToolTip(
+        tr("Lets programs you run on this computer, such as an AI assistant "
+           "through HobbyCAD's MCP bridge, run commands in this window. Each "
+           "command appears in the Terminal panel. Other users of this computer "
+           "cannot connect. Takes effect at once."));
+    accessForm->addRow(m_allowCommandAccess);
+
+    layout->addWidget(accessGroup);
+
     // Coordinate system group
     auto* coordGroup = new QGroupBox(tr("Coordinate System"));
     auto* coordForm = new QFormLayout(coordGroup);
@@ -345,6 +479,21 @@ void PreferencesDialog::loadSettings()
     m_zUpOrientation->setChecked(settingBool(keys::ZUpOrientation));
     m_orbitSelected->setChecked(settingBool(keys::OrbitSelected));
     m_showCursorHints->setChecked(settingBool(keys::ShowCursorHints));
+    m_allowSoftwareGL->setChecked(settingBool(keys::AllowSoftwareGL));
+    m_allowCommandAccess->setChecked(settingBool(keys::AllowCommandAccess));
+
+    // Updates: the checker's current values (its channel already follows a
+    // nightly build when none was chosen).
+    if (m_updates) {
+        m_updateChannel->setCurrentIndex(m_updateChannel->findData(
+            QString::fromStdString(updates::channelName(m_updates->updateState().channel))));
+        m_updateAuto->setCurrentIndex(m_updateAuto->findData(
+            QString::fromStdString(updates::autoCheckName(m_updates->updateState().autoCheck))));
+    } else {
+        m_updateChannel->setCurrentIndex(m_updateChannel->findData(settingChoice(keys::UpdateChannel)));
+        m_updateAuto->setCurrentIndex(m_updateAuto->findData(settingChoice(keys::UpdateAutoCheck)));
+    }
+    refreshUpdates();
 }
 
 void PreferencesDialog::saveSettings()
@@ -368,6 +517,10 @@ void PreferencesDialog::saveSettings()
     set(keys::ZUpOrientation, m_zUpOrientation->isChecked());
     set(keys::OrbitSelected, m_orbitSelected->isChecked());
     set(keys::ShowCursorHints, m_showCursorHints->isChecked());
+    set(keys::AllowSoftwareGL, m_allowSoftwareGL->isChecked());
+    set(keys::AllowCommandAccess, m_allowCommandAccess->isChecked());
+    set(keys::UpdateChannel, m_updateChannel->currentData().toString());
+    set(keys::UpdateAutoCheck, m_updateAuto->currentData().toString());
 
     s.sync();
 }

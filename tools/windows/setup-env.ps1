@@ -760,7 +760,10 @@ $msys2Packages = @(
     "mingw-w64-ucrt-x86_64-qt6-base",
     "mingw-w64-ucrt-x86_64-qt6-tools",
     "mingw-w64-ucrt-x86_64-opencascade",
-    "mingw-w64-ucrt-x86_64-solvespace"
+    # libslvshc, HobbyCAD's solver fork, has no MSYS2 package (MSYS2's
+    # solvespace is stock, which HobbyCAD refuses); it is built from source
+    # below, and its build takes Eigen from here.
+    "mingw-w64-ucrt-x86_64-eigen3"
 )
 
 $msys2Present = Test-Path (Join-Path $Msys2Root "msys2.exe")
@@ -773,7 +776,7 @@ if ($msys2Present) {
     $gitPath = Join-Path $ucrt64Bin "git.exe"
     $qt6Path = Join-Path $Msys2Root "ucrt64\lib\cmake\Qt6\Qt6Config.cmake"
     $occtPath = Join-Path $Msys2Root "ucrt64\lib\cmake\opencascade\OpenCASCADEConfig.cmake"
-    $slvsPath = Join-Path $Msys2Root "ucrt64\include\slvs.h"
+    $slvsPath = Join-Path $Msys2Root "ucrt64\include\slvshc\slvs.h"
 
     $missing = @()
     if (-not (Test-Path $gppPath)) { $missing += "g++" }
@@ -783,7 +786,6 @@ if ($msys2Present) {
     if (-not (Test-Path $gitPath)) { $missing += "git" }
     if (-not (Test-Path $qt6Path)) { $missing += "qt6" }
     if (-not (Test-Path $occtPath)) { $missing += "opencascade" }
-    if (-not (Test-Path $slvsPath)) { $missing += "solvespace" }
 
     if ($missing.Count -eq 0) {
         Write-Ok "Toolchain packages installed."
@@ -836,9 +838,6 @@ if ($msys2Present) {
             if (-not (Test-Path $occtPath)) {
                 $stillMissing += "opencascade"
             }
-            if (-not (Test-Path $slvsPath)) {
-                $stillMissing += "solvespace"
-            }
 
             if ($stillMissing.Count -eq 0) {
                 Write-Ok "All packages installed."
@@ -855,6 +854,19 @@ if ($msys2Present) {
             Write-Info "  pacman -S --needed $pkgList"
             $allOk = $false
         }
+    }
+
+    # The solver is HobbyCAD's fork, libslvshc, from the pinned release
+    # tarball (versions.json); the MSYS2 workflow builds it the same way.
+    if (Test-Path $slvsPath) {
+        Write-Ok "libslvshc installed."
+    } else {
+        Write-Fail "libslvshc (HobbyCAD's solver fork) is not installed in UCRT64."
+        Write-Info "It has no MSYS2 package. From the repository root, in a UCRT64 shell:"
+        Write-Info "  scripts/ci/fetch.sh libslvshc /tmp/solvespace && cd /tmp/solvespace"
+        Write-Info "  cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/ucrt64 -DENABLE_GUI=OFF -DENABLE_CLI=OFF -DENABLE_OPENMP=OFF -DENABLE_TESTS=OFF"
+        Write-Info "  cmake --build build --target slvs && cmake --install build --component slvs"
+        $allOk = $false
     }
 } else {
     Write-Info "MSYS2 not installed: skipping package check."

@@ -6,7 +6,7 @@
 #
 #  Used by .github/workflows/linux-rpm.yml. BuildRequires is the job's only
 #  list of distribution build dependencies: scripts/ci/install-build-deps.sh
-#  feeds this file to dnf builddep. OpenCASCADE, libslvs, nlohmann-json and
+#  feeds this file to dnf builddep. OpenCASCADE, libslvshc, nlohmann-json and
 #  libwebp are not listed because the job builds the versions.json pins of
 #  those statically from source (scripts/ci/). The job configures, builds
 #  and installs into rpm-root/ before rpmbuild runs, and passes the project
@@ -38,6 +38,8 @@ BuildRequires:  libxkbcommon-devel
 BuildRequires:  tbb-devel
 BuildRequires:  libpng-devel
 BuildRequires:  libjpeg-devel
+# The update check's fetch (cmake/HobbyCADUpdates.cmake)
+BuildRequires:  libcurl-devel
 # The static OpenCASCADE links FreeType, fontconfig (and its expat) and X11
 # into the program, so their development files are needed here too.
 BuildRequires:  freetype-devel

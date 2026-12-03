@@ -20,6 +20,7 @@
 #include <hobbycad/document_undo_host.h>
 #include <array>
 #include <map>
+#include <optional>
 #include <string>
 
 #include <string>
@@ -27,22 +28,15 @@
 
 #include <hobbycad/project.h>
 #include <hobbycad/sketch/edit_session.h>
+#include <hobbycad/sketch/pattern_regen.h>
 #include <hobbycad/project_session.h>
+#include <hobbycad/view/camera.h>
+#include <hobbycad/update_check.h>
 
 namespace hobbycad {
 
 class CliHistory;
 
-/// Viewport action type for CLI commands that affect the viewport.
-enum class ViewportAction {
-    None,
-    ZoomPercent,     ///< zoom <percent>
-    ZoomHome,        ///< zoom home
-    PanTo,           ///< panto <x>,<y>,<z>
-    PanHome,         ///< panto home
-    RotateAxis,      ///< rotate on <axis> <degrees>
-    RotateHome       ///< rotate home
-};
 
 /// What the prompt is currently pointing at.
 ///
@@ -91,12 +85,10 @@ struct CliResult {
     /// script waiting for a keypress that never comes.
     bool    paginate = false;
 
-    // Viewport action fields (for commands that need to affect the viewport)
-    ViewportAction viewportAction = ViewportAction::None;
-    double vpArg1 = 0.0;     ///< First argument (zoom percent, pan X, rotate degrees)
-    double vpArg2 = 0.0;     ///< Second argument (pan Y)
-    double vpArg3 = 0.0;     ///< Third argument (pan Z)
-    char   vpAxis = 'z';     ///< Rotation axis ('x', 'y', 'z')
+    /// A view command that could not do what it asked, and why (the
+    /// front end's ViewHost said so); None otherwise. Command access turns
+    /// it into a hint without reading the words.
+    view::Block viewBlock = view::Block::None;
 };
 
 class CliEngine {
@@ -118,6 +110,16 @@ public:
     /// is running is entirely this pointer. Null means no document is
     /// open, which commands report rather than working around.
     void setDocumentHost(hobbycad::DocumentHost* host) { m_docHost = host; }
+
+    /// Attach the front end that carries out view commands (viewport,
+    /// cameras). Null, as in the headless command line, means there are no
+    /// views, and those commands say so.
+    void setViewHost(hobbycad::view::ViewHost* host) { m_viewHost = host; }
+
+    /// Attach the front end's update checker, so `update` shares its
+    /// memory with Help > Check for Updates. Null, as on the headless
+    /// command line, keeps the command line's own for the session.
+    void setUpdateHost(hobbycad::updates::UpdateHost* host) { m_updateHost = host; }
 
     /// The project, or null when nothing is open.
     hobbycad::Project* project();
@@ -156,6 +158,9 @@ public:
 private:
     CliResult cmdHelp(const std::vector<std::string>& args) const;
     CliResult cmdVersion() const;
+    CliResult cmdUpdate(const std::vector<std::string>& args);
+    /// The checker's state: the host's, else this engine's own.
+    hobbycad::updates::State& updateState();
     CliResult cmdNew(const std::vector<std::string>& args);
     /// Why "new" or "open" may not replace the project now, or empty when it
     /// may. `discard` drops unsaved changes and a sketch open in the window.
@@ -281,6 +286,28 @@ private:
     CliResult cmdGroups() const;
     CliResult cmdSweep(std::vector<std::string> args);
     CliResult cmdProject(std::vector<std::string> args);
+    CliResult cmdPattern(std::vector<std::string> args);
+    CliResult cmdPatternCircular(const std::vector<std::string>& args, bool arcGuide);
+    CliResult cmdPatternPath(const std::vector<std::string>& args);
+    CliResult cmdPatternMirror(const std::vector<std::string>& args);
+    CliResult cmdPatternRadialMirror(const std::vector<std::string>& args);
+    CliResult cmdPatternInstance(const std::vector<std::string>& args);
+    CliResult cmdPatternSet(const std::vector<std::string>& args);
+    /// pattern restore|explode <group id>: whole-pattern actions.
+    CliResult cmdPatternWhole(const std::vector<std::string>& args, bool explode);
+
+    /// Make a pattern group through the library, the canvas's path too, and
+    /// add it to the pending sketch. `group` carries the kind, the definition
+    /// and the sources as members, and comes back as stored.
+    sketch::PatternRegeneration createPendingPattern(
+        sketch::Group& group,
+        sketch::PatternGuideShape guideShape = sketch::PatternGuideShape::Circle);
+
+    /// Bring every pattern of the pending sketch in line with its sources.
+    void followPendingPatterns();
+    /// The entity ids a pattern command names, comma separated, each checked
+    /// against the sketch. Returns the problem, or empty when every id is good.
+    std::string parsePatternSourceIds(const std::string& text, std::vector<int>& ids) const;
     CliResult cmdPoints(std::vector<std::string> args);
     /// "set [<id>] <property> <value>": one property of an entity.
     CliResult cmdSet(std::vector<std::string> args);
@@ -341,12 +368,21 @@ private:
     CliResult cmdZoom(const std::vector<std::string>& args);
     CliResult cmdPanTo(const std::vector<std::string>& args);
     CliResult cmdRotate(const std::vector<std::string>& args);
+    CliResult cmdViewport(const std::vector<std::string>& args);
+    CliResult cmdCamera(view::Target target, const std::vector<std::string>& args);
+    CliResult cmdSketchNoun(const std::vector<std::string>& args);
+    /// The ViewHost's answer as a result; "no views" when there is none.
+    CliResult viewResult(const view::ViewResult& answer) const;
 
     CliHistory& m_history;
 
     // Sketch mode state
     hobbycad::DocumentUndoHost* m_undoHost = nullptr;
     hobbycad::DocumentHost*     m_docHost  = nullptr;
+    hobbycad::view::ViewHost*   m_viewHost = nullptr;
+    hobbycad::updates::UpdateHost* m_updateHost = nullptr;
+    /// Used only without a host: what `update` remembers this session.
+    std::optional<hobbycad::updates::State> m_ownUpdateState;
 
     /// The sketch being built right now, before "finish" commits it.
     ///

@@ -7,6 +7,7 @@
 #include <hobbycad/strutil.h>
 #include <hobbycad/translate.h>
 #include <hobbycad/naming.h>
+#include <hobbycad/working_dir.h>
 #include <hobbycad/brep/mesh_to_step.h>
 #include <gp_Dir.hxx>
 #include <hobbycad/units.h>
@@ -23,7 +24,9 @@
 #include <hobbycad/document.h>
 #include <hobbycad/sketch/parsing.h>
 #include <hobbycad/sketch/decomposition.h>
+#include <hobbycad/sketch/deform.h>
 #include <hobbycad/sketch/operations.h>
+#include <hobbycad/sketch/pathwalk.h>
 #include <hobbycad/sketch/solver.h>
 #include <hobbycad/sketch/transform.h>
 #include <hobbycad/sketch/slotpath.h>
@@ -106,6 +109,7 @@ SketchEntityData makeEntity(sketch::EntityType type)
 enum class CmdScope {
     Always,   ///< Available at every prompt
     Sketch,   ///< Only while a sketch is open
+    Views,    ///< Only in a front end with views (a ViewHost is attached)
 };
 
 struct CommandSpec {
@@ -126,6 +130,7 @@ struct CommandSpec {
 const CommandSpec kCommands[] = {
     {"help",       CmdScope::Always},
     {"version",    CmdScope::Always},
+    {"update", CmdScope::Always, "help.checkUpdates"},
     {"open", CmdScope::Always, "file.open"},
     {"save", CmdScope::Always, "file.save"},
     {"convert",    CmdScope::Always},
@@ -152,9 +157,12 @@ const CommandSpec kCommands[] = {
     {"rename",     CmdScope::Always},
     {"extrude", CmdScope::Always, "design.extrude"},
     {"revolve", CmdScope::Always, "design.revolve"},
-    {"zoom",       CmdScope::Always},
-    {"panto",      CmdScope::Always},
-    {"rotate",     CmdScope::Always},
+    {"zoom",     CmdScope::Views},
+    {"panto",    CmdScope::Views},
+    {"rotate",   CmdScope::Views},
+    {"viewport", CmdScope::Views},
+    {"camera",   CmdScope::Views},
+    {"sketch",   CmdScope::Views},
     {"exit",       CmdScope::Always},
     {"quit",       CmdScope::Always},
 
@@ -189,7 +197,7 @@ bool editsSketch(const std::string& cmd)
     static const char* const kEdits[] = {
         "point", "line", "circle", "rectangle", "arc", "polygon", "ellipse", "slot",
         "spline", "bezier", "conic", "text", "constrain", "solve", "group",
-        "transform", "sweep", "projection", "points", "set", "delete",
+        "transform", "sweep", "projection", "points", "set", "delete", "pattern",
     };
     for (const char* e : kEdits) {
         if (cmd == e) return true;
@@ -245,12 +253,14 @@ int editDistance(const std::string& a, const std::string& b)
 }
 
 /// Commands close enough to a typo to be worth suggesting.
-std::vector<std::string> nearestCommands(const std::string& typed)
+std::vector<std::string> nearestCommands(const std::string& typed, bool viewsAvailable)
 {
     // A typed word that is the START of a real command (e.g. "project" ->
-    // "projection") is the strongest hint, so suggest those first.
+    // "projection") is the strongest hint, so suggest those first. Commands
+    // this front end cannot run are never suggested.
     std::vector<std::string> best;
     for (const auto& c : kCommands) {
+        if (c.scope == CmdScope::Views && !viewsAvailable) continue;
         const std::string name = c.name;
         if (static_cast<int>(name.size()) > static_cast<int>(typed.size()) && startsWithIgnoreCase(name, typed))
             best.push_back(name);
@@ -262,6 +272,7 @@ std::vector<std::string> nearestCommands(const std::string& typed)
     const int limit = static_cast<int>(typed.size()) <= 4 ? 1 : 2;
     int bestDistance = limit + 1;
     for (const auto& c : kCommands) {
+        if (c.scope == CmdScope::Views && !viewsAvailable) continue;
         const std::string name = c.name;
         const int d = editDistance(typed, name);
         if (d > limit) continue;
@@ -289,6 +300,7 @@ std::vector<std::string> CliEngine::commandNames() const
     std::vector<std::string> commands;
     for (const auto& c : kCommands) {
         if (c.scope == CmdScope::Sketch && !m_inSketchMode) continue;
+        if (c.scope == CmdScope::Views && !m_viewHost) continue;
         commands.push_back(c.name);
     }
     return commands;
@@ -303,9 +315,11 @@ std::string CliEngine::buildPrompt() const
     // be read after a name of unknown length, and a name ending in '*'
     // would have been ambiguous.
     if (m_inSketchMode) {
-        std::string p = "sketch "
-                  + hobbycad::kEditMarker
-                  + m_currentSketchName;
+        // Appended one piece at a time: kEditMarker is a char, and
+        // "sketch " + kEditMarker would be pointer arithmetic on the literal.
+        std::string p = "sketch ";
+        p += hobbycad::kEditMarker;
+        p += m_currentSketchName;
         // A selected entity is part of where you are standing, so it belongs
         // in the prompt for the same reason the sketch name does.
         if (m_selectedEntityId > 0) {
@@ -320,8 +334,7 @@ std::string CliEngine::buildPrompt() const
              + "> ";
     }
 
-    std::error_code cwdEc;
-    std::string cwd = std::filesystem::current_path(cwdEc).string();
+    std::string cwd = hobbycad::currentDirectory();
 
 #if !defined(_WIN32)
     std::string home = homeDirectory();
@@ -1079,6 +1092,9 @@ CliResult CliEngine::execute(const std::string& line)
         CliResult result = execute(line);
         m_recordingSketchEdit = false;
         if (m_inSketchMode) {
+            // Pattern instances follow what the command changed, inside the
+            // same undo step.
+            followPendingPatterns();
             m_sketchEdits.recordChanges(before.entities, before.constraints, before.groups,
                                         m_pendingSketch.entities, m_pendingSketch.constraints,
                                         m_pendingSketch.groups, trim(line));
@@ -1088,6 +1104,7 @@ CliResult CliEngine::execute(const std::string& line)
 
     if (cmd == "help")    return cmdHelp(slice(tokens, 1));
     if (cmd == "version") return cmdVersion();
+    if (cmd == "update")  return cmdUpdate(slice(tokens, 1));
     if (cmd == "new")     return cmdNew(slice(tokens, 1));
     if (cmd == "open")    return cmdOpen(slice(tokens, 1));
     if (cmd == "save")    return cmdSave(slice(tokens, 1));
@@ -1116,10 +1133,18 @@ CliResult CliEngine::execute(const std::string& line)
     if (cmd == "extrude") return cmdExtrude(slice(tokens, 1));
     if (cmd == "revolve") return cmdRevolve(slice(tokens, 1));
 
-    // Viewport commands (only work in full mode with a viewport)
-    if (cmd == "zoom")    return cmdZoom(slice(tokens, 1));
-    if (cmd == "panto")   return cmdPanTo(slice(tokens, 1));
-    if (cmd == "rotate")  return cmdRotate(slice(tokens, 1));
+    // View commands exist only where there are views: a front end that has
+    // attached a ViewHost (the Qt window, or any other that implements
+    // it). zoom, panto and rotate are short forms of "camera ..." for the
+    // view that is showing.
+    if (m_viewHost) {
+        if (cmd == "zoom")    return cmdZoom(slice(tokens, 1));
+        if (cmd == "panto")   return cmdPanTo(slice(tokens, 1));
+        if (cmd == "rotate")  return cmdRotate(slice(tokens, 1));
+        if (cmd == "viewport") return cmdViewport(slice(tokens, 1));
+        if (cmd == "camera")  return cmdCamera(view::Target::Current, slice(tokens, 1));
+        if (cmd == "sketch")  return cmdSketchNoun(slice(tokens, 1));
+    }
 
     // Sketch mode commands
     if (cmd == "finish")  return cmdFinish();
@@ -1145,6 +1170,7 @@ CliResult CliEngine::execute(const std::string& line)
         if (cmd == "transform") return cmdTransform(slice(tokens, 1));
         if (cmd == "sweep")     return cmdSweep(slice(tokens, 1));
         if (cmd == "projection") return cmdProject(slice(tokens, 1));
+        if (cmd == "pattern") return cmdPattern(slice(tokens, 1));
         if (cmd == "points")    return cmdPoints(slice(tokens, 1));
         if (cmd == "set")       return cmdSet(slice(tokens, 1));
     }
@@ -1171,6 +1197,11 @@ CliResult CliEngine::execute(const std::string& line)
                 "'%1' works inside a sketch, and no sketch is open.\n"
                 "Use 'create sketch <plane> <name>' first, or "
                 "'select sketch <name>' for an existing one.", cmd);
+        } else if (spec->scope == CmdScope::Views) {
+            r.error = subst(translate("QObject",
+                "'%1' moves or reports a view, and this command line has none; it "
+                "works in a front end with views, such as the HobbyCAD window."), cmd);
+            r.viewBlock = view::Block::NoViews;
         } else {
             // No other scope exists yet. Rather than invent an explanation,
             // say plainly that we do not know why; a wrong reason is worse
@@ -1181,7 +1212,7 @@ CliResult CliEngine::execute(const std::string& line)
         return r;
     }
 
-    const std::vector<std::string> nearby = nearestCommands(cmd);
+    const std::vector<std::string> nearby = nearestCommands(cmd, m_viewHost != nullptr);
     if (!nearby.empty()) {
         r.error = subst("Unknown command: %1\nDid you mean: %2?", cmd, join(nearby, ", "));
         return r;
@@ -1194,6 +1225,41 @@ CliResult CliEngine::execute(const std::string& line)
 
 // ---- Individual commands --------------------------------------------
 
+namespace {
+
+/// What "help <command>" adds for the view commands, which have no entry in
+/// the menu registry to describe them.
+const char* viewCommandHelp(const std::string& name)
+{
+    static const char* const kCameraOps =
+        "Camera operations (after \"viewport camera\", \"sketch camera\" or \"camera\"):\n"
+        "  (none)                    report the camera: zoom, center, orientation\n"
+        "  zoom <percent> | zoom fit set the zoom, or frame everything\n"
+        "  pan <x>,<y>[,<z>] | pan home   center the view on a point, or the origin\n"
+        "  home                      the starting view\n"
+        "  rotate [on] <axis> <deg>  3D: turn around a world axis\n"
+        "  rotate <deg>              sketch view: turn in its plane\n"
+        "  view top|bottom|front|back|left|right|iso   3D standard views\n"
+        "  lookat                    3D: square onto the open sketch's plane\n"
+        "  flip on|off               sketch view: look from behind the plane\n"
+        "\"camera\" alone acts on the view that is showing: the sketch's 2D view\n"
+        "while one is open in 2D, the 3D viewport otherwise.";
+    if (name == "camera" || name == "zoom" || name == "panto" || name == "rotate")
+        return kCameraOps;
+    if (name == "viewport")
+        return "viewport [status]          the mode, the renderer, and why the viewport\n"
+               "                           is off when it is\n"
+               "viewport software on|off   allow or forbid the software renderer (a\n"
+               "                           request from another program asks the person)\n"
+               "viewport retry             try to start a viewport that failed\n"
+               "viewport camera <op>       move the 3D camera (\"help camera\")";
+    if (name == "sketch")
+        return "sketch camera <op>   move the 2D sketch view (\"help camera\")";
+    return nullptr;
+}
+
+}  // namespace
+
 CliResult CliEngine::cmdHelp(const std::vector<std::string>& args) const
 {
     if (!args.empty()) {
@@ -1202,7 +1268,7 @@ CliResult CliEngine::cmdHelp(const std::vector<std::string>& args) const
         const std::string name = toLower(args.front());
         const CommandSpec* spec = findCommand(name);
         if (!spec) {
-            const std::vector<std::string> nearby = nearestCommands(name);
+            const std::vector<std::string> nearby = nearestCommands(name, m_viewHost != nullptr);
             return failure(nearby.empty()
                 ? subst("Unknown command: %1", name)
                 : subst("Unknown command: %1\nDid you mean: %2?", name, join(nearby, ", ")));
@@ -1215,7 +1281,13 @@ CliResult CliEngine::cmdHelp(const std::vector<std::string>& args) const
                                                 about.disambiguation);
         }
         text += spec->scope == CmdScope::Sketch ? "\nWorks while a sketch is open."
-                                                : "\nWorks at any prompt.";
+              : spec->scope == CmdScope::Views
+                  ? (m_viewHost ? "\nWorks at any prompt in this window."
+                                : "\nWorks in a front end with views, such as the HobbyCAD "
+                                  "window; not in this command line.")
+                  : "\nWorks at any prompt.";
+        if (const char* more = viewCommandHelp(name))
+            text += std::string("\n\n") + more;
         CliResult r;
         r.output = text;
         return r;
@@ -1235,6 +1307,8 @@ CliResult CliEngine::cmdHelp(const std::vector<std::string>& args) const
         "Information:\n"
         "  help [<command>]        Show this help message, or what one command does\n"
         "  version                 Show HobbyCAD version\n"
+        "  update [check|status|json|channel <c>|auto <m>]\n"
+        "                          Is there a newer HobbyCAD? (nothing is downloaded)\n"
         "  info                    Show current document info\n"        "\n"
         "Contents:\n"
         "  sketches                List the sketches in the document\n"
@@ -1306,15 +1380,28 @@ CliResult CliEngine::cmdHelp(const std::vector<std::string>& args) const
         "  delete [entity] <id>    Remove an entity from the sketch\n"
         "  delete constraint <id>  Remove a constraint\n"
         "  finish                  Commit the sketch to the document\n"
-        "  discard                 Throw the sketch away\n"
-        "\n"
-        "Viewport (full mode only):\n"
-        "  zoom <percent>          Set zoom level (e.g., zoom 200)\n"
-        "  zoom home               Reset zoom to fit all objects\n"
-        "  panto <x>,<y>,<z>       Pan camera to center on coordinates\n"
-        "  panto home              Pan to origin (0,0,0)\n"
-        "  rotate on <axis> <deg>  Rotate view (e.g., rotate on z 45)\n"
-        "  rotate home             Reset to isometric view\n", m_history.maxLines());
+        "  discard                 Throw the sketch away\n", m_history.maxLines());
+
+    if (m_viewHost) {
+        helpText +=
+            "\n"
+            "Views:\n"
+            "  viewport                Report the 3D viewport: mode, renderer,\n"
+            "                          why it is off\n"
+            "  viewport software on|off  Allow or forbid the software renderer\n"
+            "  viewport retry          Try to start a viewport that failed\n"
+            "  viewport camera <op>    Move the 3D camera\n"
+            "  sketch camera <op>      Move the 2D sketch view\n"
+            "  camera <op>             Move the camera of the view showing\n"
+            "    ops: zoom <percent>|fit   pan <x>,<y>[,<z>]|home   home\n"
+            "         rotate <axis> <deg> (3D)   rotate <deg> (sketch, in plane)\n"
+            "         view top|bottom|front|back|left|right|iso (3D)\n"
+            "         lookat (3D, onto the open sketch)   flip on|off (sketch)\n"
+            "         no op: report the camera\n"
+            "  zoom <percent>|home     Short for: camera zoom ...\n"
+            "  panto <x>,<y>[,<z>]|home  Short for: camera pan ...\n"
+            "  rotate on <axis> <deg>|home  Short for: camera rotate ...\n";
+    }
 
     if (m_inSketchMode) {
         helpText += 
@@ -1348,7 +1435,102 @@ CliResult CliEngine::cmdVersion() const
 {
     CliResult r;
     r.output = std::string("HobbyCAD ") +
-               hobbycad::version();
+               hobbycad::displayVersion();
+    return r;
+}
+
+// ---------------------------------------------------------------------
+//  update: is there a newer HobbyCAD? (hobbycad/update_check.h)
+// ---------------------------------------------------------------------
+//
+//  The same checker as Help > Check for Updates when the GUI lends it
+//  (setUpdateHost), so both remember the same check; otherwise this
+//  engine's own, for the session. Asks the release feed only when told
+//  to (`update check`); `update` alone reports what is known.
+
+hobbycad::updates::State& CliEngine::updateState()
+{
+    if (m_updateHost) return m_updateHost->updateState();
+    if (!m_ownUpdateState) {
+        m_ownUpdateState.emplace();
+        m_ownUpdateState->channel =
+            hobbycad::updates::State::defaultChannel(hobbycad::updates::Build::current());
+    }
+    return *m_ownUpdateState;
+}
+
+CliResult CliEngine::cmdUpdate(const std::vector<std::string>& args)
+{
+    namespace up = hobbycad::updates;
+    const std::string usage = translate(
+        "QObject",
+        "Usage: update [status|check|json]\n"
+        "       update channel [releases|prereleases|nightly]\n"
+        "       update auto [off|at_start|daily]");
+    CliResult r;
+    up::State& state = updateState();
+    const up::Feed feed = up::Feed::defaultFeed();
+    const up::Build build = up::Build::current();
+    const up::Platform platform = up::Platform::detect();
+    const std::string sub = args.empty() ? std::string("status") : toLower(args[0]);
+
+    if (sub == "channel" || sub == "auto") {
+        if (args.size() > 2) return failure(usage);
+        if (args.size() == 2) {
+            if (sub == "channel") {
+                const auto c = up::parseChannel(args[1]);
+                if (!c) return failure(usage);
+                state.channel = *c;
+            } else {
+                const auto a = up::parseAutoCheck(args[1]);
+                if (!a) return failure(usage);
+                state.autoCheck = *a;
+            }
+            if (m_updateHost) m_updateHost->updatePreferencesChanged();
+        }
+        r.output = sub == "channel"
+                       ? subst(translate("QObject", "Update channel: %1."), up::channelName(state.channel))
+                       : subst(translate("QObject", "Automatic update check: %1."),
+                               up::autoCheckName(state.autoCheck));
+        return r;
+    }
+    if (sub == "json") {
+        r.output = up::reportJson(state, feed, build, platform);
+        return r;
+    }
+    if (sub == "check") {
+        if (const auto why = up::unavailable(feed)) return failure(why->text());
+        if (m_updateHost)
+            m_updateHost->runUpdateCheck();
+        else
+            up::checkNow(state, true, feed, build, platform);
+    } else if (sub != "status") {
+        return failure(usage);
+    }
+
+    // What is known, in a few lines.
+    std::string commit = build.commit.empty() ? translate("QObject", "commit unknown")
+                                              : subst(translate("QObject", "commit %1"), build.commit.substr(0, 7));
+    if (build.modified) commit += ", " + translate("QObject", "modified");
+    std::string out = subst(translate("QObject", "This build: HobbyCAD %1 (%2)."), build.display, commit);
+    out += "\n" + subst(translate("QObject", "Channel: %1; automatic check: %2."), up::channelName(state.channel),
+                        up::autoCheckName(state.autoCheck));
+    const up::Verdict v = up::evaluate(state.result, build, state.channel);
+    if (const auto why = up::unavailable(feed); why && state.result.status == up::Status::NotChecked)
+        out += "\n" + why->text();
+    else
+        out += "\n" + v.message.text();
+    if (!state.note.empty()) out += "\n" + state.note.text();
+    if (v.update) {
+        if (!v.update->app.empty())
+            out += "\n" + subst(translate("QObject", "For this computer: %1"), v.update->app.name);
+        else if (up::packageManaged(platform.kind))
+            out += "\n" + translate("QObject", "Install it with the system's package manager.");
+    }
+    out += "\n" + subst(translate("QObject", "Release page: %1"), up::pageFor(v, feed));
+    if (state.result.checkedAt)
+        out += "\n" + subst(translate("QObject", "Last checked: %1."), up::isoTime(state.result.checkedAt));
+    r.output = out;
     return r;
 }
 
@@ -1524,7 +1706,7 @@ CliResult CliEngine::cmdSave(const std::vector<std::string>& args)
         draft.sketch.constructionPlaneId = m_currentConstructionPlaneId;
     }
     std::string err;
-    if (!s->save(target, &err, m_inSketchMode ? &draft : nullptr)) {
+    if (!s->saveAs(target, &err, m_inSketchMode ? &draft : nullptr)) {
         return failure(subst("Could not save: %1", (err)));
     }
     if (m_docHost) m_docHost->hostDocumentChanged();
@@ -1868,8 +2050,7 @@ CliResult CliEngine::cmdCd(const std::vector<std::string>& args)
 CliResult CliEngine::cmdPwd() const
 {
     CliResult r;
-    std::error_code ec;
-    r.output = std::filesystem::current_path(ec).string();
+    r.output = hobbycad::currentDirectory();
     return r;
 }
 
@@ -2312,7 +2493,7 @@ CliResult CliEngine::cmdInfo() const
 {
     CliResult r;
     r.output = std::string("HobbyCAD ") +
-               hobbycad::version() +
+               hobbycad::displayVersion() +
                "\nPhase 0: Foundation\n"
                               "Supported formats: BREP (.brep, .brp)";
     return r;
@@ -3229,6 +3410,934 @@ CliResult CliEngine::cmdProject(std::vector<std::string> args)
 
     r.exitCode = 0;
     r.output = subst("Projected %1.%2 into '%3' as entity %4 (reference).", (srcSketch->name), entId, m_currentSketchName, newId);
+    return r;
+}
+
+/// How far a deformed edge may stray from its true curve, in mm. It only
+/// bites on edges a circle cannot map exactly: a straight edge at constant
+/// radius becomes a true Arc and one along a radius stays a Line, so a
+/// rectilinear source is unaffected. Matches the canvas default.
+static const double kDeformTolerance = 0.01;
+
+/// The method a "method <key>" option names, checked against the pattern
+/// kind. Empty `problem` when it is good; otherwise the problem, naming the
+/// methods the kind does take.
+static std::string pickDeformMethod(const std::string& key, sketch::PatternKind kind,
+                                    std::string& problem)
+{
+    const sketch::DeformMethod* m = sketch::findDeformMethod(key);
+    if (m && m->supports(kind)) {
+        problem.clear();
+        return key;
+    }
+    std::vector<std::string> offered;
+    for (const sketch::DeformMethod* one : sketch::deformMethodsFor(kind))
+        offered.push_back(one->key);
+    problem = subst("No deformation method '%1' for this pattern; it takes: %2.", key,
+                    offered.empty() ? std::string("none") : join(offered, ", "));
+    return std::string();
+}
+
+/// What pattern regeneration runs with here.
+static sketch::PatternRegenOptions patternRegenOptions()
+{
+    sketch::PatternRegenOptions options;
+    options.deformTolerance = kDeformTolerance;
+    return options;
+}
+
+/// The failure a refused pattern reports: the library's reason, or a plain
+/// one when it gave none.
+static CliResult patternRefused(const sketch::PatternRegeneration& made)
+{
+    CliResult r;
+    r.exitCode = 1;
+    r.error = made.problem.empty() ? std::string("The pattern could not be made.") : made.problem;
+    return r;
+}
+
+sketch::PatternRegeneration CliEngine::createPendingPattern(sketch::Group& group,
+                                                           sketch::PatternGuideShape guideShape)
+{
+    // The library makes it, the canvas's path too: the sources join the
+    // group, the owned scaffolding is added and the instances regenerated.
+    // The sketch's history records the whole command by comparison, so the
+    // undo steps the library reports are not needed here.
+    group.id = sketch::nextFreeGroupId(m_pendingSketch.groups);
+    int nextId = sketch::nextFreeEntityId(m_pendingSketch.entities);
+    std::vector<sketch::UndoCommand> changes;
+    const sketch::PatternRegeneration made = sketch::createPatternGroup(
+        m_pendingSketch.entities, group, nextId, changes, patternRegenOptions(), guideShape);
+    if (made.ok) m_pendingSketch.groups.push_back(group);
+    return made;
+}
+
+void CliEngine::followPendingPatterns()
+{
+    // Instances follow their sources after every edit, the way the canvas
+    // has them follow after every solve and drag.
+    int nextId = sketch::nextFreeEntityId(m_pendingSketch.entities);
+    sketch::regeneratePatterns(m_pendingSketch.entities, m_pendingSketch.groups, nextId,
+                               patternRegenOptions());
+}
+
+static bool parseCoord(const std::string& str, double& x, double& y,
+                       const std::map<std::string, double>& params,
+                       const std::map<std::string, std::array<double, 3>>& named,
+                       std::string* xExpr, std::string* yExpr);
+
+CliResult CliEngine::cmdPatternCircular(const std::vector<std::string>& args, bool arcGuide)
+{
+    CliResult r;
+    // The sources, by id.
+    std::vector<int> sourceIds;
+    const std::string idProblem = parsePatternSourceIds(args[1], sourceIds);
+    if (!idProblem.empty()) return failure(idProblem);
+    if (sourceIds.empty()) return failure("A pattern needs at least one entity.");
+
+    sketch::CircPatternDef def;
+    if (arcGuide) def.totalAngle = 90.0;     // an arc has ends; a sensible default sweep
+    for (std::size_t i = 2; i < args.size(); ++i) {
+        const std::string key = toLower(args[i]);
+        if (key == "inscribed") { def.fit = sketch::CircPatternFit::Inscribed; continue; }
+        if (key == "circumscribed") {
+            def.fit = sketch::CircPatternFit::Circumscribed;
+            continue;
+        }
+        if (key == "parallel") {
+            def.orientation = sketch::PatternInstanceOrientation::Parallel;
+            continue;
+        }
+        if (key == "normal") {
+            def.orientation = sketch::PatternInstanceOrientation::Normal;
+            continue;
+        }
+        if (key == "symmetric") { def.direction = sketch::PatternDirection::Symmetric; continue; }
+        if (key == "deform") {
+            if (def.orientation != sketch::PatternInstanceOrientation::Tangent) {
+                return failure("'deform' bends each copy to follow the guide, so it needs "
+                               "Tangent orientation; drop 'parallel' or 'normal'.");
+            }
+            def.deformation = sketch::builtInDeformMethod(sketch::PatternKind::Circular);
+            continue;
+        }
+        if (i + 1 >= args.size()) return failure(subst("'%1' needs a value.", args[i]));
+        const std::string valueText = args[++i];
+        if (key == "center") {
+            // Given, the pattern orbits that point; left out, the guide is
+            // placed so the source itself rides it.
+            double cx = 0.0;
+            double cy = 0.0;
+            if (!parseCoord(valueText, cx, cy, parameterValues(), namedPointValues(),
+                            nullptr, nullptr)) {
+                return failure(subst("'%1' is not a point like 10,20.", valueText));
+            }
+            def.center = Point2D(cx, cy);
+            def.hasCenter = true;
+            continue;
+        }
+        if (key == "method") {
+            std::string problem;
+            def.deformation = pickDeformMethod(valueText, sketch::PatternKind::Circular, problem);
+            if (!problem.empty()) return failure(problem);
+            if (def.orientation != sketch::PatternInstanceOrientation::Tangent)
+                return failure("A deformation method needs Tangent orientation.");
+            continue;
+        }
+        bool ok = false;
+        const double value = toDouble(valueText, &ok);
+        if (!ok) return failure(subst("'%1' is not a number.", valueText));
+
+        std::string property;
+        if (key == "count") property = "count";
+        else if (key == "radius") property = "radius";
+        else if (key == "sweep") property = "totalAngle";
+        else if (key == "start") property = "startAngle";
+        else if (key == "instanceangle") property = "instanceAngle";
+        else return failure(subst("Unknown option '%1'.", args[i - 1]));
+
+        const sketch::PropertyEdit edit = sketch::setCircPatternNumber(def, property, value);
+        if (edit.problem != sketch::PropertyProblem::None)
+            return failure(subst("'%1' cannot be %2 here.", args[i - 1], valueText));
+    }
+
+    sketch::Group group;
+    group.patternKind = sketch::PatternKind::Circular;
+    group.circPattern = def;
+    group.entityIds = sourceIds;
+    const sketch::PatternRegeneration made = createPendingPattern(
+        group, arcGuide ? sketch::PatternGuideShape::Arc : sketch::PatternGuideShape::Circle);
+    if (!made.ok) return patternRefused(made);
+
+    r.exitCode = 0;
+    if (def.deforms()) {
+        r.output = subst("Pattern %1: %2 deformed piece(s) bent around a construction %3.%4",
+                         group.id, made.instances, std::string(arcGuide ? "arc" : "circle"),
+                         std::string(made.approximated
+                                         ? " Some edges map to spirals and were approximated."
+                                         : " Every edge converted exactly."));
+    } else {
+        r.output = subst(
+            "Pattern %1: %2 instance(s) around a construction %3, driven by the source.",
+            group.id, made.instances, std::string(arcGuide ? "arc" : "circle"));
+    }
+    return r;
+}
+
+
+static bool parseCoord(const std::string& str, double& x, double& y,
+                       const std::map<std::string, double>& params,
+                       const std::map<std::string, std::array<double, 3>>& named,
+                       std::string* xExpr, std::string* yExpr);
+
+// ---------------------------------------------------------------------
+//  pattern path: follow a tree of construction geometry
+// ---------------------------------------------------------------------
+//
+//  Unlike the other kinds this one REFERENCES its guide rather than owning
+//  it, which is the difference that decides two behaviors: deleting the
+//  pattern leaves the path alone, and deleting the path removes the pattern
+//  rather than the person's own geometry.
+//
+//  And unlike the others it has no count. The path's extent decides how
+//  many instances there are, so a short branch simply gets fewer.
+
+// ---------------------------------------------------------------------
+//  pattern instance: one instance's own flip and suppression
+// ---------------------------------------------------------------------
+//
+//  Kept on the group by index, so the instance is named by its indices, the
+//  way suppression and flips are stored, rather than by an entity id that a
+//  regeneration remakes.
+CliResult CliEngine::cmdPatternInstance(const std::vector<std::string>& args)
+{
+    CliResult r;
+    const char* usage = "Usage: pattern instance <group id> <ix>[,<iy>] "
+                        "flip none|horizontal|vertical|both | suppress | restore";
+    if (args.size() < 4) return failure(usage);
+    bool ok = false;
+    const int groupId = toInt(args[1], &ok);
+    if (!ok) return failure(usage);
+    sketch::Group* group = nullptr;
+    for (sketch::Group& g : m_pendingSketch.groups)
+        if (g.id == groupId && g.kind == sketch::GroupKind::Pattern && g.hasPattern) group = &g;
+    if (!group) return failure(subst("This sketch has no pattern %1.", groupId));
+
+    const std::vector<std::string> index = split(args[2], ',');
+    int ix = 0;
+    int iy = 0;
+    bool okY = true;
+    ix = toInt(trim(index[0]), &ok);
+    if (index.size() > 1) iy = toInt(trim(index[1]), &okY);
+    if (!ok || !okY) return failure(usage);
+    if (ix == 0 && iy == 0) return failure("Instance 0,0 is the source itself, not an instance.");
+
+    const sketch::Group before = *group;
+    const std::string what = toLower(args[3]);
+    if (what == "flip") {
+        if (args.size() < 5) return failure(usage);
+        const std::string how = toLower(args[4]);
+        unsigned flip = sketch::PatternFlipNone;
+        if (how == "horizontal" || how == "h") flip = sketch::PatternFlipHorizontal;
+        else if (how == "vertical" || how == "v") flip = sketch::PatternFlipVertical;
+        else if (how == "both") flip = sketch::PatternFlipBoth;
+        else if (how != "none") return failure(usage);
+        group->setInstanceFlip(ix, iy, flip);
+    } else if (what == "suppress" || what == "restore") {
+        std::vector<std::pair<int, int>> kept;
+        for (const std::pair<int, int>& e : group->patternSuppressed)
+            if (e.first != ix || e.second != iy) kept.push_back(e);
+        group->patternSuppressed = kept;
+        if (what == "suppress") group->patternSuppressed.push_back({ix, iy});
+    } else {
+        return failure(usage);
+    }
+    // Regenerated by the library, deformed patterns included: their pieces
+    // are rebuilt the way the canvas rebuilds them.
+    int nextId = sketch::nextFreeEntityId(m_pendingSketch.entities);
+    std::vector<sketch::UndoCommand> changes;
+    const sketch::PatternRegeneration made = sketch::regeneratePatternGroup(
+        m_pendingSketch.entities, *group, nextId, changes, patternRegenOptions());
+    if (!made.ok) {
+        *group = before;
+        return patternRefused(made);
+    }
+
+    r.exitCode = 0;
+    r.output = subst("Pattern %1, instance %2,%3: %4.", groupId, ix, iy,
+                     what == "flip" ? std::string("flip ") + toLower(args[4]) : what);
+    return r;
+}
+
+// ---------------------------------------------------------------------
+//  pattern set: edit a pattern's definition after it is made
+// ---------------------------------------------------------------------
+//
+//  The fields are the ones the properties panel lists, by the same names,
+//  and the edit goes through the same library setter and the same
+//  regeneration, so a value one front end refuses the other refuses too.
+CliResult CliEngine::cmdPatternWhole(const std::vector<std::string>& args, bool explode)
+{
+    CliResult r;
+    bool ok = false;
+    const int groupId = toInt(args[1], &ok);
+    if (!ok) return failure(subst("'%1' is not a group id.", args[1]));
+    sketch::Group* group = nullptr;
+    for (sketch::Group& g : m_pendingSketch.groups)
+        if (g.id == groupId && g.kind == sketch::GroupKind::Pattern && g.hasPattern) group = &g;
+    if (!group) return failure(subst("This sketch has no pattern %1.", groupId));
+
+    // The same library calls the canvas makes, so the result is the same.
+    std::vector<sketch::UndoCommand> changes;
+    if (!explode) {
+        const int suppressed = static_cast<int>(group->patternSuppressed.size());
+        int nextId = sketch::nextFreeEntityId(m_pendingSketch.entities);
+        const sketch::PatternRegeneration made = sketch::restorePatternInstances(
+            m_pendingSketch.entities, *group, nextId, changes, patternRegenOptions());
+        if (!made.ok) return patternRefused(made);
+        r.exitCode = 0;
+        r.output = suppressed == 0
+            ? subst("Pattern %1 has no suppressed instances.", groupId)
+            : subst("Pattern %1: %2 instance(s) restored.", groupId, suppressed);
+        return r;
+    }
+    int nextConstraintId = sketch::nextFreeConstraintId(m_pendingSketch.constraints);
+    const sketch::PatternExplosion done = sketch::explodePatternGroup(
+        m_pendingSketch.entities, m_pendingSketch.constraints, m_pendingSketch.groups, groupId,
+        nextConstraintId, changes);
+    if (!done.ok) return failure(done.problem);
+    r.exitCode = 0;
+    r.output = subst("Exploded pattern %1: %2 copies are now ordinary geometry, held by %3 "
+                     "distance constraint(s).", groupId, done.freed, done.constraints);
+    if (done.dropped > 0)
+        r.output += subst(" %1 suppressed copies were deleted.", done.dropped);
+    return r;
+}
+
+/// A choice entry as the command line names it: the library's word for it
+/// where the field has one (justify: "left" ... "justify-all"), otherwise its
+/// English label in lower case with hyphens for spaces.
+static std::string choiceWord(const sketch::PropertyField& field, double value,
+                              sketch::PatternKind kind = sketch::PatternKind::Rectangular)
+{
+    const int i = static_cast<int>(value);
+    const std::vector<std::string> keys = sketch::choiceKeys(field.key, kind);
+    if (i >= 0 && i < static_cast<int>(keys.size())) return keys[static_cast<std::size_t>(i)];
+    const std::vector<sketch::FieldLabel> labels = sketch::choiceLabels(field.key, kind);
+    if (i < 0 || i >= static_cast<int>(labels.size())) return numToString(value);
+    std::string word = toLower(labels[static_cast<std::size_t>(i)].source);
+    for (char& c : word) if (c == ' ') c = '-';
+    return word;
+}
+
+/// The entry a typed choice names, by word or by its number in the list;
+/// -1 when it names none. `words` receives every word, for the refusal.
+static int choiceIndex(const sketch::PropertyField& field, const std::string& typed,
+                       std::vector<std::string>& words,
+                       sketch::PatternKind kind = sketch::PatternKind::Rectangular)
+{
+    const std::size_t count = sketch::choiceLabels(field.key, kind).size();
+    int index = -1;
+    words.clear();
+    for (std::size_t i = 0; i < count; ++i) {
+        words.push_back(choiceWord(field, static_cast<double>(i), kind));
+        if (typed == words.back()) index = static_cast<int>(i);
+    }
+    if (index < 0) {
+        bool isNumber = false;
+        const int n = toInt(typed, &isNumber);
+        if (isNumber) index = n;
+    }
+    return (index >= 0 && index < static_cast<int>(count)) ? index : -1;
+}
+
+CliResult CliEngine::cmdPatternSet(const std::vector<std::string>& args)
+{
+    CliResult r;
+    const char* usage = "Usage: pattern set <group id> <field> <value>\n"
+                        "       pattern set <group id> method <key>|rigid";
+    if (args.size() < 4) return failure(usage);
+    bool ok = false;
+    const int groupId = toInt(args[1], &ok);
+    if (!ok) return failure(usage);
+    sketch::Group* group = nullptr;
+    for (sketch::Group& g : m_pendingSketch.groups)
+        if (g.id == groupId && g.kind == sketch::GroupKind::Pattern && g.hasPattern) group = &g;
+    if (!group) return failure(subst("This sketch has no pattern %1.", groupId));
+
+    const sketch::Group before = *group;
+    const std::string field = args[2];
+    const std::string valueText = args[3];
+    if (toLower(field) == "method") {
+        std::string key;
+        if (toLower(valueText) != "rigid") {
+            std::string problem;
+            key = pickDeformMethod(valueText, group->patternKind, problem);
+            if (!problem.empty()) return failure(problem);
+        }
+        switch (group->patternKind) {
+        case sketch::PatternKind::Circular:
+            if (!key.empty()
+                && group->circPattern.orientation != sketch::PatternInstanceOrientation::Tangent)
+                return failure("A deformation method needs Tangent orientation.");
+            group->circPattern.deformation = key;
+            break;
+        case sketch::PatternKind::Path:
+            if (!key.empty()
+                && group->pathPattern.orientation != sketch::PatternInstanceOrientation::Tangent)
+                return failure("A deformation method needs Tangent orientation.");
+            group->pathPattern.deformation = key;
+            break;
+        case sketch::PatternKind::RadialMirror:
+            group->radialMirrorPattern.deformation = key;
+            break;
+        case sketch::PatternKind::Rectangular:
+        case sketch::PatternKind::Mirror:
+            break;   // pickDeformMethod has already refused: no method takes these
+        }
+    } else {
+        // A choice row (direction, distance type) by word, as `set` takes
+        // an entity's; everything else is a number.
+        const sketch::PropertyField* choice = nullptr;
+        const std::vector<sketch::PropertyField> fields = sketch::patternFieldsFor(*group);
+        for (const sketch::PropertyField& f : fields)
+            if (f.key == field && f.kind == sketch::FieldKind::Choice) choice = &f;
+        double value = 0.0;
+        if (choice) {
+            std::vector<std::string> words;
+            const int index = choiceIndex(*choice, toLower(valueText), words, group->patternKind);
+            if (index < 0)
+                return failure(subst("'%1' takes one of: %2.", field, join(words, ", ")));
+            value = index;
+        } else {
+            value = toDouble(valueText, &ok);
+            if (!ok) return failure(subst("'%1' is not a number.", valueText));
+        }
+        const sketch::PropertyEdit edit = sketch::setGroupPatternNumber(*group, field, value);
+        if (edit.problem != sketch::PropertyProblem::None) {
+            *group = before;
+            std::vector<std::string> names;
+            for (const sketch::PropertyField& f : sketch::patternFieldsFor(*group))
+                if (f.editable && !f.key.empty()) names.push_back(f.key);
+            return failure(subst("'%1' cannot be %2 on this pattern. Its fields: %3.", field,
+                                 valueText, join(names, ", ")));
+        }
+    }
+
+    int nextId = sketch::nextFreeEntityId(m_pendingSketch.entities);
+    std::vector<sketch::UndoCommand> changes;
+    const sketch::PatternRegeneration made = sketch::regeneratePatternGroup(
+        m_pendingSketch.entities, *group, nextId, changes, patternRegenOptions());
+    if (!made.ok) {
+        *group = before;
+        return patternRefused(made);
+    }
+    r.exitCode = 0;
+    r.output = subst("Pattern %1: %2 set to %3; %4 instance entit(ies).", groupId, field,
+                     valueText, made.instances);
+    for (const std::string& note : made.notes) r.output += "\n" + note;
+    return r;
+}
+
+// ---------------------------------------------------------------------
+//  Shared by the pattern commands: the source ids every kind starts from
+// ---------------------------------------------------------------------
+std::string CliEngine::parsePatternSourceIds(const std::string& text,
+                                             std::vector<int>& ids) const
+{
+    for (const std::string& piece : split(text, ',')) {
+        const std::string one = trim(piece);
+        if (one.empty()) continue;
+        bool ok = false;
+        const int id = toInt(one, &ok);
+        if (!ok) return subst("Entity id must be a number: '%1'", one);
+        if (!sketch::findEntityById(m_pendingSketch.entities, id))
+            return subst("This sketch has no entity %1.", id);
+        if (!hobbycad::contains(ids, id)) ids.push_back(id);
+    }
+    return std::string();
+}
+
+// ---------------------------------------------------------------------
+//  pattern mirror: one reflected instance
+// ---------------------------------------------------------------------
+//
+//  Not the same thing as `transform mirror`, and the difference is the
+//  point: that one STAMPS a copy which then goes its own way, while this
+//  one is DRIVEN: the copy follows its source, adds no degrees of
+//  freedom and is re-derived every solve.
+CliResult CliEngine::cmdPatternMirror(const std::vector<std::string>& args)
+{
+    CliResult r;
+
+    std::vector<int> sourceIds;
+    const std::string idProblem = parsePatternSourceIds(args[1], sourceIds);
+    if (!idProblem.empty()) return failure(idProblem);
+    std::vector<sketch::Entity> sources;
+    for (int id : sourceIds)
+        sources.push_back(*sketch::findEntityById(m_pendingSketch.entities, id));
+    if (sourceIds.empty()) return failure("A mirror needs at least one entity.");
+
+    sketch::MirrorPatternDef def;
+    def.neighbors = sketch::MirrorNone;
+    bool cellGiven = false;
+    for (std::size_t i = 2; i < args.size(); ++i) {
+        const std::string key = toLower(args[i]);
+
+        // The King's eight directions, named. Any combination; naming none
+        // means the plain single mirror to the east.
+        if (key == "e" || key == "east")       { def.neighbors |= sketch::MirrorE; continue; }
+        if (key == "ne" || key == "northeast") { def.neighbors |= sketch::MirrorNE; continue; }
+        if (key == "n" || key == "north")      { def.neighbors |= sketch::MirrorN; continue; }
+        if (key == "nw" || key == "northwest") { def.neighbors |= sketch::MirrorNW; continue; }
+        if (key == "w" || key == "west")       { def.neighbors |= sketch::MirrorW; continue; }
+        if (key == "sw" || key == "southwest") { def.neighbors |= sketch::MirrorSW; continue; }
+        if (key == "s" || key == "south")      { def.neighbors |= sketch::MirrorS; continue; }
+        if (key == "se" || key == "southeast") { def.neighbors |= sketch::MirrorSE; continue; }
+        if (key == "all")    { def.neighbors |= sketch::MirrorAll; continue; }
+        if (key == "edges")  { def.neighbors |= sketch::MirrorEdges; continue; }
+        if (key == "corners") { def.neighbors |= sketch::MirrorCorners; continue; }
+
+        if (i + 1 >= args.size()) return failure(subst("'%1' needs a value.", args[i]));
+        const std::string valueText = args[++i];
+        if (key == "at") {
+            double mx = 0.0;
+            double my = 0.0;
+            if (!parseCoord(valueText, mx, my, parameterValues(), namedPointValues(),
+                            nullptr, nullptr)) {
+                return failure(subst("'%1' is not a point like 10,20.", valueText));
+            }
+            def.center = Point2D(mx, my);
+            cellGiven = true;
+            continue;
+        }
+        if (key == "axis") {
+            bool okId = false;
+            const int lineId = toInt(valueText, &okId);
+            if (!okId) return failure(subst("Entity id must be a number: '%1'", valueText));
+            def.axisLineId = lineId;
+            continue;
+        }
+        bool ok = false;
+        const double value = toDouble(valueText, &ok);
+        if (!ok) return failure(subst("'%1' is not a number.", valueText));
+        if (key == "angle") def.angle = value;
+        else if (key == "halfwidth") def.halfWidth = value;
+        else if (key == "halfheight") def.halfHeight = value;
+        else return failure(subst("Unknown option '%1'.", args[i - 1]));
+    }
+    if (def.neighbors == sketch::MirrorNone) def.neighbors = sketch::MirrorE;
+
+    // The cell, fitted by the library so this and the canvas cannot disagree
+    // about where a mirror axis goes.
+    const Point2D givenCenter = def.center;
+    sketch::fitMirrorCell(def, sources);
+    if (cellGiven) def.center = givenCenter;   // an explicit center wins
+    // An adopted line is the east edge's axis, referenced rather than owned.
+    if (def.axisLineId >= 0) {
+        const sketch::Entity* line =
+            sketch::findEntityById(m_pendingSketch.entities, def.axisLineId);
+        if (!line || hobbycad::contains(sourceIds, def.axisLineId)
+            || !sketch::mirrorAxisFromLine(def, *line)) {
+            return failure(subst("Entity %1 is not a line that can be the mirror axis.",
+                                 def.axisLineId));
+        }
+    }
+
+    // One owned construction line per cell edge in use, added by the
+    // library: a plain mirror to the east needs one, the whole King's move
+    // set needs four. Real geometry, so each can be dimensioned and snapped
+    // to, and they go when the pattern goes.
+    sketch::Group group;
+    group.patternKind = sketch::PatternKind::Mirror;
+    group.mirrorPattern = def;
+    group.entityIds = sourceIds;
+    const sketch::PatternRegeneration made = createPendingPattern(group);
+    if (!made.ok) return patternRefused(made);
+    int axisLines = 0;
+    for (int lineId : group.mirrorPattern.lineIds)
+        if (lineId >= 0) ++axisLines;
+
+    r.exitCode = 0;
+    r.output = subst("Pattern %1: %2 mirrored instance(s) in %3 of the eight neighboring "
+                     "cells, about %4 owned construction line(s).",
+                     group.id, made.instances,
+                     static_cast<int>(sketch::mirrorNeighborsOf(def).size()), axisLines);
+    return r;
+}
+
+// ---------------------------------------------------------------------
+//  pattern radial-mirror: the mirror's King's moves, bent round a center
+// ---------------------------------------------------------------------
+//
+//  The cell is an annular sector about the point given with `at`, fitted to
+//  the geometry; each named neighbor lies across one of its arcs or rays.
+//  Deformed by default (an inversion in the arcs, exact on lines and arcs);
+//  `rigid` reflects in the arcs' tangents instead.
+CliResult CliEngine::cmdPatternRadialMirror(const std::vector<std::string>& args)
+{
+    CliResult r;
+    std::vector<int> sourceIds;
+    const std::string idProblem = parsePatternSourceIds(args[1], sourceIds);
+    if (!idProblem.empty()) return failure(idProblem);
+    if (sourceIds.empty()) return failure("A radial mirror needs at least one entity.");
+    std::vector<sketch::Entity> sources;
+    for (int id : sourceIds)
+        sources.push_back(*sketch::findEntityById(m_pendingSketch.entities, id));
+
+    // The neighbors in polar words, short and long.
+    struct Named { const char* shortName; const char* key; };
+    static const Named kNames[] = {
+        {"outward", "outward"},       {"outward-ccw", "outwardCounterclockwise"},
+        {"ccw", "counterclockwise"},  {"inward-ccw", "inwardCounterclockwise"},
+        {"inward", "inward"},         {"inward-cw", "inwardClockwise"},
+        {"cw", "clockwise"},          {"outward-cw", "outwardClockwise"},
+    };
+
+    sketch::RadialMirrorPatternDef def;
+    def.neighbors = sketch::MirrorNone;
+    bool centerGiven = false;
+    int arcId = -1;     // an adopted arc or circle, referenced
+    int pointId = -1;   // an adopted point as the center, referenced
+    for (std::size_t i = 2; i < args.size(); ++i) {
+        const std::string key = toLower(args[i]);
+        unsigned bit = sketch::MirrorNone;
+        for (const Named& n : kNames)
+            if (key == n.shortName || key == toLower(n.key))
+                bit = sketch::radialMirrorBitForKey(n.key);
+        if (bit != sketch::MirrorNone) { def.neighbors |= bit; continue; }
+        if (key == "all")     { def.neighbors |= sketch::MirrorAll; continue; }
+        if (key == "edges")   { def.neighbors |= sketch::MirrorEdges; continue; }
+        if (key == "corners") { def.neighbors |= sketch::MirrorCorners; continue; }
+        if (key == "rigid")   { def.deformation.clear(); continue; }
+
+        if (i + 1 >= args.size()) return failure(subst("'%1' needs a value.", args[i]));
+        const std::string valueText = args[++i];
+        if (key == "method") {
+            std::string problem;
+            def.deformation = pickDeformMethod(valueText, sketch::PatternKind::RadialMirror, problem);
+            if (!problem.empty()) return failure(problem);
+            continue;
+        }
+        if (key == "at") {
+            double cx = 0.0;
+            double cy = 0.0;
+            if (!parseCoord(valueText, cx, cy, parameterValues(), namedPointValues(),
+                            nullptr, nullptr)) {
+                return failure(subst("'%1' is not a point like 10,20.", valueText));
+            }
+            def.center = Point2D(cx, cy);
+            centerGiven = true;
+            continue;
+        }
+        bool ok = false;
+        const double value = toDouble(valueText, &ok);
+        if (!ok) return failure(subst("'%1' is not a number.", valueText));
+        if (key == "arc" || key == "center") {
+            const int id = static_cast<int>(value);
+            if (static_cast<double>(id) != value)
+                return failure(subst("Entity id must be a number: '%1'", valueText));
+            if (key == "arc") arcId = id; else pointId = id;
+            continue;
+        }
+        if (key == "inner") def.innerRadius = value;
+        else if (key == "outer") def.outerRadius = value;
+        else if (key == "start") def.startAngle = value;
+        else if (key == "sweep") def.sweep = value;
+        else return failure(subst("Unknown option '%1'.", args[i - 1]));
+    }
+    if (!centerGiven && arcId < 0 && pointId < 0) {
+        return failure("A radial mirror needs its center: add 'at <x>,<y>' (a point outside "
+                       "the geometry), 'center <point id>' or 'arc <arc id>'.");
+    }
+    const unsigned namedNeighbors = def.neighbors;
+
+    // Anything not given is fitted by the library, so this and the canvas
+    // cannot disagree about where the arcs and rays go.
+    const double givenStart = def.startAngle;
+    const bool sweepGiven = def.sweep > 0.0;
+    std::string problem;
+    if (arcId >= 0) {
+        const sketch::Entity* arc = sketch::findEntityById(m_pendingSketch.entities, arcId);
+        if (!arc || hobbycad::contains(sourceIds, arcId))
+            return failure(subst("This sketch has no arc %1 to mirror across.", arcId));
+        if (!sketch::radialMirrorFromArc(def, *arc, sources, &problem)) return failure(problem);
+    } else {
+        if (pointId >= 0) {
+            const sketch::Entity* point =
+                sketch::findEntityById(m_pendingSketch.entities, pointId);
+            if (!point || point->type != sketch::EntityType::Point || point->points.empty())
+                return failure(subst("Entity %1 is not a point.", pointId));
+            def.center = point->points.front().xy();
+            def.centerPointId = pointId;
+        }
+        if (!sketch::fitRadialMirrorCell(def, sources, &problem)) return failure(problem);
+    }
+    if (sweepGiven) def.startAngle = givenStart;
+    // Neighbors named on the line win; otherwise an adopted arc's own (the one
+    // across it), or the default.
+    if (namedNeighbors != sketch::MirrorNone) def.neighbors = namedNeighbors;
+    else if (arcId < 0) def.neighbors = sketch::RadialMirrorPatternDef{}.neighbors;
+    if (!(def.innerRadius > 0.0 && def.outerRadius > def.innerRadius && def.sweep > 0.0
+          && def.sweep <= 360.0)) {
+        return failure("The cell needs 0 < inner < outer and a sweep above 0, at most 360.");
+    }
+
+    // One owned edge per cell edge in use, added by the library: arcs for
+    // the radial neighbors, rays for the angular ones.
+    sketch::Group group;
+    group.patternKind = sketch::PatternKind::RadialMirror;
+    group.radialMirrorPattern = def;
+    group.entityIds = sourceIds;
+    const sketch::PatternRegeneration made = createPendingPattern(group);
+    if (!made.ok) return patternRefused(made);
+    int edgeCount = 0;
+    for (int edgeId : group.radialMirrorPattern.edgeIds)
+        if (edgeId >= 0) ++edgeCount;
+
+    r.exitCode = 0;
+    r.output = subst("Pattern %1: radial mirror into %2 of the eight neighboring cells, "
+                     "%3 piece(s), %4 owned edge(s); %5.",
+                     group.id, static_cast<int>(sketch::mirrorNeighborsOf(def.neighbors).size()),
+                     made.instances, edgeCount,
+                     def.deforms()
+                         ? (made.approximated ? std::string("deformed, some curves approximated")
+                                              : std::string("deformed exactly"))
+                         : std::string("rigid"));
+    return r;
+}
+
+CliResult CliEngine::cmdPatternPath(const std::vector<std::string>& args)
+{
+    CliResult r;
+
+    const std::string usage =
+        "Usage: pattern path <ids> guide <ids> seed <x>,<y> [spacing <d>]\n"
+        "                    [parallel|normal] [forward|backward]\n"
+        "                    [instanceangle <a>]\n"
+        "  <ids>   the entities to repeat, one or several separated by commas.\n"
+        "  guide   the CONSTRUCTION entities to follow, joined end to end.\n"
+        "  seed    where on the guide the group sits; the walk starts there.";
+
+    std::vector<int> sourceIds;
+    const std::string idProblem = parsePatternSourceIds(args[1], sourceIds);
+    if (!idProblem.empty()) return failure(idProblem);
+    if (sourceIds.empty()) return failure("A pattern needs at least one entity.");
+
+    sketch::PathPatternDef def;
+    bool seedGiven = false;
+    for (std::size_t i = 2; i < args.size(); ++i) {
+        const std::string key = toLower(args[i]);
+        if (key == "parallel") {
+            def.orientation = sketch::PatternInstanceOrientation::Parallel;
+            continue;
+        }
+        if (key == "normal") {
+            def.orientation = sketch::PatternInstanceOrientation::Normal;
+            continue;
+        }
+        if (key == "forward")  { def.direction = sketch::PatternDirection::Positive; continue; }
+        if (key == "backward") { def.direction = sketch::PatternDirection::Negative; continue; }
+        if (key == "deform") {
+            if (def.orientation != sketch::PatternInstanceOrientation::Tangent) {
+                return failure("'deform' bends each copy to follow the path, so it needs "
+                               "Tangent orientation; drop 'parallel' or 'normal'.");
+            }
+            def.deformation = sketch::builtInDeformMethod(sketch::PatternKind::Path);
+            continue;
+        }
+        if (i + 1 >= args.size()) return failure(subst("'%1' needs a value.", args[i]));
+        const std::string valueText = args[++i];
+        if (key == "method") {
+            std::string problem;
+            def.deformation = pickDeformMethod(valueText, sketch::PatternKind::Path, problem);
+            if (!problem.empty()) return failure(problem);
+            if (def.orientation != sketch::PatternInstanceOrientation::Tangent)
+                return failure("A deformation method needs Tangent orientation.");
+            continue;
+        }
+
+        if (key == "guide") {
+            for (const std::string& piece : split(valueText, ',')) {
+                const std::string text = trim(piece);
+                if (text.empty()) continue;
+                bool ok = false;
+                const int id = toInt(text, &ok);
+                if (!ok) return failure(subst("Guide id must be a number: '%1'", text));
+                if (!sketch::findEntityById(m_pendingSketch.entities, id))
+                    return failure(subst("This sketch has no entity %1.", id));
+                if (!hobbycad::contains(def.pathEntityIds, id))
+                    def.pathEntityIds.push_back(id);
+            }
+            continue;
+        }
+        if (key == "seed") {
+            double sx = 0.0;
+            double sy = 0.0;
+            if (!parseCoord(valueText, sx, sy, parameterValues(), namedPointValues(),
+                            nullptr, nullptr)) {
+                return failure(subst("'%1' is not a point like 10,20.", valueText));
+            }
+            def.seed = Point2D(sx, sy);
+            seedGiven = true;
+            continue;
+        }
+
+        bool ok = false;
+        const double value = toDouble(valueText, &ok);
+        if (!ok) return failure(subst("'%1' is not a number.", valueText));
+        if (key == "spacing") def.spacing = value;
+        else if (key == "instanceangle") def.instanceAngle = value;
+        else return failure(subst("Unknown option '%1'.", args[i - 1]));
+    }
+
+    if (def.pathEntityIds.empty()) return failure(usage);
+    if (!seedGiven) {
+        return failure("A path pattern needs a seed: it decides which forks lie "
+                       "downstream, and so the whole result. Add 'seed <x>,<y>'.");
+    }
+    // A source cannot also be guide: the pattern would be following itself.
+    for (int id : sourceIds) {
+        if (hobbycad::contains(def.pathEntityIds, id)) {
+            return failure(subst("Entity %1 is both the source and the guide.", id));
+        }
+    }
+
+    // The guide is REFERENCED, so it is deliberately NOT a group member and
+    // NOT patternGuideId: it belongs to the person, not to the pattern.
+    sketch::Group group;
+    group.patternKind = sketch::PatternKind::Path;
+    group.pathPattern = def;
+    group.entityIds = sourceIds;
+    const sketch::PatternRegeneration made = createPendingPattern(group);
+    if (!made.ok) return patternRefused(made);
+
+    r.exitCode = 0;
+    if (def.deforms()) {
+        r.output = subst("Pattern %1: %2 deformed piece(s) bent along the path.%3",
+                         group.id, made.instances,
+                         std::string(made.spannedJunction
+                                         ? " Where an instance reaches a junction it follows "
+                                           "the straight-ahead branch only."
+                                         : ""));
+        return r;
+    }
+    int branches = 1;
+    for (const sketch::Entity& e : m_pendingSketch.entities)
+        if (e.patternSourceId >= 0 && group.containsEntity(e.id) && e.patternIx + 1 > branches)
+            branches = e.patternIx + 1;
+    r.output = subst("Pattern %1: %2 instance(s) along the path, on %3 branch(es). "
+                     "The guide is referenced, not owned.",
+                     group.id, made.instances, branches);
+    return r;
+}
+
+CliResult CliEngine::cmdPattern(std::vector<std::string> args)
+{
+    CliResult r;
+    if (!m_inSketchMode) {
+        return failure("'pattern' works inside a sketch, and no sketch is open.");
+    }
+
+    const std::string usage =
+        "Usage: pattern rect <ids> countx <n> spacingx <d> [county <n>] [spacingy <d>]\n"
+        "                    [angle <a>] [negativex|symmetricx] [negativey|symmetricy]\n"
+        "                    [extentx|spanx] [extenty|spany] [marginx <d>] [marginy <d>]\n"
+        "       pattern circ <ids> count <n> radius <r> [sweep <a>] [start <a>]\n"
+        "       pattern arc  <ids> count <n> radius <r> [sweep <a>] [start <a>]\n"
+        "                    [inscribed|circumscribed] [parallel|normal] [symmetric]\n"
+        "                    [deform] [method <key>]\n"
+        "       pattern path <ids> guide <ids> seed <x>,<y> [spacing <d>] [deform]\n"
+        "                    [method <key>]\n"
+        "       pattern mirror <ids> [n|ne|e|se|s|sw|w|nw|edges|corners|all]\n"
+        "                      [at <x>,<y>] [angle <a>] [halfwidth <d>] [halfheight <d>]\n"
+        "                      [axis <line id>]\n"
+        "       pattern radial-mirror <ids> at <x>,<y> | center <point id> | arc <arc id>\n"
+        "                      [outward|outward-ccw|ccw|inward-ccw|inward|inward-cw|cw|\n"
+        "                       outward-cw|edges|corners|all] [rigid] [method <key>]\n"
+        "                      [inner <r>] [outer <r>] [start <a>] [sweep <a>]\n"
+        "       pattern instance <group id> <ix>[,<iy>] flip none|horizontal|vertical|both\n"
+        "       pattern instance <group id> <ix>[,<iy>] suppress|restore\n"
+        "       pattern set <group id> <field> <value>   (the panel's field names)\n"
+        "       pattern set <group id> method <key>|rigid\n"
+        "       pattern restore <group id>   (every suppressed instance)\n"
+        "       pattern explode <group id>   (into ordinary constrained geometry)\n"
+        "  <ids> is one entity id or several separated by commas.\n"
+        "  Instances are DRIVEN: they follow their source and add no degrees\n"
+        "  of freedom. A count is per SIDE when that axis is symmetric.\n"
+        "  A spacing may be zero or negative; the instances then overlap.";
+
+    // Size first: `pattern` on its own has no args[0] to read.
+    if (args.size() < 2) return failure(usage);
+    const std::string kind = toLower(args[0]);
+    if (kind != "rect" && kind != "circ" && kind != "arc" && kind != "path"
+        && kind != "mirror" && kind != "radial-mirror" && kind != "instance"
+        && kind != "set" && kind != "restore" && kind != "explode") {
+        return failure(usage);
+    }
+    if (kind == "restore" || kind == "explode") return cmdPatternWhole(args, kind == "explode");
+    if (kind == "mirror") return cmdPatternMirror(args);
+    if (kind == "radial-mirror") return cmdPatternRadialMirror(args);
+    if (kind == "instance") return cmdPatternInstance(args);
+    if (kind == "set") return cmdPatternSet(args);
+    if (kind == "path") return cmdPatternPath(args);
+    if (kind != "rect") return cmdPatternCircular(args, kind == "arc");
+
+    // The sources, by id.
+    std::vector<int> sourceIds;
+    const std::string idProblem = parsePatternSourceIds(args[1], sourceIds);
+    if (!idProblem.empty()) return failure(idProblem);
+    if (sourceIds.empty()) return failure(usage);
+
+    // Spaced by the sources' own extent unless the command says otherwise,
+    // so a pattern is never created on top of itself.
+    std::vector<sketch::Entity> sources;
+    for (int id : sourceIds)
+        if (const sketch::Entity* e = pendingEntity(id)) sources.push_back(*e);
+    sketch::RectPatternDef def = sketch::defaultRectPattern(sources);
+    def.countY = 1;
+    for (std::size_t i = 2; i < args.size(); ++i) {
+        const std::string key = toLower(args[i]);
+        if (key == "symmetricx") { def.directionX = sketch::PatternDirection::Symmetric; continue; }
+        if (key == "symmetricy") { def.directionY = sketch::PatternDirection::Symmetric; continue; }
+        if (key == "negativex") { def.directionX = sketch::PatternDirection::Negative; continue; }
+        if (key == "negativey") { def.directionY = sketch::PatternDirection::Negative; continue; }
+        if (key == "extentx") { def.distanceTypeX = sketch::PatternDistance::Extent; continue; }
+        if (key == "extenty") { def.distanceTypeY = sketch::PatternDistance::Extent; continue; }
+        if (key == "spanx") { def.distanceTypeX = sketch::PatternDistance::SpanWithMargin; continue; }
+        if (key == "spany") { def.distanceTypeY = sketch::PatternDistance::SpanWithMargin; continue; }
+        if (i + 1 >= args.size()) return failure(subst("'%1' needs a value.", args[i]));
+        const std::string valueText = args[++i];
+        bool ok = false;
+        const double value = toDouble(valueText, &ok);
+        if (!ok) return failure(subst("'%1' is not a number.", valueText));
+
+        std::string property;
+        if (key == "countx") property = "countX";
+        else if (key == "county") property = "countY";
+        else if (key == "spacingx") property = "distanceX";
+        else if (key == "spacingy") property = "distanceY";
+        else if (key == "angle") property = "angle";
+        else if (key == "instanceangle") property = "instanceAngle";
+        else if (key == "marginx") property = "marginX";
+        else if (key == "marginy") property = "marginY";
+        else return failure(subst("Unknown option '%1'.\n%2", args[i - 1], usage));
+
+        const sketch::PropertyEdit edit = sketch::setPatternNumber(def, property, value);
+        if (edit.problem != sketch::PropertyProblem::None)
+            return failure(subst("'%1' cannot be %2 here.", args[i - 1], valueText));
+    }
+
+    sketch::Group group;
+    group.patternKind = sketch::PatternKind::Rectangular;
+    group.pattern = def;
+    group.entityIds = sourceIds;
+    const sketch::PatternRegeneration made = createPendingPattern(group);
+    if (!made.ok) return patternRefused(made);
+
+    r.exitCode = 0;
+    r.output = subst("Pattern %1: %2 instance(s) of %3 entity(ies), driven by the source.",
+                     group.id, made.instances, static_cast<int>(sourceIds.size()));
     return r;
 }
 
@@ -5022,6 +6131,7 @@ CliResult CliEngine::cmdSketchCircle(std::vector<std::string> args)
 // being edited, by the names the properties panel uses. The fields, their
 // locks and the edit rules are the library's (sketch/property_schema.h,
 // sketch/properties.h), so the panel and this command agree.
+
 CliResult CliEngine::cmdSet(std::vector<std::string> args)
 {
     const std::string usage =
@@ -5060,7 +6170,8 @@ CliResult CliEngine::cmdSet(std::vector<std::string> args)
             const auto& p = entity->points[static_cast<std::size_t>(f.pointIndex)];
             return subst("%1,%2", p.x, p.y);
         }
-        if (f.kind == sketch::FieldKind::Text) return entity->text;
+        if (f.kind == sketch::FieldKind::Text) return sketch::entityFieldText(*entity, f);
+        if (f.kind == sketch::FieldKind::Choice) return choiceWord(f, sketch::fieldNumber(*entity, f));
         return numToString(sketch::fieldNumber(*entity, f));
     };
 
@@ -5106,7 +6217,17 @@ CliResult CliEngine::cmdSet(std::vector<std::string> args)
     const std::vector<std::string> rest(args.begin() + static_cast<long>(at) + 1, args.end());
     sketch::PropertyEdit edit;
     if (field->kind == sketch::FieldKind::Text) {
-        edit = sketch::setEntityText(*entity, join(rest, " "));
+        // Each text field through its own setter: the font family is not the
+        // words.
+        edit = sketch::setEntityFieldText(*entity, field->key, join(rest, " "));
+    } else if (field->kind == sketch::FieldKind::Choice) {
+        // By word (the entry's label, lower case, spaces as hyphens) or by
+        // its number in the list.
+        std::vector<std::string> words;
+        const int index = choiceIndex(*field, toLower(join(rest, "-")), words);
+        if (index < 0)
+            return failure(subst("'%1' takes one of: %2.", field->key, join(words, ", ")));
+        edit = sketch::setEntityNumber(*entity, field->key, index);
     } else {
         ArgCursor cur(rest, parameterValues(), namedPointValues());
         if (field->kind == sketch::FieldKind::Point) {
@@ -5116,8 +6237,12 @@ CliResult CliEngine::cmdSet(std::vector<std::string> args)
         } else {
             double v = 0;
             std::string expr;
-            if (!cur.value(v, expr,
-                           "Invalid value. Must be a number, parameter, or (expression).")) {
+            if (field->key == "fontSize" && !cur.atEnd()
+                && sketch::resolveMeasurement(cur.current(), sketch::MeasureKind::Length,
+                                              LengthUnit::Millimeters, parameterValues(), v)) {
+                cur.skip();   // a font size may carry a unit, points included ("12pt")
+            } else if (!cur.value(v, expr,
+                                  "Invalid value. Must be a number, parameter, or (expression).")) {
                 return cur.result();
             }
             edit = sketch::setEntityNumber(*entity, field->key, v);
@@ -6001,8 +7126,11 @@ CliResult CliEngine::sketchArcSlot(const std::vector<std::string>& args, bool co
                 "A sweep of %1 degrees is a full turn or more.", sweep));
         }
     } else {
-        while (sweep > 180.0) sweep -= 360.0;
-        while (sweep <= -180.0) sweep += 360.0;
+        // The library's wrap, not a copy of it. The copy that was here used
+        // <= -180, which flipped a half turn the other way round, and
+        // wrapSweepDeg's own comment says +180 and -180 are DIFFERENT arcs,
+        // so that silently produced the opposite one.
+        sweep = geometry::wrapSweepDeg(sweep);
         if (geometry::isZeroAngleDeg(sweep)) {
             return failure(
                 "Both ends lie in the same direction from the center, so "
@@ -6451,147 +7579,171 @@ CliResult CliEngine::cmdSketchText(std::vector<std::string> args)
     return r;
 }
 
-// ---- Viewport commands (zoom, panto, rotate) -------------------------
+// ---- View commands (viewport, cameras; zoom, panto, rotate) ---------
+//
+// Carried out by the front end (view::ViewHost), which reports what really
+// happened; the engine never claims a view changed. The words are parsed
+// here into a view::CameraCommand (hobbycad/view/camera.h).
+
+CliResult CliEngine::viewResult(const view::ViewResult& answer) const
+{
+    CliResult r;
+    r.viewBlock = answer.block;
+    if (answer.ok) {
+        r.output = answer.message;
+    } else {
+        r.exitCode = 1;
+        r.error = answer.message;
+    }
+    return r;
+}
+
+namespace {
+
+std::string cameraParseMessage(view::ParseError e, const std::string& token)
+{
+    switch (e) {
+    case view::ParseError::UnknownOp:
+        return subst(translate("QObject",
+            "\"%1\" is not a camera operation. Use zoom, pan, rotate, home, view, "
+            "lookat or flip."), token);
+    case view::ParseError::MissingValue:
+        return translate("QObject", "That camera operation needs a value; see \"help camera\".");
+    case view::ParseError::BadNumber:
+        return subst(translate("QObject", "\"%1\" is not a number."), token);
+    case view::ParseError::NotPositive:
+        return translate("QObject", "A zoom must be a percentage above zero.");
+    case view::ParseError::BadCoordinate:
+        return subst(translate("QObject",
+            "\"%1\" is not a point. Use x,y or x,y,z, a named point, or expressions."), token);
+    case view::ParseError::BadAxis:
+        return subst(translate("QObject", "\"%1\" is not an axis. Use x, y or z."), token);
+    case view::ParseError::BadView:
+        return subst(translate("QObject",
+            "\"%1\" is not a standard view. Use top, bottom, front, back, left, right or iso."),
+            token);
+    case view::ParseError::BadOnOff:
+        return subst(translate("QObject", "\"%1\" is neither on nor off."), token);
+    case view::ParseError::TooMany:
+        return subst(translate("QObject", "Unexpected \"%1\" at the end."), token);
+    case view::ParseError::None:
+        break;
+    }
+    return std::string();
+}
+
+}  // namespace
+
+CliResult CliEngine::cmdCamera(view::Target target, const std::vector<std::string>& args)
+{
+    const auto params = parameterValues();
+    const auto named = namedPointValues();
+    // x,y is a point of a plane; x,y,z, a named point or anything else the
+    // 3D resolver takes is a point in space.
+    view::CoordParser coord = [&](const std::string& text, double& x, double& y, double& z,
+                                  bool& hasZ) {
+        z = 0.0;
+        hasZ = false;
+        if (std::count(text.begin(), text.end(), ',') == 1)
+            return parseCoord(text, x, y, params, named, nullptr, nullptr);
+        hasZ = parseCoord3(text, x, y, z, params, named);
+        return hasZ;
+    };
+    view::CameraCommand command;
+    std::string token;
+    const view::ParseError e = view::parseCamera(args, target, coord, command, token);
+    if (e != view::ParseError::None)
+        return failure(cameraParseMessage(e, token));
+    if (!m_viewHost)
+        return failure("no view host");   // unreachable: dispatch requires one
+    return viewResult(m_viewHost->applyCamera(command));
+}
+
+CliResult CliEngine::cmdViewport(const std::vector<std::string>& args)
+{
+    const std::string op = args.empty() ? std::string("status") : toLower(args[0]);
+    if (op == "camera")
+        return cmdCamera(view::Target::Viewport, slice(args, 1));
+    if (op != "status" && op != "software" && op != "retry") {
+        return failure(subst(translate("QObject",
+            "Usage: viewport [status] | viewport software on|off | viewport retry | "
+            "viewport camera <op>  (\"%1\" is none of these)"), args[0]));
+    }
+    if (op == "software" && (args.size() != 2
+                             || (toLower(args[1]) != "on" && toLower(args[1]) != "off")))
+        return failure(translate("QObject", "Usage: viewport software on|off"));
+    if ((op == "status" || op == "retry") && args.size() > 1)
+        return failure(subst(translate("QObject", "Unexpected \"%1\" at the end."), args[1]));
+    if (!m_viewHost)
+        return failure("no view host");   // unreachable: dispatch requires one
+    if (op == "software")
+        return viewResult(m_viewHost->setSoftwareRendering(toLower(args[1]) == "on"));
+    if (op == "retry")
+        return viewResult(m_viewHost->retryViewport());
+    return viewResult(m_viewHost->viewportStatus());
+}
+
+CliResult CliEngine::cmdSketchNoun(const std::vector<std::string>& args)
+{
+    if (!args.empty() && toLower(args[0]) == "camera")
+        return cmdCamera(view::Target::Sketch, slice(args, 1));
+    return failure(translate("QObject",
+        "Usage: sketch camera <op>   (to make a sketch: create sketch <plane>)"));
+}
 
 CliResult CliEngine::cmdZoom(const std::vector<std::string>& args)
 {
-    CliResult r;
-
     if (args.empty()) {
         return failure(
             "Usage: zoom <percent> | zoom home\n"
             "\n"
+            "Short for \"camera zoom\": acts on the view that is showing.\n"
+            "\n"
             "Examples:\n"
-            "  zoom 100       Set zoom to 100% (fit all)\n"
             "  zoom 200       Zoom in to 200%\n"
             "  zoom 50        Zoom out to 50%\n"
-            "  zoom home      Reset zoom to fit all objects");
+            "  zoom home      Fit everything in view");
     }
-
-    std::string arg = toLower(args[0]);
-
-    if (arg == "home") {
-        r.viewportAction = ViewportAction::ZoomHome;
-        r.output = "Zoom reset to fit all.";
-        return r;
-    }
-
-    // Parse as percentage
-    bool ok = false;
-    double percent = toDouble(args[0], &ok);
-    if (!ok || percent <= 0.0) {
-        r.exitCode = 1;
-        r.error = "Invalid zoom percentage. Must be a positive number.";
-        return r;
-    }
-
-    r.viewportAction = ViewportAction::ZoomPercent;
-    r.vpArg1 = percent;
-    r.output = subst("Zoom set to %1%.", percent);
-    return r;
+    std::vector<std::string> words{"zoom"};
+    words.insert(words.end(), args.begin(), args.end());
+    return cmdCamera(view::Target::Current, words);
 }
 
 CliResult CliEngine::cmdPanTo(const std::vector<std::string>& args)
 {
-    CliResult r;
-
     if (args.empty()) {
         return failure(
-            "Usage: panto <x>,<y>,<z> | panto home\n"
+            "Usage: panto <x>,<y>[,<z>] | panto home\n"
             "\n"
-            "Pan the camera to center on the specified coordinates.\n"
+            "Short for \"camera pan\": centers the view that is showing on a point.\n"
             "\n"
             "Examples:\n"
             "  panto 0,0,0       Center on the origin\n"
             "  panto 100,50,0    Center on point (100, 50, 0)\n"
             "  panto home        Center on the origin");
     }
-
-    std::string arg = toLower(args[0]);
-
-    if (arg == "home") {
-        r.viewportAction = ViewportAction::PanHome;
-        r.output = "Panned to origin.";
-        return r;
-    }
-
-    // Parse as x,y,z coordinates through the shared resolver, so named
-    // points, parameters and expressions work here as in every sketch command.
-    double x = 0.0, y = 0.0, z = 0.0;
-    if (!parseCoord3(args[0], x, y, z, parameterValues(), namedPointValues())) {
-        return failure(
-            "Invalid coordinates. Use format: x,y,z (e.g., 100,50,0), a named "
-            "point, or expressions of parameters.");
-    }
-
-    r.viewportAction = ViewportAction::PanTo;
-    r.vpArg1 = x;
-    r.vpArg2 = y;
-    r.vpArg3 = z;
-    r.output = subst("Panned to (%1, %2, %3).", x, y, z);
-    return r;
+    std::vector<std::string> words{"pan"};
+    words.insert(words.end(), args.begin(), args.end());
+    return cmdCamera(view::Target::Current, words);
 }
 
 CliResult CliEngine::cmdRotate(const std::vector<std::string>& args)
 {
-    CliResult r;
-
     if (args.empty()) {
         return failure(
             "Usage: rotate on <axis> <degrees> | rotate home\n"
             "\n"
-            "Rotate the camera around a world axis.\n"
-            "\n"
-            "Arguments:\n"
-            "  <axis>      x, y, or z\n"
-            "  <degrees>   Rotation angle (positive = CCW)\n"
+            "Short for \"camera rotate\": turns the 3D camera around a world axis,\n"
+            "or, in a sketch's 2D view, \"rotate <degrees>\" turns the view in its plane.\n"
             "\n"
             "Examples:\n"
-            "  rotate on z 45      Rotate 45° around the Z axis\n"
-            "  rotate on x -90     Rotate -90° around the X axis\n"
-            "  rotate home         Reset to isometric view");
+            "  rotate on z 45      Rotate 45 degrees around the Z axis\n"
+            "  rotate on x -90     Rotate -90 degrees around the X axis\n"
+            "  rotate home         Back to the starting view");
     }
-
-    std::string arg = toLower(args[0]);
-
-    if (arg == "home") {
-        r.viewportAction = ViewportAction::RotateHome;
-        r.output = "View reset to isometric.";
-        return r;
-    }
-
-    // Expect: "on <axis> <degrees>"
-    if (arg != "on" || static_cast<int>(args.size()) < 3) {
-        r.exitCode = 1;
-        r.error = 
-            "Usage: rotate on <axis> <degrees>\n"
-            "\n"
-            "Example: rotate on z 45";
-        return r;
-    }
-
-    std::string axisStr = toLower(args[1]);
-    if (axisStr != "x" &&
-        axisStr != "y" &&
-        axisStr != "z") {
-        r.exitCode = 1;
-        r.error = "Invalid axis. Use x, y, or z.";
-        return r;
-    }
-
-    bool ok = false;
-    double degrees = toDouble(args[2], &ok);
-    if (!ok) {
-        r.exitCode = 1;
-        r.error = "Invalid angle. Must be a number (degrees).";
-        return r;
-    }
-
-    r.viewportAction = ViewportAction::RotateAxis;
-    r.vpAxis = axisStr[0];
-    r.vpArg1 = degrees;
-    r.output = subst("Rotated %1° around %2 axis.", degrees, toUpper(axisStr));
-    return r;
+    std::vector<std::string> words{"rotate"};
+    words.insert(words.end(), args.begin(), args.end());
+    return cmdCamera(view::Target::Current, words);
 }
 
 }  // namespace hobbycad

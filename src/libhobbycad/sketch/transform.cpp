@@ -28,6 +28,14 @@ Point2D rotateAbout(const Point2D& p, const Point2D& c, double cosA, double sinA
     return {c.x + r.x * cosA - r.y * sinA, c.y + r.x * sinA + r.y * cosA};
 }
 
+/// A vector turned about the origin. For reading a point in a chosen frame
+/// and back out again, which is what a non-uniform scale needs in order to
+/// have a direction at all.
+Point2D rotateVec(const Point2D& v, double cosA, double sinA)
+{
+    return {v.x * cosA - v.y * sinA, v.x * sinA + v.y * cosA};
+}
+
 
 std::string typeName(ConstraintType t)
 {
@@ -107,6 +115,14 @@ GroupTransformResult transformEntities(std::vector<Entity>& entities,
     if (memberIds.empty()) { r.refusal = "nothing to transform"; return r; }
 
     // ---- refusals come first, before anything is touched -----------------
+    if (p.kind == GroupTransformKind::Scale && isNonUniformScale(p)) {
+        const std::string why = nonUniformScaleRefusal(entities, constraints, memberIds, p);
+        if (!why.empty()) { r.refusal = why; return r; }
+        if (!(p.factorY > 0.0)) {
+            r.refusal = "a scale factor must be greater than zero";
+            return r;
+        }
+    }
     if (p.kind == GroupTransformKind::Scale && !(p.factor > 0.0)) {
         r.refusal = "scale factor must be greater than zero";
         return r;
@@ -235,27 +251,110 @@ GroupTransformResult transformEntities(std::vector<Entity>& entities,
         break;
     }
 
-    case GroupTransformKind::Scale:
+    case GroupTransformKind::Scale: {
+        const bool nonUniform = isNonUniformScale(p);
+        const double fx = p.factor;
+        const double fy = nonUniform ? p.factorY : p.factor;
+        const double scaleRad = degreesToRadians(p.scaleAngleDeg);
+        const double cosScale = std::cos(scaleRad);
+        const double sinScale = std::sin(scaleRad);
+
+        // A non-uniform scale has a DIRECTION, so its two factors run along a
+        // chosen pair of axes rather than the world's. Points are read in that
+        // frame, scaled, and read back out. A uniform scale needs none of
+        // this, and skipping it keeps the common case exact.
+        const auto scalePoint = [&](const Point2D& q) {
+            const Point2D rel(q.x - center.x, q.y - center.y);
+            if (!nonUniform) {
+                return Point2D(center.x + rel.x * fx, center.y + rel.y * fx);
+            }
+            const Point2D local = rotateVec(rel, cosScale, -sinScale);
+            const Point2D done(local.x * fx, local.y * fy);
+            const Point2D back = rotateVec(done, cosScale, sinScale);
+            return Point2D(center.x + back.x, center.y + back.y);
+        };
+
         for (auto& e : entities) {
             if (!hobbycad::contains(memberIds, e.id)) continue;
-            for (auto& pt : e.points) pt = center + (pt - center) * p.factor;
-            e.radius *= p.factor;
-            e.majorRadius *= p.factor;
-            e.minorRadius *= p.factor;
+            for (auto& pt : e.points) {
+                const Point2D moved = scalePoint(Point2D(pt.x, pt.y));
+                pt = Point3(moved.x, moved.y, pt.z);
+            }
+
+            if (!nonUniform) {
+                e.radius *= fx;
+                e.majorRadius *= fx;
+                e.minorRadius *= fx;
+                touched(e.id);
+                continue;
+            }
+
+            // A circle stretched unequally is an ELLIPSE, and an arc an
+            // elliptical one. The types exist, so this converts rather than
+            // refusing, but it is a change of TYPE, so it is reported.
+            if (e.type == EntityType::Circle || e.type == EntityType::Arc) {
+                const double wasStart = e.startAngle;
+                const double wasSweep = e.sweepAngle;
+                const bool wasArc = (e.type == EntityType::Arc);
+                e.majorRadius = e.radius * fx;
+                e.minorRadius = e.radius * fy;
+                e.ellipseRotation = p.scaleAngleDeg;
+                e.type = EntityType::Ellipse;
+                // An ellipse keeps its extent in ellipseStart/ellipseSweep,
+                // NOT in the startAngle/sweepAngle an arc uses: writing the
+                // arc's fields here leaves ellipseSweep at its default 360 and
+                // the arc silently renders as a whole ellipse.
+                //
+                // And the value needs converting, not copying. An arc's start
+                // is a world angle; an ellipse's is a PARAMETER measured from
+                // its own major axis, which this scale has just laid along
+                // scaleAngleDeg. For a circle scaled about that frame the two
+                // differ by exactly that angle, and the sweep is unchanged.
+                if (wasArc) {
+                    e.ellipseStart = hobbycad::normalizeAngle360(wasStart - p.scaleAngleDeg);
+                    e.ellipseSweep = wasSweep;
+                } else {
+                    e.ellipseStart = 0.0;
+                    e.ellipseSweep = 360.0;
+                }
+                e.startAngle = 0.0;
+                e.sweepAngle = 360.0;
+                e.radius = 0.0;
+                r.convertedEntityIds.push_back(e.id);
+                r.notes.push_back((wasArc ? std::string("Arc ") : std::string("Circle "))
+                                  + std::to_string(e.id)
+                                  + " became an ellipse: an unequal stretch cannot keep it round");
+            } else if (e.type == EntityType::Ellipse) {
+                // Already an ellipse: exact only when the stretch runs along
+                // its own axes, which is the common case and worth keeping.
+                e.majorRadius *= fx;
+                e.minorRadius *= fy;
+            } else {
+                e.majorRadius *= fx;
+                e.minorRadius *= fy;
+            }
+            // A text entity's size follows the smaller factor, so it never
+            // grows past what the box it sits in can hold.
+            if (e.type == EntityType::Text) e.fontSize *= std::min(fx, fy);
             touched(e.id);
         }
+
         for (auto& c : constraints) {
             if (!constraintInsideSet(c, memberIds)) continue;
-            c.labelPosition = center + (c.labelPosition - center) * p.factor;
-            c.anchorPoint = center + (c.anchorPoint - center) * p.factor;
+            c.labelPosition = scalePoint(c.labelPosition);
+            c.anchorPoint = scalePoint(c.anchorPoint);
             touchedC(c.id);
             if (c.type == ConstraintType::Distance || c.type == ConstraintType::Radius
                 || c.type == ConstraintType::Diameter) {
-                c.value *= p.factor;
+                // Only reachable when uniform: the refusal above rules out a
+                // Radius or Diameter inside a non-uniform set, and a Distance
+                // survives only when both factors agree.
+                c.value *= fx;
                 r.notes.push_back(typeName(c.type) + " " + std::to_string(c.id) + " scaled with the set");
             }
         }
         break;
+    }
 
     case GroupTransformKind::Mirror: {
         // Axis: a line through the center (horizontal or vertical) or the
@@ -347,6 +446,66 @@ GroupTransformResult transformEntities(std::vector<Entity>& entities,
     return r;
 }
 
+bool isNonUniformScale(const GroupTransformParams& params)
+{
+    if (params.kind != GroupTransformKind::Scale) return false;
+    if (params.factorY <= 0.0) return false;    // zero means "uniform"
+    return std::fabs(params.factorY - params.factor) > 1e-12;
+}
+
+std::string nonUniformScaleRefusal(const std::vector<Entity>& entities,
+                                   const std::vector<Constraint>& constraints,
+                                   const std::vector<int>& memberIds,
+                                   const GroupTransformParams& params)
+{
+    if (!isNonUniformScale(params)) return {};
+    (void)entities;
+
+    // Angles are not preserved by an unequal stretch, and a circle does not
+    // stay round. These constraints depend on one or the other, so after the
+    // transform they would name a condition that no longer exists. Refusing
+    // beats leaving the solver to fail on geometry nobody asked for.
+    for (const Constraint& c : constraints) {
+        if (!constraintInsideSet(c, memberIds)) continue;
+        const char* why = nullptr;
+        switch (c.type) {
+        case ConstraintType::Radius:
+        case ConstraintType::Diameter:
+            why = "a circle stretched unequally is an ellipse, which has no single radius";
+            break;
+        case ConstraintType::Angle:
+        case ConstraintType::FixedAngle:
+            why = "an unequal stretch does not preserve angles";
+            break;
+        case ConstraintType::Perpendicular:
+            why = "a right angle only survives a stretch along its own two directions";
+            break;
+        case ConstraintType::Tangent:
+        case ConstraintType::TangentAngle:
+            why = "a tangency is an angle condition, and angles are not preserved";
+            break;
+        case ConstraintType::Equal:
+            why = "two entities equal before an unequal stretch need not be equal after";
+            break;
+        case ConstraintType::Concentric:
+            why = "the circles become ellipses, so being concentric stops meaning what it did";
+            break;
+        case ConstraintType::Curvature:
+        case ConstraintType::CurvatureDimension:
+            why = "curvature is not preserved by an unequal stretch";
+            break;
+        default:
+            break;
+        }
+        if (why) {
+            return "Cannot stretch this selection unequally: " + typeName(c.type)
+                   + " " + std::to_string(c.id) + " would stop meaning anything, because "
+                   + why + ". Scale it evenly, or drop that constraint first.";
+        }
+    }
+    return {};
+}
+
 Point2D transformPoint(const Point2D& p, const GroupTransformParams& params, const Point2D& centerUsed)
 {
     Point2D out = p;
@@ -358,9 +517,22 @@ Point2D transformPoint(const Point2D& p, const GroupTransformParams& params, con
         out = rotateAbout(p, centerUsed, std::cos(rad), std::sin(rad));
         break;
     }
-    case GroupTransformKind::Scale:
-        out = centerUsed + (p - centerUsed) * params.factor;
+    case GroupTransformKind::Scale: {
+        if (!isNonUniformScale(params)) {
+            out = centerUsed + (p - centerUsed) * params.factor;
+            break;
+        }
+        // The same frame the geometry used, or a stored pivot would drift
+        // away from the entities it belongs to.
+        const double srad = degreesToRadians(params.scaleAngleDeg);
+        const double cs = std::cos(srad);
+        const double sn = std::sin(srad);
+        const Point2D rel = p - centerUsed;
+        const Point2D local = rotateVec(rel, cs, -sn);
+        const Point2D done(local.x * params.factor, local.y * params.factorY);
+        out = centerUsed + rotateVec(done, cs, sn);
         break;
+    }
     case GroupTransformKind::Mirror: {
         Point2D axisPt = centerUsed;
         double theta = params.mirrorAcrossHorizontal ? 0.0 : hobbycad::Pi / 2.0;

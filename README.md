@@ -42,11 +42,28 @@ HobbyCAD is accompanied by **HobbyMesh**, a companion mesh editing and 3D printi
 ### HobbyCAD Core
 
 - **Parametric 3D solid modeling** using B-Rep geometry (OpenCASCADE)
-- **2D parametric sketch editor** with constraint solver (libslvs integration)
-  - Entity types: line, arc, circle, rectangle, polygon, slot, ellipse, spline, text
-  - Geometric constraints: distance, angle, horizontal, vertical, parallel, perpendicular, tangent, coincident, equal, symmetric, concentric
-  - Operations: offset, fillet, chamfer, trim, extend, split, mirror
-  - Patterns: linear, rectangular, circular, mirror
+- **2D parametric sketch editor** with constraint solver (HobbyCAD's fork of the SolveSpace solver, libslvshc)
+  - Entity types: line, arc, circle, rectangle, parallelogram, polygon, slot,
+    ellipse, spline (Bezier, Catmull-Rom, rational, and conic by rho), point, text
+  - 23 geometric constraints: distance, radius, diameter, angle, horizontal,
+    vertical, parallel, perpendicular, coincident, tangent, equal, midpoint,
+    symmetric, concentric, collinear, point-on-line, point-on-circle, fixed point,
+    fixed angle, curvature, point-on-spline, curvature dimension, tangent angle
+  - Operations: offset, fillet, chamfer, trim, extend, split
+  - Transforms of a selection as one unit: move, rotate, scale, mirror, copy,
+    with the constraints inside the set repaired rather than broken
+  - Scale on the scroll wheel, evenly or stretched: Ctrl for width only, Alt
+    for height only, Shift for finer steps. A stretched circle becomes an
+    ellipse, and a constraint a stretch would make meaningless is refused by
+    name
+  - Projection: reference geometry from another sketch, driven by its source
+  - **Patterns**, driven rather than stamped: copies follow their source, add no
+    degrees of freedom and stay re-editable
+    - Mirror into any of the eight surrounding cells, across straight lines
+      or radially around a center; rectangular, circular, along an arc, or
+      along a construction path
+    - Spacing on the wheel, per-instance suppression, Explode into ordinary
+      geometry, and deformation that bends instances along the guide
   - Background image support with scale calibration and auto-rotation
   - DXF and SVG import/export
   - Profile detection for 3D operations
@@ -61,7 +78,7 @@ HobbyCAD is accompanied by **HobbyMesh**, a companion mesh editing and 3D printi
 - Python scripting and plugin system with macro recording (planned)
 - Built-in git integration for project history and collaboration (planned)
 - Directory-first project format (`.hcad` manifest + plain-text files), fully inspectable, hand-editable, and diff-friendly
-- Tiered startup: Full Mode (OpenGL 3.3+), Reduced Mode (GUI without 3D viewport), Command-Line Mode (headless/batch)
+- Tiered startup: Full Mode (3D viewport, when OpenCASCADE can start one), Reduced Mode (GUI without 3D viewport), Command-Line Mode (headless/batch)
 
 ### HobbyMesh Companion Tool (Planned)
 
@@ -100,7 +117,7 @@ sudo add-apt-repository ppa:ayourk/hobbycad
 sudo apt-get update
 ```
 
-Current PPA packages (as of 2026-02-08): libslvs, libopenmesh, lib3mf, meshfix, all built for Jammy (22.04) and Noble (24.04). See [`docs/dev_environment_setup.txt` §7–8](docs/dev_environment_setup.txt#L718) for details.
+Current PPA packages (as of 2026-02-08): slvshc (libslvshc, from 2026-10-23), libopenmesh, lib3mf, meshfix, all built for Jammy (22.04) and Noble (24.04). See [`docs/dev_environment_setup.txt` §7–8](docs/dev_environment_setup.txt#L718) for details.
 
 **HobbyCAD vcpkg Registry:** The same four libraries are available for Windows (and macOS) via a custom vcpkg registry. The repository ships `vcpkg.json` and `vcpkg-configuration.json` in the project root; vcpkg resolves the custom registry automatically during the build. See [`docs/dev_environment_setup.txt` §15.2](docs/dev_environment_setup.txt#L1755) for details.
 
@@ -143,7 +160,7 @@ Full setup instructions are in [`docs/dev_environment_setup.txt`](docs/dev_envir
 | | [Overview](docs/dev_environment_setup.txt#L2253) (§20) | Platform status and OpenGL limitations |
 | | [Prerequisites](docs/dev_environment_setup.txt#L2304) (§21) | Xcode and Homebrew requirements |
 | | [Homebrew dependencies](docs/dev_environment_setup.txt#L2407) (§22) | Installing dependencies via Homebrew |
-| | [Homebrew tap](docs/dev_environment_setup.txt#L2511) (§22.6) | libslvs, openmesh, lib3mf, meshfix (Phase 1+) |
+| | [Homebrew tap](docs/dev_environment_setup.txt#L2511) (§22.6) | libslvshc, openmesh, lib3mf, meshfix (Phase 1+) |
 | | [Architecture notes](docs/dev_environment_setup.txt#L2573) (§23) | Intel vs. Apple Silicon considerations |
 | | [Building](docs/dev_environment_setup.txt#L2658) (§25) | Build instructions for macOS |
 | | [Troubleshooting](docs/dev_environment_setup.txt#L2749) (§26) | macOS-specific issues |
@@ -160,7 +177,7 @@ Full setup instructions are in [`docs/dev_environment_setup.txt`](docs/dev_envir
 | | [Prerequisites](docs/dev_environment_setup.txt#L1580) (§14) | MSYS2/MinGW-w64 or MSVC requirements |
 | | [vcpkg setup](docs/dev_environment_setup.txt#L1727) (§15) | Package manager and custom registry configuration |
 | | [vcpkg dependencies](docs/dev_environment_setup.txt#L1836) (§16) | Installing Phase 0 dependencies |
-| | [Custom registry ports](docs/dev_environment_setup.txt#L1978) (§17.3) | libslvs, openmesh, lib3mf, meshfix (Phase 1+) |
+| | [Custom registry ports](docs/dev_environment_setup.txt#L1978) (§17.3) | libslvshc, openmesh, lib3mf, meshfix (Phase 1+) |
 | | [Building](docs/dev_environment_setup.txt#L2038) (§18) | Build instructions for Windows |
 | | [Troubleshooting](docs/dev_environment_setup.txt#L2178) (§19) | Windows-specific issues |
 
@@ -171,7 +188,7 @@ Full setup instructions are in [`docs/dev_environment_setup.txt`](docs/dev_envir
 | Section | Description |
 |---|---|
 | [Prerequisites](docs/dev_environment_setup.txt#L180) (§3) | Required tools and minimum versions |
-| [PPA packages](docs/dev_environment_setup.txt#L718) (§7) | Dependencies requiring source build or PPA (libslvs, etc.) |
+| [PPA packages](docs/dev_environment_setup.txt#L718) (§7) | Dependencies requiring source build or PPA (libslvshc, etc.) |
 | [Launchpad PPA](docs/dev_environment_setup.txt#L829) (§8) | PPA setup, packaging workflow, versioning |
 | [Version differences](docs/dev_environment_setup.txt#L573) (§6) | OCCT, Qt, and Python differences between 22.04 and 24.04 |
 | [Verify installation](docs/dev_environment_setup.txt#L1053) (§9) | Dependency and OpenGL verification steps |
@@ -194,10 +211,10 @@ Full setup instructions are in [`docs/dev_environment_setup.txt`](docs/dev_envir
 
 **Minimum (Full Mode):**
 - Linux (Ubuntu 22.04+ recommended), Windows, or macOS
-- OpenGL 3.3+ capable GPU with 1 GB+ VRAM
+- A GPU with a working OpenGL driver (OpenGL 3.3+ recommended) and 1 GB+ VRAM; Full Mode is chosen when OpenCASCADE can actually start its viewport, not by version number. Without one, a software renderer can run the viewport when allowed in Preferences (on by default on macOS)
 - 8 GB RAM, 2 GB disk space
 
-**Reduced Mode** works without OpenGL 3.3: the GUI launches with all non-visual features functional (sketch editing, file conversion, scripting). The 3D viewport is replaced with an informational panel.
+**Reduced Mode** is used when no 3D viewport can start, or when asked for with `HOBBYCAD_REDUCED_MODE=1`: the GUI launches with all non-3D visual features functional (sketch editing, file conversion, scripting). The 3D viewport is replaced with an informational panel.
 
 **Command-Line Mode** requires no display server or GPU at all, suitable for headless servers, CI/CD, and batch processing.
 

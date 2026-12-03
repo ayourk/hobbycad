@@ -17,6 +17,8 @@
 #ifndef HOBBYCAD_VIEWPORTWIDGET_H
 #define HOBBYCAD_VIEWPORTWIDGET_H
 
+#include <hobbycad/opengl_info.h>
+#include <hobbycad/view/camera.h>
 #include <QWidget>
 #include <QTimer>
 
@@ -61,6 +63,16 @@ public:
 
     /// Access the V3d_View (needed by scale bar, etc.).
     Handle(V3d_View) view() const;
+
+    /// True once the view runs on a software OpenGL renderer: the context's
+    /// renderer names one (llvmpipe, GDI Generic), macOS offered no
+    /// accelerated context, or HOBBYCAD_GL_SOFTWARE=1 asked for it.
+    bool softwareRendering() const { return m_softwareRendering; }
+
+    /// Renderer, vendor and version of the context the view draws with, read
+    /// once the view has its window. Empty before that, or when the context
+    /// cannot say.
+    const hobbycad::OpenGLInfo& contextInfo() const { return m_contextInfo; }
 
     /// Deep copy of the current camera (orientation + scale). A null view
     /// yields a null handle; a saved handle is not mutated by later changes.
@@ -135,6 +147,13 @@ public:
 
     /// Get the current camera target (center) point.
     void cameraTarget(double& x, double& y, double& z) const;
+
+    /// Look from a standard direction (top, front, ... in the Z-up or Y-up
+    /// convention the preference chose); Iso is the starting view.
+    void setStandardView(hobbycad::view::StandardView view);
+
+    /// Where the camera looks from, as a unit vector from the target.
+    void viewDirection(double& x, double& y, double& z) const;
 
     /// Rotate the camera by specified degrees around a world axis.
     /// @param axis  'x', 'y', or 'z' (case insensitive)
@@ -214,6 +233,8 @@ private:
     bool                           m_initialized = false;
     /// Viewer init threw: never touch m_view again.
     bool                           m_initFailed = false;
+    bool                           m_softwareRendering = false;
+    hobbycad::OpenGLInfo           m_contextInfo;
     bool                           m_gridVisible = true;
     bool                           m_zUpOrientation = true;
     bool                           m_orbitSelectedObject = false;

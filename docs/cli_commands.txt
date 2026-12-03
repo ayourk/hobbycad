@@ -45,6 +45,11 @@ Model context: available everywhere
                 zoom <percent>|home
                 panto <x>,<y>  pan the view to a point
                 rotate <axis> <degrees>          axis: x, y or z
+                (short forms of "camera ..."; see VIEW COMMANDS)
+
+    Views       viewport       the 3D viewport's state; software on|off; retry
+                viewport camera <op>             move the 3D camera
+                sketch camera <op>               move the 2D sketch view
 
     Model       create <type> [args]             type: sketch, plane
                 select <type> <name>             type: sketch, body, plane
@@ -190,8 +195,10 @@ count within the sketch.
 
 "set" uses the property names of the properties panel, and the same rules:
 radius, diameter, length, width, height, sides, startAngle, sweepAngle,
-majorRadius, minorRadius, fontSize, textRotation, text, and point0, point1,
-... for the entity's points (a point takes x,y). Which ones an entity has
+majorRadius, minorRadius, fontSize, textRotation, text, fontFamily, bold,
+italic, and point0, point1,
+... for the entity's points (a point takes x,y). A choice takes its word
+or its number. Which ones an entity has
 depends on its type; "set <id>" lists them. A property the panel shows as
 read-only is refused here too: a rectangle's corners, a projected entity's
 geometry, an ellipse radius a dimension drives. "set" does not re-solve;
@@ -405,7 +412,7 @@ When a resize is what finishes the pager, "(END)" is written where the marker
 was: the pager stopped on its own rather than because you asked it to, so it
 says so.
 
-"(END)" is acknowledgement, not output. The next keypress clears the word and
+"(END)" is acknowledgment, not output. The next keypress clears the word and
 leaves the line blank, so a gap separates the output from the prompt that
 follows. Leaving the marker behind would litter the scrollback between
 commands; closing the gap entirely would run output and prompt together and
@@ -498,8 +505,8 @@ The split is deliberate:
     the model itself         the library, which knows nothing about either
 
 A command written once therefore works in both. What differs is only what the
-host can offer: headless has no viewport, so view commands (zoom, panto,
-rotate) report that rather than appearing to succeed.
+host can offer: headless has no views, so the view commands (viewport, camera,
+zoom, panto, rotate) are not offered there at all.
 
 Sketch geometry commands DO create geometry. They accumulate into a pending
 sketch that "finish" commits to the document and "discard" throws away. (An
@@ -648,6 +655,19 @@ help
 
 version
     Show HobbyCAD version string.
+
+update [status|check|json]
+update channel [releases|prereleases|nightly]
+update auto [off|at_start|daily]
+    Is there a newer HobbyCAD? Reads the project's release list (cmake/HobbyCADUpdates.cmake names it) and compares it with this build; nothing is downloaded or installed.
+
+    update            what is known: this build and its commit, the channel, the last result, the release page. Asks nothing.
+    update check      ask now (not twice within 30 seconds), then report.
+    update json       the same as JSON, in English, for programs.
+    update channel    show or set which releases count: releases, prereleases (also release candidates) or nightly (also the nightly build, compared by its date and commit).
+    update auto       show or set when the GUI checks by itself: off (the default), at_start or daily.
+
+    In the GUI's Terminal it shares the checker behind Help > Check for Updates and Preferences > Updates; on the headless command line it remembers its settings for the session. A build made without libcurl says it has no update check.
 
 info
     Show current document information and supported formats.
@@ -883,67 +903,79 @@ create sketch "name" on [plane] <plane-name>
       - Use 'finish' or 'discard' to exit sketch mode
 
 ================================================================================
-VIEWPORT COMMANDS (Full Mode Only)
+VIEW COMMANDS (viewport and cameras)
 ================================================================================
 
-These commands control the 3D viewport camera and are only available when
-running in Full Mode with an active 3D viewport.
+Two views, two cameras: the 3D viewport's and the 2D sketch view's. A window
+carries these commands out and reports what really happened; nothing reports
+a zoom that went nowhere.
 
-Mode-specific behavior:
-  - Full Mode (3D viewport visible):  Commands work normally
-  - Full Mode (Sketch Mode active):   Warning displayed, command ignored
-  - Reduced Mode (no 3D viewport):    Warning displayed, command ignored
-  - Pure CLI Mode (no GUI):           Commands silently ignored
+These commands exist only in a front end with views: one that implements the
+view host (hobbycad/view/camera.h), as the Qt window does. Without one (the
+command line on its own, "--no-gui", or the Qt-free hobbycad-cli) they are
+not offered: help and completion leave them out, and typing one says it needs
+a front end with views. Another toolkit's front end gets them by implementing
+the same interface.
 
-zoom <percent>
-    Set the zoom level as a percentage.
+Which view, in which mode:
+  - Full Mode, no sketch open:     camera, zoom, panto, rotate act on 3D
+  - Full Mode, sketch open in 2D:  they act on the sketch view
+  - Full Mode, sketch shown in 3D: they act on 3D; "sketch camera" refuses
+                                   until the sketch is switched back to 2D
+  - Reduced Mode:                  "sketch camera" works while a sketch is
+                                   open; 3D commands report that there is
+                                   no 3D viewport, and why
+  - Command line (no window):      the view commands are not offered
 
-    Arguments:
-      <percent>   Zoom percentage (e.g., 100 = 1:1, 200 = 2x zoom in)
+A sketch made at the command line ("create sketch") is the command line's own
+draft and is not shown in the window, so it has no sketch view.
+
+viewport [status]
+    Report the mode, the 3D viewport (on, and what renders it; or off, and
+    why), whether software rendering is allowed, and the sketch state.
+
+viewport software on|off
+    Allow or forbid the software OpenGL renderer, the same preference as
+    View > Preferences > General. Takes effect at once (on Windows, when
+    HobbyCAD restarts). When another program asks to turn it on (command
+    access, docs/command_access.txt), the person is asked first.
+
+viewport retry
+    Try to start a 3D viewport that failed or was turned off.
+
+viewport camera [<op>]        the 3D camera
+sketch camera [<op>]          the 2D sketch view
+camera [<op>]                 the camera of the view that is showing
+
+    With no operation: report the camera (zoom, center, direction or turn).
+
+    zoom <percent> | zoom fit   Set the zoom, or frame everything ("zoom
+                                home" is the same as fit). Sketch view:
+                                100% is its starting scale.
+    pan <x>,<y>[,<z>]           Center the view on a point; a named point
+                                or expressions work too. The sketch view
+                                takes x,y on its plane.
+    pan home                    Center on the origin.
+    home                        The starting view.
+    rotate [on] <axis> <deg>    3D: turn around a world axis (x, y, z).
+    rotate <deg>                Sketch view: turn in its plane.
+    view <name>                 3D: top, bottom, front, back, left, right,
+                                iso (iso is the starting view).
+    lookat                      3D: square onto the open sketch's plane.
+    flip on|off                 Sketch view: look from behind the plane
+                                (the same as the toolbar's Flip latch).
 
     Examples:
-      zoom 100       Reset to 100% zoom
-      zoom 200       Zoom in to 200%
-      zoom 50        Zoom out to 50%
+      viewport camera view front
+      viewport camera zoom 200
+      sketch camera pan 10,20
+      sketch camera rotate 30
+      camera                    report whichever view is showing
 
-zoom home
-    Reset zoom to fit all objects in the viewport.
-
-    Notes:
-      - Equivalent to View > Reset View or pressing Home
-
-panto <x>,<y>,<z>
-    Pan the camera to center on the specified world coordinates.
-
-    Arguments:
-      <x>,<y>,<z>   World coordinates to center on
-
-    Examples:
-      panto 0,0,0       Center on the origin
-      panto 100,50,0    Center on point (100, 50, 0)
-      panto 0,0,100     Center on a point 100 units above origin
-
-panto home
-    Pan the camera to center on the origin (0,0,0).
-
-rotate on <axis> <degrees>
-    Rotate the camera view around a world axis.
-
-    Arguments:
-      <axis>      Rotation axis: x, y, or z
-      <degrees>   Rotation angle in degrees (positive = CCW from axis)
-
-    Examples:
-      rotate on z 45     Rotate 45° around the Z axis
-      rotate on x -90    Rotate -90° around the X axis
-      rotate on y 180    Rotate 180° around the Y axis
-
-rotate home
-    Reset the camera to the default isometric view.
-
-    Notes:
-      - Same as clicking the Home button on the ViewCube
-      - Animated transition to isometric view
+Short forms (the view that is showing):
+    zoom <percent>|home             camera zoom ...
+    panto <x>,<y>[,<z>]|home        camera pan ...
+    rotate on <axis> <deg>|home     camera rotate ... (rotate home = home)
 
 ================================================================================
 SKETCH MODE COMMANDS
@@ -1422,6 +1454,406 @@ groups
 Grouping happens on its own in one place: "slot along" puts the slot and the
 centerline it was swept from into a group named "Slot <id>". The two are one
 thing built from two records, and nothing else says so.
+
+--------------------------------------------------------------------------------
+Pattern (driven copies of the selected geometry)
+--------------------------------------------------------------------------------
+
+pattern rect <ids> countx <n> spacingx <d> [county <n>] [spacingy <d>]
+             [angle <a>] [instanceangle <a>]
+             [negativex|symmetricx] [negativey|symmetricy]
+             [extentx|spanx] [extenty|spany] [marginx <d>] [marginy <d>]
+    Repeat one or more entities in rows and columns. <ids> is one entity id,
+    or several separated by commas with no spaces.
+
+    The copies are DRIVEN, the way a projection is: each is re-derived from
+    its source at every solve, adds zero degrees of freedom, and carries no
+    constraints of its own. Move or re-dimension the source and every copy
+    follows. The pattern's parameters live on a Pattern group, so editing
+    them later re-derives the copies in place.
+
+    countx / county   how many instances on each axis, the original
+                      included, but PER SIDE when that axis is symmetric,
+                      so "countx 2 symmetricx" gives five in all.
+    spacingx/spacingy the step between adjacent instances. Left out, each
+                      is the source's own extent plus 10 mm, so a new
+                      pattern never lands on top of itself however big the
+                      source is. May be zero or negative: the instances then
+                      overlap, which is allowed because it is sometimes what
+                      a person wants.
+    negativex / negativey
+                      run that axis the other way: left instead of right,
+                      down instead of up (as the axes read at angle 0).
+    symmetricx / symmetricy
+                      run that axis both ways, centered on the source.
+                      Left out, an axis runs right (first) and up (second).
+    extentx / extenty read the distance as the whole span to divide among
+                      the instances rather than the gap between them. Needs
+                      at least two instances on that axis.
+    spanx / spany     read the distance as a span to fill less a margin at
+                      each end; marginx / marginy give the margin (0 if left
+                      out).
+    angle             the direction the first axis runs, in degrees; the
+                      second axis stays perpendicular to it.
+    instanceangle     turn every instance in place by this many degrees,
+                      without moving where it sits.
+
+    Resizing the source keeps the spacing: each step moves with the
+    source's extent, so the clear space between instances survives a resize
+    instead of the neighbors closing in. "pattern set <group>
+    keepSpacingOnResize 0" pins the step to the number given instead.
+
+    Example:
+        create sketch XY Plate
+        circle at 0,0 radius 2       (entity 1)
+        pattern rect 1 countx 4 spacingx 25 county 3 spacingy 15
+        finish
+
+pattern circ <ids> count <n> radius <r> [center <x>,<y>] [sweep <a>] [start <a>]
+pattern arc  <ids> count <n> radius <r> [center <x>,<y>] [sweep <a>] [start <a>]
+             [instanceangle <a>] [inscribed|circumscribed]
+             [parallel|normal] [symmetric] [deform] [method <key>]
+    Repeat one or more entities around a circle or an arc. The copies are
+    DRIVEN exactly as the rectangular kind's are.
+
+    Unlike the rectangular kind, this one OWNS a guide: it creates a
+    construction circle (or arc) as a member of the pattern group, so the
+    guide is real geometry that can be dimensioned, snapped to and
+    referenced, and stays out of profiles. "pattern circ" makes a closed
+    guide, "pattern arc" one with ends.
+
+    count             how many instances around the guide, the original
+                      included; per SIDE with "symmetric". On an ARC guide
+                      it is an upper bound rather than a promise: an
+                      instance whose pivot would fall outside the sweep
+                      cannot exist, so fewer may appear. The reported
+                      number is the one that was really made.
+    radius            the guide's radius.
+    center            the point the pattern orbits. Left out, the guide is
+                      placed so the SOURCE ITSELF rides it at the start
+                      angle, which is what a bolt circle is: six holes on
+                      the circle, one of them the hole that was drawn. A
+                      center given is kept, and the pattern keeps orbiting
+                      it when the source moves. Afterwards it is the
+                      panel's Center X and Center Y, or "pattern set
+                      <group> centerX|centerY"; "centerPinned 0" hands it
+                      back to the source.
+    sweep             how much of a turn the instances occupy, in degrees.
+    start             where the sweep begins. Only meaningful on a guide
+                      with ends; on a full circle every start looks alike.
+    instanceangle     an extra in-place turn for every instance, on top of
+                      whichever orientation is chosen below.
+
+    Orientation: what each copy does once placed, as opposed to where it
+    sits. The default follows the guide:
+      (default)       Tangent: each copy turns with the perimeter.
+      normal          perpendicular to the guide, which on a circle is
+                      radial: Tangent plus 90 degrees.
+      parallel        the ferris wheel: every copy keeps the source's own
+                      orientation and the guide only decides position.
+
+    Fit: what the radius measures. The default is centerline, which is
+    also the only fit a path pattern can have, so "the pivot rides the
+    guide" means the same thing everywhere:
+      (default)       centerline: each instance's pivot sits ON the guide.
+      inscribed       instances sit INSIDE the guide, outer extent tangent
+                      to it (HobbyCAD's polygon sense of the word).
+      circumscribed   instances sit OUTSIDE it, inner extent tangent.
+
+    deform            bend each copy to follow the guide instead of copying
+                      it rigidly. See below.
+
+    Example:
+        create sketch XY Flange
+        circle at 0,0 radius 3       (entity 1)
+        pattern circ 1 count 6 radius 40
+        finish
+
+pattern path <ids> guide <ids> seed <x>,<y> [spacing <d>]
+             [instanceangle <a>] [parallel|normal] [forward|backward] [deform]
+             [method <key>]
+    Repeat one or more entities along a tree of construction geometry.
+
+    Unlike every other kind, the guide is REFERENCED rather than owned, which
+    decides two behaviors at once: deleting the pattern leaves the path alone,
+    and deleting the path removes the pattern rather than your geometry.
+
+    And unlike every other kind there is NO COUNT. The path's extent decides
+    how many instances there are, so a short branch simply gets fewer, and
+    drawing more path adds instances with no parameter to change.
+
+    guide       the construction entities to follow, joined end to end by
+                coincident endpoints. A line that merely CROSSES the guide is
+                not part of it. Ordinary geometry is refused: the pattern
+                walks what is there and converts nothing on your behalf.
+    seed        where on the path the group sits, and where the walk starts.
+                Required, because it decides which forks lie downstream and
+                so the whole result.
+    spacing     arc length between instances, never a curve parameter.
+    forward /   which way the walk leaves the SEED, and only there: after that
+    backward    a fork always splits and takes every branch. The default takes
+                both ways out of the seed.
+
+    Three rules decide how far it runs, all geometric:
+      a branch ends where the next instance's pivot would fall past its tip;
+      a cycle ends when the next instance would land on one already placed;
+      at a junction the branch that best continues straight ahead is the
+        continuation, and the others start new branches.
+
+    A path pattern is always centerline: the pivot rides the guide. Inscribed
+    and circumscribed need a closed curve with an inside and an outside, which
+    a path has not got, so there is no fit option here at all.
+
+    Example:
+        create sketch XY Rail
+        circle at 0,0 radius 2                       (entity 1)
+        line from 0,0 to 200,0 construction          (entity 2)
+        pattern path 1 guide 2 seed 0,0 spacing 25
+        finish
+
+pattern mirror <ids> [n|ne|e|se|s|sw|w|nw|edges|corners|all]
+               [at <x>,<y>] [angle <a>] [halfwidth <d>] [halfheight <d>]
+               [axis <line id>]
+    Mirror the entities into any of the eight neighboring cells.
+
+    Think of the King in chess. The source sits in the middle cell of a
+    three-by-three block and can be mirrored one cell in any of eight
+    directions, and need not go all eight. Each neighbor is a REFLECTION
+    rather than a copy shifted over, so their edges MEET instead of
+    repeating. That is the difference between this and a rectangular
+    pattern, and it is what makes the result tile.
+
+        +--------+--------+--------+
+        |  NW    |   N    |   NE   |
+        +--------+--------+--------+
+        |   W    | source |   E    |
+        +--------+--------+--------+
+        |  SW    |   S    |   SE   |
+        +--------+--------+--------+
+
+    The four EDGE neighbors are a single reflection in the cell edge they
+    touch. The four CORNER neighbors are a reflection in each of the two
+    edges that meet there, one after the other, which is the same as a half
+    turn about that corner. The difference is not cosmetic: a reflection
+    reverses the direction an arc sweeps and a rotation does not, so an arc
+    carried into a corner cell is NOT flipped.
+
+    Name any combination of directions. "edges" is the four that share an
+    edge, "corners" the four that meet only at one, and "all" is the whole
+    King's move set. Naming none gives the plain single mirror to the east,
+    which is what "mirror" means when nobody says otherwise.
+
+    at          the middle cell's center. Left out, it is the selection's own
+                center.
+    halfwidth / half the cell's width and height. These are what decide where
+    halfheight  the neighbors land. Left out, the cell is fitted to the
+                geometry with a little air: a cell tight to it would put each
+                mirror line ON an edge, leaving nothing to grab.
+    angle       the whole grid's rotation in degrees. One angle rather than
+                one per line, because the cell stays a rectangle: two
+                independent angles would make it a parallelogram, and
+                reflections in a non-perpendicular pair do not tile.
+
+    axis        an existing straight line to mirror across. It becomes the
+                east edge: the grid turns to face it and the half width is its
+                distance from the cell's center. It is REFERENCED, not owned:
+                moving the line moves the mirror, deleting the pattern leaves
+                the line alone, and if the line is deleted the mirror stays
+                where it last was.
+
+    Otherwise the pattern OWNS one construction line per cell edge it uses,
+    and they go when the pattern goes. A plain mirror east owns one line;
+    the whole King's move set owns four. Ticking a direction that needs an
+    edge with no line yet adds one, and unticking the last direction that
+    needed an edge removes it. An owned line follows the cell's numbers; to
+    place an axis by dragging, adopt a line of your own with "axis".
+
+    This is not the same as "transform mirror", and the difference is the
+    point. That one STAMPS a copy which then goes its own way; this one is
+    DRIVEN, so every copy follows its source, adds no degrees of freedom and
+    is re-derived at every solve. That is what mirroring a shape you are
+    still working on usually means.
+
+    There is no count: the directions ARE the count. There is no spacing
+    (the cell decides where neighbors sit) and no instance angle, because a
+    reflection fixes each copy's orientation completely, so a turn would
+    fight the definition rather than add to it.
+
+    Example, a four-fold symmetric bracket from one quarter of it:
+        create sketch XY Bracket
+        line from 0,0 to 20,0        (entity 1)
+        line from 20,0 to 20,10      (entity 2)
+        pattern mirror 1,2 e n ne
+        finish
+
+pattern radial-mirror <ids> at <x>,<y> | center <point id> | arc <arc id>
+               [outward|outward-ccw|ccw|inward-ccw|inward|inward-cw|cw|outward-cw|
+                edges|corners|all] [rigid] [method <key>]
+               [inner <r>] [outer <r>] [start <a>] [sweep <a>]
+    The mirror's King's-move grid, bent around a center.
+
+    The middle cell is an annular sector about the point given with "at":
+    two rays from the center, an inner arc and an outer arc, fitted to the
+    geometry with a little air. Each neighbor lies across one of its edges
+    or corners, named in polar words:
+
+                   outward-ccw    outward    outward-cw
+                         ccw      source     cw
+                    inward-ccw    inward     inward-cw
+
+    "outward" crosses the outer arc, "inward" the inner one, "ccw" and "cw"
+    the two rays; a corner crosses both. "edges", "corners" and "all" work as
+    they do for "pattern mirror". Naming none gives the one counter-clockwise:
+    two wedges side by side, nothing bent.
+
+    Crossing a ray is a plain reflection. Crossing an arc is, by default, an
+    INVERSION in it, which maps every line and circle to a line or a circle:
+    a line off the center becomes an arc, and the neighbor meets the middle
+    cell along the whole arc. Lines, arcs, circles and the straight-edged
+    shapes come out exact; splines, ellipses, slots and text are
+    approximated, and the command says which happened. An inversion keeps
+    angles, not sizes, so the outward neighbor is larger than the middle
+    cell and the inward one smaller.
+
+    "rigid" reflects in the line tangent to each arc at the middle of the
+    wedge instead: congruent copies that touch the arc at one point.
+
+    at          the center, as a point: nothing about the geometry says where
+                a radial mirror is centered. It must lie outside the geometry;
+                a center on or inside it is refused.
+    center      an existing point as the center, referenced: moving the point
+                moves the mirror.
+    arc         an existing arc or circle to mirror across, referenced. Its
+                center is the cell's; it is the outer edge when the geometry
+                lies inside it and the inner edge when outside, and the
+                neighbor across it is the one filled unless others are named.
+                One that passes through the geometry is refused.
+    One of at, center or arc is required.
+    inner /     the middle cell's radii. Left out, they are fitted to the
+    outer       geometry's reach from the center.
+    start /     the middle cell's wedge, counter-clockwise from start, in
+    sweep       degrees. Left out, it is fitted to the angles the geometry
+                covers. Above 120 the two angular neighbors overlap.
+
+    The pattern OWNS the edges its neighbors cross (construction arcs for
+    the inner and outer edges, construction lines along the rays) except an
+    edge that is an adopted arc. In the GUI the owned ones move with the
+    cell's numbers in the properties panel.
+
+    Example, a flange web mirrored outward and to both sides:
+        create sketch XY Flange
+        rectangle from 12,1 to 18,4   (entity 1)
+        pattern radial-mirror 1 at 0,0 outward ccw cw
+        finish
+
+pattern instance <group id> <ix>[,<iy>] flip none|horizontal|vertical|both
+pattern instance <group id> <ix>[,<iy>] suppress|restore
+    One instance's own settings, named by its indices (1 for the second
+    instance of a row, 2,1 for column 2 of row 1, 1 to 8 round a mirror's
+    cells). Instance 0,0 is the source and is not an instance.
+
+    "flip" mirrors the instance in its own frame, about the group pivot,
+    before it is placed or deformed. The frame is the pattern's, not the
+    sketch's: along a guide (a path, and a circle or arc, which is a path
+    too) think of a car driving along it. Horizontal swaps its left and
+    right, which is across the direction of travel; vertical swaps its front
+    and back. A grid's frame is its direction 1 and 2, a mirror's its cell.
+    "both" is the two together, a half turn.
+
+    "suppress" leaves the instance as a dashed placeholder, out of profiles;
+    "restore" brings it back.
+
+    A deformed pattern's pieces are rebuilt for the new setting, the way
+    the GUI rebuilds them.
+
+pattern set <group id> <field> <value>
+pattern set <group id> method <key>|rigid
+    Edit a pattern after it is made. The fields are the properties panel's,
+    by the same names (countX, distanceX, angle, count, radius, totalAngle,
+    startAngle, spacing, halfWidth, innerRadius, ...); a field the pattern
+    does not have, or a value the panel would refuse, is refused and the
+    message lists the fields it does have. A setting the panel ticks is
+    typed here as 1 or 0 (linkSpacing, keepSpacingOnResize). A setting the
+    panel picks from a list is typed as its word or its number in the list:
+    directionX right|left|centered, directionY up|down|centered,
+    distanceTypeX and distanceTypeY spacing|total-extent|span-with-margins,
+    with marginX and marginY for the last. "method"
+    switches deformation to a registered method, or off with "rigid". The
+    instances are regenerated by the same library code the GUI uses.
+
+    Instances also follow their sources: after any command that edits the
+    sketch (set, transform, solve, ...), every pattern is regenerated from
+    its sources' current geometry, inside that command's undo step.
+
+pattern restore <group id>
+    Bring back every suppressed instance of a pattern at once, as the GUI's
+    Restore All Instances does (panel button, or right-click a copy).
+    "pattern instance ... restore" brings back one.
+
+pattern explode <group id>
+    Turn a pattern into ordinary geometry, as one undo step. Every copy stops
+    following its source; suppressed copies are deleted; an owned guide or
+    mirror axis stays, as ordinary construction; the pattern group goes.
+    What held the layout is replaced by the least that keeps it: for each
+    source entity, a distance from point 0 of one copy to point 0 of its
+    neighbor, along a tree over the copies' places in the pattern (so a grid
+    is held along its rows and a column, and a two-entity source never ties
+    one entity to the other). Distances leave rotation free; the solver
+    reports what is still free. Refused inside a locked group. The GUI's
+    Explode Pattern (panel button, or right-click a copy) does the same and
+    asks first.
+
+Deformation ("deform", "method")
+    "deform" uses the pattern kind's built-in method: "bend" around a circle
+    or arc, "flow" along a path, "invert" across a radial mirror's arcs.
+    "method <key>" names a method by its key instead, which can be one a
+    plug-in registered; a key the pattern kind does not take is refused,
+    and the message lists the ones it does. A file naming a method that is
+    not available keeps the name and places the instances rigidly until it
+    is. The properties panel offers the same choice as "Deformation".
+
+    A rigid copy is moved and turned but never bent, so a tight run around a
+    curve pulls away from the guide. "deform" flows each copy along the
+    guide instead: every point is placed through a frame taken at that
+    point's own position, so the copy bends. A rectangle deformed around a
+    circle becomes an annular sector (two concentric arcs and two straight
+    radial lines, the outer edge longer than the inner) and a run of them
+    gives the spokes of a wheel.
+
+    Four consequences, all of them visible in what the command reports:
+
+    It needs Tangent orientation. Bending a copy to follow the guide says
+    nothing when the copy is not following the guide, so "deform" alongside
+    "parallel" or "normal" is refused rather than quietly ignored.
+
+    It does not preserve entity type, and one source may become SEVERAL
+    entities. The rectangle above becomes four edges, because no single
+    entity can hold a sector. A straight edge at constant radius becomes a
+    true Arc and one along a radius stays a Line, so a rectilinear source
+    converts exactly; anything else (a curve, or an edge that maps to a
+    spiral) is approximated, and the command says which happened.
+
+    The source stops being instance zero. A deformed copy is not congruent
+    with its source, so the source becomes only the flat master: still
+    there and still editable, but drawn dashed and kept out of profiles,
+    because it is the definition rather than geometry in the sketch. It is
+    also the flat development of the bent result, which is worth keeping.
+
+    The distance to the guide center is the severity control, since the
+    angle a length wraps is that length divided by the radius. A large
+    radius converges on the rigid copy; a small one fans hard. A center
+    INSIDE the geometry is refused: some point would map through the center
+    and the geometry would fold through itself, which has no answer.
+
+    Along a PATH, "deform" works the same way with two differences. Nothing
+    converts exactly: a straight edge flowed along a curve is a curve, so
+    every piece comes back as a spline, where on a circle a straight edge
+    became a true arc or stayed a line. And a junction is genuinely
+    multi-valued: an instance reaching one follows the straight-ahead branch,
+    and the material that would also fan into the other branches is not
+    drawn. The command says so when it happens rather than leaving you to
+    notice something missing. A path that curves tighter than the geometry is
+    wide is refused, for the same reason a center inside the source is.
 
 --------------------------------------------------------------------------------
 Projection (cross-sketch reference geometry)

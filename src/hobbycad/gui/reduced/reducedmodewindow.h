@@ -43,6 +43,10 @@ public:
     explicit ReducedModeWindow(const OpenGLInfo& glInfo,
                                QWidget* parent = nullptr);
 
+    /// Commands from other programs run in the central terminal.
+    CliPanel* commandPanel() const override { return m_centralCli; }
+    const char* modeName() const override { return "reduced"; }
+
 public slots:
     void exitSketchMode() override;
 

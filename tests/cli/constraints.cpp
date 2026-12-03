@@ -142,6 +142,7 @@ int main() {
         f.run("create sketch XY Bad");
         f.run("line from 0,0 to 10,0");
         f.run("line from 0,0 to 0,10");
+        f.run("circle at 20,20 radius 5");   // entity 3
 
         ck(f.run("constrain wombat 1").exitCode != 0,
            "an unknown constraint type is refused");
@@ -153,8 +154,12 @@ int main() {
            "the same entity twice is refused");
         ck(f.run("constrain radius 1").exitCode != 0,
            "a dimensional constraint with no value is refused");
-        ck(f.run("constrain radius 1 0").exitCode != 0,
-           "a zero radius is refused");
+        // On a circle, so the zero rule is what refuses it, not the
+        // operand check a line would trip first.
+        const CliResult zero = f.run("constrain radius 3 0");
+        ck(zero.exitCode != 0 &&
+           contains(zero.error, "Radius must be greater than zero"),
+           "a zero radius is refused, for being zero");
         ck(f.run("constrain horizontal 1 5").exitCode != 0,
            "a value on a geometric constraint is refused");
 
@@ -178,11 +183,16 @@ int main() {
         f.run("create sketch XY Names");
         f.run("line from 0,0 to 10,0");
         f.run("line from 0,0 to 0,10");
-        ck(f.run("constrain PERPENDICULAR 1 2").exitCode == 0, "case is ignored");
+        const CliResult upper = f.run("constrain PERPENDICULAR 1 2");
+        ck(upper.exitCode == 0 && contains(upper.output, "Added Perpendicular"),
+           "case is ignored");
         f.run("delete constraint 1");
-        ck(f.run("constrain perp 1 2").exitCode == 0, "a short alias works");
+        const CliResult alias = f.run("constrain perp 1 2");
+        ck(alias.exitCode == 0 && contains(alias.output, "Added Perpendicular"),
+           "a short alias works");
         f.run("delete constraint 2");
-        ck(f.run("constrain point_on_line 1 2").exitCode == 0,
+        const CliResult under = f.run("constrain point_on_line 1 2");
+        ck(under.exitCode == 0 && contains(under.output, "Added Point On Line"),
            "and underscores are ignored");
     }
 
@@ -422,6 +432,8 @@ int main() {
         f.run("finish");
         const auto& es = f.proj().sketches()[0].entities;
         // Point 2.0 must sit at the midpoint of line 1 after the solve.
+        ck(es.size() == 2 && es[0].points.size() == 2 && es[1].points.size() == 2,
+           "both lines are stored with their two points");
         if (es.size() == 2 && es[0].points.size() == 2 && es[1].points.size() == 2) {
             const auto mid = (es[0].points[0] + es[0].points[1]) / 2.0;
             ck(near(es[1].points[0].x, mid.x) && near(es[1].points[0].y, mid.y),
@@ -507,6 +519,8 @@ int main() {
            "the dimension stores its parameter expression");
         ck(!sk.constraints.empty() && sk.constraints[0].value == 100.0,
            "and its value re-evaluated to the changed parameter (100)");
+        ck(sk.entities.size() == 1 && sk.entities[0].points.size() == 2,
+           "the line is stored with its two points");
         if (sk.entities.size() == 1 && sk.entities[0].points.size() == 2) {
             const double len = std::hypot(
                 sk.entities[0].points[1].x - sk.entities[0].points[0].x,

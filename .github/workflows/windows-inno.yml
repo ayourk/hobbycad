@@ -14,6 +14,10 @@
 #   - File association for .hcad files
 #   - Add/Remove Programs entry
 #   - Clean uninstaller
+#
+# Called with a nightly stamp (nightly.yml), it builds "HobbyCAD Nightly"
+# instead: its own AppId, folder and Start menu group, so it installs
+# beside a release, and no .hcad association, which the release owns.
 
 name: Windows Installer
 
@@ -30,10 +34,16 @@ on:
   # Callable from another workflow (a release workflow that gathers every
   # package on a tag); the triggers above stay as they are.
   workflow_call:
+    inputs:
+      nightly:
+        description: Nightly stamp YYYY.MM.DD[.N] (cmake/HobbyCADVersion.cmake); empty for a release build
+        type: string
+        default: ''
 
 env:
   ACTIONS_STEP_DEBUG: true
   ACTIONS_RUNNER_DEBUG: true
+  HOBBYCAD_NIGHTLY: ${{ inputs.nightly }}
 
 jobs:
 
@@ -46,12 +56,14 @@ jobs:
     uses: ./.github/workflows/windows-build-msvc.yml
     with:
       artifact-name: hobbycad-x64-binary
+      nightly: ${{ inputs.nightly }}
 
   build-arm64:
     name: Build (arm64)
     uses: ./.github/workflows/windows-build-msvc-arm64.yml
     with:
       artifact-name: hobbycad-arm64-binary
+      nightly: ${{ inputs.nightly }}
 
   # ================================================================
   #  Create unified installer
@@ -98,57 +110,58 @@ jobs:
           Invoke-WebRequest -Uri "https://aka.ms/vc14/vc_redist.arm64.exe" -OutFile "staging-arm64/vc_redist.arm64.exe"
           Write-Host "Downloaded VC++ Redistributables for x64 and arm64"
 
-      - name: Stage Mesa software OpenGL (optional installer component)
-        shell: pwsh
-        run: |
-          # llvmpipe: a complete OpenGL 4.5 renderer in software, for PCs with
-          # no GPU driver. Without it Windows falls back to its built-in
-          # OpenGL 1.1, which OCCT survives only through a fixed-function
-          # path with no sRGB stage (colors come out dark and over-saturated).
-          # Offered as an unchecked installer task; it adds about 60 MB.
-          # x64 only: mesa-dist-win ships no arm64 build.
-          $ver = "26.2.0"
-          $url = "https://github.com/pal1000/mesa-dist-win/releases/download/$ver/mesa3d-$ver-release-msvc.7z"
-          $sha = "dcb2719ef346dab5b609fcb193a5f13cfc4b0502e3f4de1ad43d349477402f47"
-          Invoke-WebRequest -Uri $url -OutFile mesa.7z
-          $got = (Get-FileHash mesa.7z -Algorithm SHA256).Hash.ToLower()
-          if ($got -ne $sha) { Write-Error "mesa-dist-win checksum mismatch: $got"; exit 1 }
-          7z x -omesa -y mesa.7z | Out-Null
-          New-Item -ItemType Directory -Force -Path staging-x64/mesa | Out-Null
-          Copy-Item mesa/x64/opengl32.dll, mesa/x64/libgallium_wgl.dll, mesa/x64/dxil.dll staging-x64/mesa/
-          # Mesa's license text (MIT) at the same release tag, shipped beside the DLLs
-          Invoke-WebRequest -Uri "https://gitlab.freedesktop.org/mesa/mesa/-/raw/mesa-$ver/docs/license.rst" -OutFile staging-x64/mesa/MESA-LICENSE.txt
-          Get-ChildItem staging-x64/mesa | Format-Table Name, Length
-
+      # Every spelling of the version (key=value: full, display, file, win4,
+      # nightly, ...), from the one place that makes them.
       - name: Get version
         id: version
         shell: pwsh
         run: |
-          # project() spans several lines in CMakeLists.txt; match the VERSION line itself
-          $version = Select-String -Path CMakeLists.txt -Pattern '^\s*VERSION\s+([0-9.]+)' |
-                     Select-Object -First 1 | ForEach-Object { $_.Matches[0].Groups[1].Value }
-          if (-not $version) { Write-Host "::warning::version not found in CMakeLists.txt; using the 0.0.0 sentinel"; $version = "0.0.0" }
-          echo "VERSION=$version" >> $env:GITHUB_OUTPUT
+          cmake -DOUT="$env:GITHUB_OUTPUT" -P cmake/HobbyCADVersion.cmake
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Create Inno Setup script
         shell: pwsh
         run: |
-          $version = "${{ steps.version.outputs.VERSION }}"
+          $version = "${{ steps.version.outputs.full }}"
+          $display = "${{ steps.version.outputs.display }}"
+          $fileVersion = "${{ steps.version.outputs.file }}"
+          $win4 = "${{ steps.version.outputs.win4 }}"
+          if ("${{ steps.version.outputs.nightly }}") {
+              # A separate application: never upgrades or removes a release.
+              $appName = "HobbyCAD Nightly"
+              $appId = "{{EC038599-FC16-4182-A7A5-106AE24A34CB}"
+              $association = "; No .hcad association: the release owns it."
+              # "HobbyCAD Nightly 2026.10.07 (0.0.1)": the date first, as people read it.
+              $verName = "AppVerName=HobbyCAD $display"
+          } else {
+              $appName = "HobbyCAD"
+              $verName = "; AppVerName: Inno's default, HobbyCAD version <AppVersion>."
+              $appId = "{{E8F5A231-7B3C-4D5E-9F1A-2B3C4D5E6F7B}"
+              $association = @'
+          Root: HKA; Subkey: "Software\Classes\.hcad"; ValueType: string; ValueName: ""; ValueData: "HobbyCAD.Project"; Flags: uninsdeletevalue
+          Root: HKA; Subkey: "Software\Classes\HobbyCAD.Project"; ValueType: string; ValueName: ""; ValueData: "HobbyCAD Project"; Flags: uninsdeletekey
+          Root: HKA; Subkey: "Software\Classes\HobbyCAD.Project\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\bin\{#MyAppExeName},0"
+          Root: HKA; Subkey: "Software\Classes\HobbyCAD.Project\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\bin\{#MyAppExeName}"" ""%1"""
+          '@
+          }
 
           @"
           ; HobbyCAD Inno Setup Script
           ; Unified installer with x64 and arm64 support
 
-          #define MyAppName "HobbyCAD"
+          #define MyAppName "$appName"
           #define MyAppVersion "$version"
           #define MyAppPublisher "HobbyCAD Project"
           #define MyAppURL "https://github.com/ayourk/hobbycad"
           #define MyAppExeName "hobbycad.exe"
 
           [Setup]
-          AppId={{E8F5A231-7B3C-4D5E-9F1A-2B3C4D5E6F7B}
+          AppId=$appId
           AppName={#MyAppName}
           AppVersion={#MyAppVersion}
+          $verName
+          ; The setup program's own version resource: numbers only (cmake/HobbyCADVersion.cmake).
+          VersionInfoVersion=$win4
           AppPublisher={#MyAppPublisher}
           AppPublisherURL={#MyAppURL}
           AppSupportURL={#MyAppURL}/issues
@@ -158,7 +171,7 @@ jobs:
           AllowNoIcons=yes
           LicenseFile=LICENSE
           OutputDir=.
-          OutputBaseFilename=HobbyCAD-{#MyAppVersion}-Setup
+          OutputBaseFilename=HobbyCAD-$fileVersion-Setup
           Compression=lzma2/normal
           SolidCompression=no
           WizardStyle=modern
@@ -180,18 +193,26 @@ jobs:
 
           [Tasks]
           Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-          ; Mesa llvmpipe, for PCs without a GPU driver (Windows falls back to OpenGL 1.1 otherwise). x64 only.
-          Name: "mesa"; Description: "Install the Mesa software OpenGL renderer (for PCs without a graphics driver, about 60 MB)"; GroupDescription: "Compatibility:"; Flags: unchecked; Check: not IsArm64
+          ; Mesa llvmpipe in bin\mesa (staged by the build, scripts/ci/stage-mesa.ps1): a full OpenGL 4.5 renderer in
+          ; software, used only when "Allow software OpenGL rendering" is on, so it is checked by default. x64 only:
+          ; mesa-dist-win ships no arm64 build.
+          Name: "mesa"; Description: "Software OpenGL renderer for PCs without a graphics driver (Mesa, about 60 MB; used only when allowed in Preferences)"; GroupDescription: "Compatibility:"; Check: not IsArm64
+
+          [InstallDelete]
+          ; Earlier installers put Mesa straight beside hobbycad.exe, where its opengl32.dll replaced the system's
+          ; OpenGL even on a PC with a GPU driver. It lives in bin\mesa now and loads only when allowed.
+          Type: files; Name: "{app}\bin\opengl32.dll"
+          Type: files; Name: "{app}\bin\libgallium_wgl.dll"
+          Type: files; Name: "{app}\bin\dxil.dll"
+          Type: files; Name: "{app}\licenses\MESA-LICENSE.txt"
+          Type: dirifempty; Name: "{app}\licenses"
 
           [Files]
           ; Install x64 binary on x64 systems (statically linked, no DLLs needed)
           Source: "staging-x64\bin\{#MyAppExeName}"; DestDir: "{app}\bin"; Flags: ignoreversion; Check: not IsArm64
           Source: "staging-x64\bin\hobbycad.com"; DestDir: "{app}\bin"; Flags: ignoreversion; Check: not IsArm64
           Source: "staging-x64\vc_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: not IsArm64
-          Source: "staging-x64\mesa\opengl32.dll"; DestDir: "{app}\bin"; Flags: ignoreversion; Tasks: mesa; Check: not IsArm64
-          Source: "staging-x64\mesa\libgallium_wgl.dll"; DestDir: "{app}\bin"; Flags: ignoreversion; Tasks: mesa; Check: not IsArm64
-          Source: "staging-x64\mesa\dxil.dll"; DestDir: "{app}\bin"; Flags: ignoreversion; Tasks: mesa; Check: not IsArm64
-          Source: "staging-x64\mesa\MESA-LICENSE.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion; Tasks: mesa; Check: not IsArm64
+          Source: "staging-x64\bin\mesa\*"; DestDir: "{app}\bin\mesa"; Flags: ignoreversion recursesubdirs createallsubdirs; Tasks: mesa; Check: not IsArm64
 
           ; Install arm64 binary on arm64 systems (statically linked, no DLLs needed)
           Source: "staging-arm64\bin\{#MyAppExeName}"; DestDir: "{app}\bin"; Flags: ignoreversion; Check: IsArm64
@@ -204,10 +225,7 @@ jobs:
           Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\bin\{#MyAppExeName}"; Tasks: desktopicon
 
           [Registry]
-          Root: HKA; Subkey: "Software\Classes\.hcad"; ValueType: string; ValueName: ""; ValueData: "HobbyCAD.Project"; Flags: uninsdeletevalue
-          Root: HKA; Subkey: "Software\Classes\HobbyCAD.Project"; ValueType: string; ValueName: ""; ValueData: "HobbyCAD Project"; Flags: uninsdeletekey
-          Root: HKA; Subkey: "Software\Classes\HobbyCAD.Project\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\bin\{#MyAppExeName},0"
-          Root: HKA; Subkey: "Software\Classes\HobbyCAD.Project\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\bin\{#MyAppExeName}"" ""%1"""
+          $association
 
           [Run]
           ; Install VC++ Redistributable (required for MSVC runtime)

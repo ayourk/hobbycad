@@ -20,6 +20,9 @@ on:
   workflow_dispatch:
 
 env:
+  # Every package ships the update check: without libcurl the build fails
+  # instead of quietly leaving it out (cmake/HobbyCADUpdates.cmake).
+  HOBBYCAD_UPDATE_CHECK: "ON"
   ACTIONS_STEP_DEBUG: true
   ACTIONS_RUNNER_DEBUG: true
 
@@ -91,7 +94,7 @@ jobs:
 
       # Remove stock Qt 6.2 packages that conflict with PPA's Qt 6.4.2
       # The build dependencies are debian/control's Build-Depends (the PPA
-      # supplies Qt 6.4.2 on 22.04, libslvs and nlohmann-json 3.12.0). The
+      # supplies Qt 6.4.2 on 22.04, libslvshc and nlohmann-json 3.12.0). The
       # extras are the Qt image plugins the WebP check looks for and the
       # devtest libraries, which the package does not use.
       - name: Install dependencies

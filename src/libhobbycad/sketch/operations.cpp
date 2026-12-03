@@ -8,6 +8,8 @@
 // =====================================================================
 
 #include <hobbycad/sketch/operations.h>
+#include <hobbycad/sketch/deform.h>
+#include <hobbycad/sketch/pathwalk.h>
 #include <hobbycad/sketch/slotpath.h>
 #include <hobbycad/units.h>
 #include <hobbycad/sketch/constraint.h>
@@ -1893,6 +1895,45 @@ int rederiveDependents(std::vector<Entity>& entities, const PlaneBasis& targetBa
         updateProjectionFromSource(child, source, sourceBasis, targetBasis);
     }
     return followed;
+}
+
+double patternFlipFrameDeg(const Group& group, const Point2D& groupPivot,
+                           double pathSeedTangentDeg)
+{
+    const auto outwardFrom = [&groupPivot](const Point2D& center) {
+        const double dx = groupPivot.x - center.x;
+        const double dy = groupPivot.y - center.y;
+        if (std::fabs(dx) < 1e-12 && std::fabs(dy) < 1e-12) return 0.0;
+        // Forward is counter-clockwise, 90 degrees on from outward, so the
+        // frame's "right" axis is outward itself.
+        return radiansToDegrees(std::atan2(dy, dx));
+    };
+    switch (group.patternKind) {
+    case PatternKind::Rectangular:  return group.pattern.angle;
+    case PatternKind::Mirror:       return group.mirrorPattern.angle;
+    case PatternKind::Circular:
+        return outwardFrom(circPatternGuide(group.circPattern, groupPivot).center);
+    case PatternKind::RadialMirror: return outwardFrom(group.radialMirrorPattern.center);
+    case PatternKind::Path:         return pathSeedTangentDeg - 90.0;
+    }
+    return 0.0;
+}
+
+std::string patternDeformationKey(const Group& group)
+{
+    switch (group.patternKind) {
+    case PatternKind::Circular:     return group.circPattern.deformation;
+    case PatternKind::Path:         return group.pathPattern.deformation;
+    case PatternKind::RadialMirror: return group.radialMirrorPattern.deformation;
+    case PatternKind::Rectangular:
+    case PatternKind::Mirror:       break;
+    }
+    return std::string();
+}
+
+bool patternDeforms(const Group& group)
+{
+    return deformsWith(patternDeformationKey(group));
 }
 
 }  // namespace sketch

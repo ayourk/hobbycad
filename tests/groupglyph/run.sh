@@ -4,8 +4,10 @@
 set -e
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 HERE=$(dirname "$0")
-QT_CFLAGS=$(pkg-config --cflags Qt6Gui Qt6Core 2>/dev/null || true)
-QT_LIBS=$(pkg-config --libs Qt6Gui Qt6Core 2>/dev/null || true)
+BUILD=${1:-$ROOT/build}
+. "$ROOT/tests/hc-flags.sh"   # hc_machine_qt_*
+QT_CFLAGS=$(hc_machine_qt_cflags Qt6Gui Qt6Core)
+QT_LIBS=$(hc_machine_qt_libs Qt6Gui Qt6Core)
 if [ -z "$QT_CFLAGS" ]; then
     # A suite that does not run cannot fail, so it must not pass.
     echo "  [FAIL] groupglyph: cannot run, Qt6 development files not found"
@@ -13,7 +15,9 @@ if [ -z "$QT_CFLAGS" ]; then
 fi
 OUT=$(mktemp -d); trap 'rm -rf "$OUT"' EXIT
 STATUS=0
-for t in occlusion pivot; do
+# Every .cpp here is a test: a file added later runs without editing a list.
+for src in "$HERE"/*.cpp; do
+    t=$(basename "$src" .cpp)
     printf '\n=== %s ===\n' "$t"
     if g++ -std=c++17 -fPIC \
         -I"$ROOT/src/hobbycad/gui" -I"$ROOT/src/libhobbycad" \

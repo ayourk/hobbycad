@@ -3,6 +3,10 @@
 // =====================================================================
 
 #include "mainwindow.h"
+#include "commandaccess.h"
+#include "updateservice.h"
+#include "themecolors.h"
+#include "../softwaregl.h"
 
 #include "arrangementstore.h"
 #include "customizedialog.h"
@@ -16,6 +20,7 @@
 #include <hobbycad/sketch/transform.h>
 #include <hobbycad/sketch/queries.h>
 #include <hobbycad/sketch/properties.h>
+#include <hobbycad/sketch/operations.h>
 #include <hobbycad/sketch/property_schema.h>
 #include <hobbycad/geometry/utils.h>
 #include "editinplace.h"
@@ -74,6 +79,7 @@
 #include <QMoveEvent>
 #include <QResizeEvent>
 #include <QWindowStateChangeEvent>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDockWidget>
 #include <QDir>
@@ -84,7 +90,10 @@
 #include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
+#include <QDesktopServices>
 #include <QMessageBox>
+#include <QUrl>
+#include <QProcess>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QFile>
@@ -97,6 +106,7 @@
 #include <functional>
 #include <QStatusBar>
 #include <QTabWidget>
+#include <QTextBrowser>
 #include <QTimer>
 #include <QTreeWidget>
 #include <QVBoxLayout>
@@ -167,6 +177,67 @@ MainWindow::MainWindow(const OpenGLInfo& glInfo, QWidget* parent)
 
     // Start with an empty document
     updateTitle();
+
+    // The update check: lent to the command line below and to Reduced
+    // Mode's, and checking by itself only when the person chose that.
+    m_updates = new UpdateService(this);
+    if (m_cliPanel && m_cliPanel->engine())
+        m_cliPanel->engine()->setUpdateHost(m_updates);
+    connect(m_updates, &UpdateService::changed, this, &MainWindow::refreshUpdateLabel);
+    connect(m_updates, &UpdateService::updateFound, this, [this](const QString& message, const QString&) {
+        statusBar()->showMessage(message, 10000);
+    });
+    connect(m_updates, &UpdateService::checkFinished, this, [this](bool manual) {
+        if (!manual || !m_updateAnswerPending)
+            return;
+        m_updateAnswerPending = false;
+        statusBar()->clearMessage();
+        const updates::Channel channel = m_updates->updateState().channel;
+        QMessageBox box(this);
+        box.setWindowTitle(tr("Check for Updates"));
+        box.setIcon(QMessageBox::Information);
+        box.setText(m_updates->resultText(channel));
+        box.setInformativeText(m_updates->installText(channel));
+        const bool update = m_updates->verdictFor(channel).updateAvailable;
+        QPushButton* open = box.addButton(update ? tr("Open the Release Page") : tr("All Releases"),
+                                          QMessageBox::ActionRole);
+        box.addButton(QMessageBox::Close);
+        box.exec();
+        if (box.clickedButton() == open)
+            QDesktopServices::openUrl(QUrl(m_updates->pageUrl(channel)));
+    });
+    refreshUpdateLabel();
+    m_updates->startAutomatic();
+
+    // Command access runs through the window's command panel, which a
+    // subclass may create only after this constructor (Reduced Mode's), so
+    // it starts once construction has finished.
+    m_commandAccess = new CommandAccess(this);
+    connect(m_commandAccess, &CommandAccess::stateChanged,
+            this, &MainWindow::refreshCommandAccessLabel);
+    // What another program just did, shown where the person can see it even
+    // with the Terminal panel closed, then back to the plain indicator.
+    m_commandActivityTimer = new QTimer(this);
+    m_commandActivityTimer->setSingleShot(true);
+    m_commandActivityTimer->setInterval(5000);
+    connect(m_commandActivityTimer, &QTimer::timeout,
+            this, &MainWindow::refreshCommandAccessLabel);
+    connect(m_commandAccess, &CommandAccess::commandRun, this,
+            [this](const QString& command, bool ok) {
+        if (!m_commandAccessLabel)
+            return;
+        const QString shown = m_commandAccessLabel->fontMetrics().elidedText(
+            command, Qt::ElideRight, 260);
+        m_commandAccessLabel->setText((ok ? QString() : QStringLiteral("\u26A0 "))
+                                      + tr("Remote: %1").arg(shown));
+        m_commandAccessLabel->setVisible(true);
+        m_commandActivityTimer->start();
+    });
+    m_commandAccess->setAnnotator(
+        [this](const remote::CommandRequest& request, remote::CommandReply& reply) {
+            annotateRemoteReply(request, reply);
+        });
+    QTimer::singleShot(0, this, &MainWindow::applyCommandAccessPreference);
 }
 
 MainWindow::~MainWindow()
@@ -310,6 +381,9 @@ void MainWindow::checkForCrashRecovery()
     if (choice == Choose_Open) {
         std::string err;
         if (m_project.load(sessionPath.toStdString(), &err)) {
+            // Its home is not the recovery folder: Save asks where, and the
+            // project keeps its identity, so references to it still resolve.
+            m_project.forgetLocation();
             onDocumentLoaded();
             updateTitle();
             m_statusLabel->setText(tr("Recovered project from the last session"));
@@ -487,6 +561,52 @@ void MainWindow::updatePropertiesTreeHeight()
     m_propertiesTree->setFixedHeight(h);
 }
 
+void MainWindow::setPropertiesHint(const QString& text, const QString& toolTip)
+{
+    if (!m_propertiesHint) return;
+    m_propertiesHint->setText(text);
+    m_propertiesHint->setToolTip(toolTip.isEmpty() ? text : toolTip);
+    m_propertiesHint->setVisible(!text.isEmpty());
+}
+
+namespace {
+// Item data of a remembered properties-tree group (tagPropertiesGroup).
+constexpr int PropsGroupKeyRole     = Qt::UserRole + 20;
+constexpr int PropsGroupDefaultRole = Qt::UserRole + 21;
+
+QString propsGroupSettingsKey(const QString& key)
+{
+    return QStringLiteral("PropertiesPanel/expanded/") + key;
+}
+} // namespace
+
+void MainWindow::tagPropertiesGroup(QTreeWidgetItem* item, const QString& key, bool defaultExpanded)
+{
+    if (!item) return;
+    item->setData(0, PropsGroupKeyRole, key);
+    item->setData(0, PropsGroupDefaultRole, defaultExpanded);
+}
+
+void MainWindow::applyPropertiesExpansion(QTreeWidget* tree)
+{
+    if (!tree) return;
+    // Applying a remembered state is not the person choosing one.
+    const QSignalBlocker block(tree);
+    QSettings settings;
+    std::function<void(QTreeWidgetItem*)> apply = [&](QTreeWidgetItem* it) {
+        if (it->childCount() > 0) {
+            const QString key = it->data(0, PropsGroupKeyRole).toString();
+            it->setExpanded(key.isEmpty()
+                                ? true
+                                : settings.value(propsGroupSettingsKey(key),
+                                                 it->data(0, PropsGroupDefaultRole)).toBool());
+        }
+        for (int i = 0; i < it->childCount(); ++i) apply(it->child(i));
+    };
+    for (int i = 0; i < tree->topLevelItemCount(); ++i) apply(tree->topLevelItem(i));
+    updatePropertiesTreeHeight();
+}
+
 hobbycad::ChangelogPanel* MainWindow::changelogPanel() const
 {
     return m_changelogPanel;
@@ -612,6 +732,9 @@ void MainWindow::finalizeLayout()
     if (m_propertiesDock && m_constraintsDock) {
         tabifyDockWidget(m_propertiesDock, m_constraintsDock);
         if (m_sketchOptionsDock) tabifyDockWidget(m_constraintsDock, m_sketchOptionsDock);
+        if (m_helpDock)   // last, after Options (see createHelpDock)
+            tabifyDockWidget(m_sketchOptionsDock ? m_sketchOptionsDock : m_constraintsDock,
+                             m_helpDock);
         m_propertiesDock->raise();
     }
     showProjectSummary();
@@ -1091,6 +1214,8 @@ void MainWindow::createMenus()
     // Help menu
     m_actionAbout = commandAction("help.about");
     connect(m_actionAbout, &QAction::triggered, this, &MainWindow::onHelpAbout);
+    connect(commandAction("help.checkUpdates"), &QAction::triggered,
+            this, &MainWindow::onHelpCheckUpdates);
 
     createViewMenu();
     createSketchMenu();
@@ -1212,6 +1337,11 @@ void MainWindow::retranslate()
                             : name);
     }
 
+    if (m_helpDock) {
+        m_helpDock->setWindowTitle(tr("Help"));
+        showHelpPlaceholder();
+    }
+
     updateTitle();
 }
 
@@ -1301,45 +1431,142 @@ void MainWindow::createStatusBar()
     m_glModeLabel = new QLabel();
     m_glModeLabel->setObjectName(QStringLiteral("GlModeLabel"));
     statusBar()->addPermanentWidget(m_glModeLabel);
+    refreshGlModeLabel();
 
-    // Must ask the SAME question main() asked when it chose the mode.
-    // This used to call meetsMinimum(), the GL-version proxy, while main()
-    // decided with canRunViewport(), which prefers OCCT's own answer. The
-    // two disagree exactly when the rework mattered: OCCT can bring up a
-    // viewer on a compatibility context reporting less than 3.3 (label
-    // claimed "Reduced Mode" while the 3D viewport was running), and a
-    // driver can report 4.6 while OCCT still fails to initialize (label
-    // proudly announced OpenGL 4.6 with no viewport on screen).
-    if (m_glInfo.canRunViewport()) {
-        m_glModeLabel->setText(
-            tr("OpenGL %1.%2: %3")
-                .arg(m_glInfo.majorVersion)
-                .arg(m_glInfo.minorVersion)
-                .arg(QString::fromStdString(m_glInfo.renderer)));
-        m_glModeLabel->setToolTip(QString());
-    } else {
-        m_glModeLabel->setText(
-            QStringLiteral("\u26A0 ") + tr("Reduced Mode"));
+    m_commandAccessLabel = new QLabel();
+    m_commandAccessLabel->setObjectName(QStringLiteral("CommandAccessLabel"));
+    m_commandAccessLabel->setVisible(false);
+    statusBar()->addPermanentWidget(m_commandAccessLabel);
 
-        // Say what actually refused. Citing "OpenGL 3.3 required" when OCCT
-        // was the one that declined sends the user off to check a driver
-        // version that was never the problem.
-        QString why;
-        if (m_glInfo.occtViewerProbed) {
-            why = tr("The 3D viewport is disabled because the OCCT viewer "
-                     "could not start.");
-            if (!m_glInfo.errorMessage.empty()) {
-                why += QLatin1Char('\n');
-                why += QString::fromStdString(m_glInfo.errorMessage);
-            }
+    // A newer HobbyCAD, found by a check: a link to its page, until a later
+    // check finds none.
+    m_updateLabel = new QLabel();
+    m_updateLabel->setObjectName(QStringLiteral("UpdateLabel"));
+    m_updateLabel->setTextFormat(Qt::RichText);
+    m_updateLabel->setOpenExternalLinks(true);
+    m_updateLabel->setVisible(false);
+    statusBar()->addPermanentWidget(m_updateLabel);
+}
+
+void MainWindow::refreshUpdateLabel()
+{
+    if (!m_updateLabel || !m_updates)
+        return;
+    const updates::Verdict v = m_updates->verdict();
+    m_updateLabel->setVisible(v.updateAvailable);
+    if (!v.updateAvailable)
+        return;
+    m_updateLabel->setText(QStringLiteral("<a href=\"%1\">%2</a>")
+                               .arg(m_updates->pageUrl(m_updates->updateState().channel).toHtmlEscaped(),
+                                    tr("Update available")));
+    m_updateLabel->setToolTip(m_updates->resultText(m_updates->updateState().channel));
+}
+
+void MainWindow::onHelpCheckUpdates()
+{
+    if (!m_updates)
+        return;
+    const QString unavailable = m_updates->unavailableText();
+    if (!unavailable.isEmpty()) {
+        QMessageBox::information(this, tr("Check for Updates"), unavailable);
+        return;
+    }
+    statusBar()->showMessage(tr("Checking for updates…"));
+    m_updateAnswerPending = true;
+    m_updates->checkInBackground(true);
+}
+
+void MainWindow::applyCommandAccessPreference()
+{
+    if (!m_commandAccess)
+        return;
+    m_commandAccess->setPanel(commandPanel());
+    m_commandAccess->setEnabled(settingBool(settings::keys::AllowCommandAccess));
+}
+
+void MainWindow::annotateRemoteReply(const remote::CommandRequest& /*request*/,
+                                     remote::CommandReply& reply) const
+{
+    const bool viewport = viewportAvailable();
+    const bool software = runningOnSoftwareGL();
+    // A sketch can be open in two places: the command line keeps its own
+    // draft (create sketch at the prompt), the window its canvas sketch.
+    CliPanel* panel = commandPanel();
+    std::string sketch = "none";
+    if (panel && panel->engine() && panel->engine()->inSketchMode())
+        sketch = "open at the command line (" + panel->engine()->currentSketchName() + ")";
+    else if (isSketchMode())
+        sketch = "open in the window";
+    reply.state = {
+        {"mode", modeName()},
+        {"viewport", viewport ? "on" : "off"},
+        {"renderer", m_glInfo.renderer.empty() ? std::string("unknown")
+                         : m_glInfo.renderer + (software ? " (software)" : "")},
+        {"software_rendering", softwaregl::allowed() ? "allowed" : "not allowed"},
+        {"sketch", sketch},
+        {"project", m_project.isNew() ? std::string("new, never saved")
+                        : m_project.name() + " (" + m_project.projectPath() + ")"},
+        {"unsaved_changes", (m_project.isModified() || m_document.isModified()) ? "yes" : "no"},
+    };
+
+    // The reason a view command was blocked, as the window's ViewHost
+    // reported it. Most reasons explain themselves in the reply's words;
+    // these add what a program cannot see from there.
+    const view::Block block = panel ? panel->lastViewBlock() : view::Block::None;
+    if (block == view::Block::SketchShownIn3D || block == view::Block::NoSketchView) {
+        reply.hints.push_back(
+            "The sketch view exists only while a sketch is open in the window and shown "
+            "in 2D. A sketch made at the command line (create sketch) is not shown in "
+            "the window; \"viewport camera\" works on the 3D view meanwhile.");
+    } else if (block == view::Block::NoViewport) {
+        const std::string why = m_glInfo.errorMessage.empty() ? std::string()
+                                                              : " (" + m_glInfo.errorMessage + ")";
+        if (std::string(modeName()) == "reduced") {
+            // Reduced Mode has its own cause, which outranks any other.
+            const std::string cause = reducedModeRequested()
+                ? " because HOBBYCAD_REDUCED_MODE=1 asked for it"
+                : (m_glInfo.canRunViewport() ? std::string()
+                                             : " because OpenGL could not start a 3D viewport" + why);
+            reply.hints.push_back(
+                "This window is in Reduced Mode, which has no 3D viewport" + cause + ". "
+                "Sketches, the model and files all still work through commands; only view "
+                "commands (zoom, pan, rotate) need the viewport.");
+        } else if (m_glInfo.softwareRendererDeclined && !softwaregl::allowed()) {
+            reply.hints.push_back(
+                "Only a software OpenGL renderer (" + m_glInfo.renderer + ") is available, "
+                "and software rendering is not allowed. \"viewport software on\" asks the "
+                "person to allow it (slow, but it works); model commands work without it.");
         } else {
-            why = tr("The 3D viewport is disabled because OpenGL 3.3+ "
-                     "was not detected.");
+            reply.hints.push_back(
+                "The 3D viewport is not running" + why + ". \"viewport retry\" tries again; "
+                "model commands still work without it.");
         }
-        why += QLatin1Char('\n');
-        why += tr("File operations and geometry operations still work "
-                  "normally.");
-        m_glModeLabel->setToolTip(why);
+    } else if (block == view::Block::Declined) {
+        reply.hints.push_back("The person said no; do not ask again unless they ask you to.");
+    } else if (block == view::Block::NeedsRestart) {
+        reply.hints.push_back("The change takes effect the next time HobbyCAD starts.");
+    }
+}
+
+void MainWindow::refreshCommandAccessLabel()
+{
+    if (!m_commandAccessLabel || !m_commandAccess)
+        return;
+    // Visible whenever other programs can act here, so it is never a secret;
+    // and when the preference is on but listening failed, say so.
+    if (m_commandAccess->isListening()) {
+        m_commandAccessLabel->setText(tr("Command access on"));
+        m_commandAccessLabel->setToolTip(
+            tr("Other programs you run on this computer can run HobbyCAD commands "
+               "here (through %1). Their commands appear in the Terminal panel. "
+               "Turn this off in Preferences.").arg(m_commandAccess->endpoint()));
+        m_commandAccessLabel->setVisible(true);
+    } else if (!m_commandAccess->problem().isEmpty()) {
+        m_commandAccessLabel->setText(QStringLiteral("\u26A0 ") + tr("Command access off"));
+        m_commandAccessLabel->setToolTip(m_commandAccess->problem());
+        m_commandAccessLabel->setVisible(true);
+    } else {
+        m_commandAccessLabel->setVisible(false);
     }
 }
 
@@ -1614,6 +1841,20 @@ void MainWindow::createPropertiesDock()
     m_propertiesTree->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     propsLayout->addWidget(m_propertiesTree);
 
+    // A page's hint, as the panel's last line: a word-wrapped label rather
+    // than a tree row, whose single line Qt elides. Placeholder is the
+    // palette's dimmed-text role, so it reads as a hint in any theme.
+    m_propertiesHint = new QLabel(propsContainer);
+    m_propertiesHint->setObjectName(QStringLiteral("PropertiesHint"));
+    m_propertiesHint->setWordWrap(true);
+    m_propertiesHint->setForegroundRole(QPalette::PlaceholderText);
+    m_propertiesHint->setContentsMargins(6, 4, 6, 4);
+    m_propertiesHint->setVisible(false);
+    propsLayout->addWidget(m_propertiesHint);
+    // Every page starts with clear(): the hint goes with the rows it belonged to.
+    connect(m_propertiesTree->model(), &QAbstractItemModel::modelReset,
+            m_propertiesHint, &QWidget::hide);
+
     m_planeTransformPanel = new PlaneTransformPanel(propsContainer);
     m_planeTransformPanel->setVisible(false);
     propsLayout->addWidget(m_planeTransformPanel);
@@ -1646,6 +1887,18 @@ void MainWindow::createPropertiesDock()
             this, [scheduleTreeHeight](QTreeWidgetItem*) { scheduleTreeHeight(); });
     connect(m_propertiesTree, &QTreeWidget::itemCollapsed,
             this, [scheduleTreeHeight](QTreeWidgetItem*) { scheduleTreeHeight(); });
+    // Remember a group the person opens or closes, so the next rebuild of
+    // the page (every selection change rebuilds it) leaves it that way.
+    // Pages build and applyPropertiesExpansion() runs with signals blocked,
+    // so only the person's own clicks arrive here.
+    const auto rememberGroup = [](QTreeWidgetItem* it, bool open) {
+        const QString key = it ? it->data(0, PropsGroupKeyRole).toString() : QString();
+        if (!key.isEmpty()) QSettings().setValue(propsGroupSettingsKey(key), open);
+    };
+    connect(m_propertiesTree, &QTreeWidget::itemExpanded,
+            this, [rememberGroup](QTreeWidgetItem* it) { rememberGroup(it, true); });
+    connect(m_propertiesTree, &QTreeWidget::itemCollapsed,
+            this, [rememberGroup](QTreeWidgetItem* it) { rememberGroup(it, false); });
 
     auto* propsScroll = new QScrollArea();
     propsScroll->setObjectName(QStringLiteral("PropertiesScroll"));
@@ -1739,6 +1992,39 @@ void MainWindow::createSketchSideDocks()
     m_propertiesDock->raise();
 }
 
+// Help: a tab beside Properties for context help on whatever is in use.
+// The manual it will show is not written yet (it will be generated from the
+// plain-text docs as HTML), so for now the tab says only that. A
+// QTextBrowser, because it renders that HTML, links and anchors included,
+// with Qt Widgets alone: no web engine.
+void MainWindow::createHelpDock()
+{
+    m_helpDock = new QDockWidget(tr("Help"), this);
+    m_helpDock->setObjectName(QStringLiteral("HelpDock"));
+    m_helpDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+    m_helpBrowser = new QTextBrowser(m_helpDock);
+    m_helpBrowser->setObjectName(QStringLiteral("HelpBrowser"));
+    m_helpBrowser->setOpenExternalLinks(false);
+    m_helpDock->setWidget(m_helpBrowser);
+    addDockWidget(Qt::RightDockWidgetArea, m_helpDock);
+    // Help is the LAST tab: Qt puts a tabified dock right after the one it
+    // is tabified with, so it goes after the last sketch tab (Options).
+    tabifyDockWidget(m_sketchOptionsDock ? m_sketchOptionsDock : m_propertiesDock, m_helpDock);
+    showHelpPlaceholder();
+    m_propertiesDock->raise();
+}
+
+void MainWindow::showHelpPlaceholder()
+{
+    if (!m_helpBrowser)
+        return;
+    m_helpBrowser->setHtml(
+        QStringLiteral("<p>")
+        + tr("This tab is a placeholder. It will show help for the tool, panel or "
+             "command you are using, and the help is not written yet.")
+        + QStringLiteral("</p>"));
+}
+
 // History (undo changelog) dock, hidden until View > Change History.
 void MainWindow::createChangelogDock()
 {
@@ -1778,8 +2064,9 @@ void MainWindow::createTerminalDock()
         m_cliPanel->engine()->setUndoHost(this);
         // Same document the windows are showing, not a copy.
         m_cliPanel->engine()->setDocumentHost(this);
+        // And the views it shows: viewport and camera commands act here.
+        m_cliPanel->engine()->setViewHost(this);
     }
-    m_cliPanel->setGuiMode(true);  // We're in GUI mode, show warnings for missing viewport
     m_terminalDock->setWidget(m_cliPanel);
 
     addDockWidget(Qt::BottomDockWidgetArea, m_terminalDock);
@@ -1887,6 +2174,7 @@ void MainWindow::createDockPanels()
     createProjectDock();
     createPropertiesDock();
     createSketchSideDocks();
+    createHelpDock();
     createChangelogDock();
     createTerminalDock();
 }
@@ -2225,7 +2513,7 @@ bool MainWindow::saveProject(const QString& chosenPath)
     // is written as it stands, since Save is an ungated checkpoint.
     const hobbycad::SketchDraft draft = draftFromCanvas();
     std::string errorMsg;
-    if (!m_session.save(target, &errorMsg, (m_inSketchMode && m_draftOpen) ? &draft : nullptr)) {
+    if (!m_session.saveAs(target, &errorMsg, (m_inSketchMode && m_draftOpen) ? &draft : nullptr)) {
         QMessageBox::warning(this,
             tr("Save Failed"),
             tr("Could not save project:\n%1").arg(QString::fromStdString(errorMsg)));
@@ -2820,11 +3108,18 @@ void MainWindow::onHelpAbout()
 
 void MainWindow::onEditPreferences()
 {
-    PreferencesDialog dlg(this);
+    const bool allowedBefore = settingBool(settings::keys::AllowSoftwareGL);
+    PreferencesDialog dlg(this, m_updates);
     connect(&dlg, &PreferencesDialog::bindingsChanged,
             this, &MainWindow::applyBindings);
     if (dlg.exec() == QDialog::Accepted) {
         applyPreferences();
+        applyCommandAccessPreference();
+        if (m_updates)
+            m_updates->reloadPreferences();
+        const bool allowedAfter = settingBool(settings::keys::AllowSoftwareGL);
+        if (allowedAfter != allowedBefore)
+            applySoftwareGLPreference(allowedAfter);
     }
 }
 
@@ -2836,6 +3131,8 @@ void MainWindow::applyThemeChoice(bool dark)
                  : QStringLiteral(":/themes/default.qss"));
     if (f.open(QIODevice::ReadOnly | QIODevice::Text))
         qApp->setStyleSheet(QString::fromUtf8(f.readAll()));
+    // Links in rich text take the palette's color, which QSS cannot set.
+    applyThemeColors();
 
     // The canvas reads this in Auto mode; set it so future canvases follow too.
     qApp->setProperty("hobbycad_dark_theme", dark);
@@ -2981,6 +3278,72 @@ void MainWindow::hostProjectReplaced()
     }
     updateTitle();
     updateUndoActions();
+}
+
+void MainWindow::refreshGlModeLabel()
+{
+    if (!m_glModeLabel)
+        return;
+
+    // Must ask the SAME question main() asked when it chose the mode.
+    // This used to call meetsMinimum(), the GL-version proxy, while main()
+    // decided with canRunViewport(), which prefers OCCT's own answer. The
+    // two disagree exactly when the rework mattered: OCCT can bring up a
+    // viewer on a compatibility context reporting less than 3.3 (label
+    // claimed "Reduced Mode" while the 3D viewport was running), and a
+    // driver can report 4.6 while OCCT still fails to initialize (label
+    // proudly announced OpenGL 4.6 with no viewport on screen).
+    if (m_glInfo.canRunViewport()) {
+        m_glModeLabel->setText(
+            tr("OpenGL %1.%2: %3")
+                .arg(m_glInfo.majorVersion)
+                .arg(m_glInfo.minorVersion)
+                .arg(QString::fromStdString(m_glInfo.renderer)));
+        m_glModeLabel->setToolTip(QString());
+    } else {
+        m_glModeLabel->setText(
+            QStringLiteral("\u26A0 ") + tr("Reduced Mode"));
+
+        // Say what actually refused. Citing "OpenGL 3.3 required" when OCCT
+        // was the one that declined sends the user off to check a driver
+        // version that was never the problem.
+        QString why;
+        if (m_glInfo.occtViewerProbed) {
+            why = tr("The 3D viewport is disabled because the OCCT viewer "
+                     "could not start.");
+            if (!m_glInfo.errorMessage.empty()) {
+                why += QLatin1Char('\n');
+                why += QString::fromStdString(m_glInfo.errorMessage);
+            }
+        } else {
+            why = tr("The 3D viewport is disabled because OpenGL 3.3+ "
+                     "was not detected.");
+        }
+        why += QLatin1Char('\n');
+        why += tr("File operations and geometry operations still work "
+                  "normally.");
+        m_glModeLabel->setToolTip(why);
+    }
+}
+
+bool MainWindow::restartApplication()
+{
+    // The ordinary close: unsaved work is offered for saving, and the window
+    // layout is remembered. A cancel there cancels the restart.
+    if (!close())
+        return false;
+
+    // Read after the close, which may have saved an untitled project to a
+    // path chosen just now.
+    QStringList args;
+    const QString path = QString::fromStdString(m_project.projectPath());
+    if (!path.isEmpty())
+        args << path;
+    QSettings().sync();
+    if (!QProcess::startDetached(QCoreApplication::applicationFilePath(), args))
+        qWarning("HobbyCAD could not start again; start it by hand.");
+    QCoreApplication::quit();
+    return true;
 }
 
 void MainWindow::setGlModeText(const QString& text, const QString& tooltip)
@@ -3801,11 +4164,6 @@ void MainWindow::enterSketchMode(SketchPlane plane)
     // Enable sketch export actions
     setSketchExportEnabled(true);
 
-    // Notify CLI panel that viewport commands won't work in sketch mode
-    if (cliPanel()) {
-        cliPanel()->setSketchModeActive(true);
-    }
-
     // Switch to sketch toolbar and set to Select mode
     m_toolbarStack->setCurrentWidget(m_sketchToolbar);
     m_sketchToolbar->setActiveTool(SketchTool::Select);
@@ -3904,11 +4262,6 @@ void MainWindow::exitSketchMode()
 
     // Disable sketch export actions
     setSketchExportEnabled(false);
-
-    // Notify CLI panel that viewport commands are available again
-    if (cliPanel()) {
-        cliPanel()->setSketchModeActive(false);
-    }
 
     // Switch back to normal toolbar
     m_toolbarStack->setCurrentWidget(m_toolbar);
@@ -4037,6 +4390,8 @@ void MainWindow::addGeometryRows(QTreeWidgetItem* geomHeader, const SketchEntity
             break;
         case sketch::FieldKind::Length:
             value = lengthText(number, units);
+            // Type is sized in points; show both, and either may be typed.
+            if (field.key == "fontSize")
             break;
         case sketch::FieldKind::Angle:
             value = QStringLiteral("%1\u00B0").arg(number, 0, 'f', 1);
@@ -4045,10 +4400,37 @@ void MainWindow::addGeometryRows(QTreeWidgetItem* geomHeader, const SketchEntity
             value = QString::number(qRound(number));
             break;
         case sketch::FieldKind::Text:
-            value = QString::fromStdString(entity->text);
+            // Keyed on the FIELD, not hardcoded to entity->text: a text entity
+            // now has two text rows, its words and its font.
+            value = QString::fromStdString(sketch::entityFieldText(*entity, field));
+            break;
+        case sketch::FieldKind::Flag:
+            value = (number != 0.0) ? tr("Yes") : tr("No");
+            break;
+        case sketch::FieldKind::Choice:
             break;
         }
         const QString name = propertyLabelText(field.label);
+        if (field.kind == sketch::FieldKind::Choice) {
+            // Picked, not typed: the library lists the entries, and the index
+            // is the value its setter takes.
+            QTreeWidgetItem* row = addPropertyRow(geomHeader, name, QString());
+            auto* combo = new QComboBox(row->treeWidget());
+            for (const sketch::FieldLabel& choice : sketch::choiceLabels(field.key))
+                combo->addItem(propertyLabelText(choice));
+            combo->setCurrentIndex(static_cast<int>(number));
+            const std::string key = field.key;
+            connect(combo, qOverload<int>(&QComboBox::currentIndexChanged), this,
+                    [this, entityId, key](int index) {
+                        SketchEntity* target = m_sketchCanvas->entityById(entityId);
+                        if (!target || index < 0) return;
+                        const SketchEntity before = *target;
+                        commitEntityEdit(before, entityId, key,
+                                         sketch::setEntityNumber(*target, key, index));
+                    });
+            row->treeWidget()->setItemWidget(row, 1, combo);
+            continue;
+        }
         if (sketch::fieldLocked(*entity, field, constraints)) {
             addPropertyRow(geomHeader, name, value);
         } else {
@@ -4077,8 +4459,12 @@ void MainWindow::showSketchEntityProperties(int entityId)
     propsTree->clear();
     QString units = unitSuffix();
 
-    if (int gid = m_sketchCanvas->selectedWholeGroupId(); gid >= 0)
+    if (int gid = m_sketchCanvas->selectedWholeGroupId(); gid >= 0) {
         addGroupSection(propsTree, gid);
+        addPatternSection(propsTree, gid);
+    }
+    // The instance clicked, when it is one: its own flip and suppression.
+    if (entity->patternSourceId >= 0) addPatternInstanceSection(propsTree, entityId);
 
     // Entity type
     addPropertyRow(propsTree, tr("Type"), entityTypeText(entity->type));
@@ -4089,13 +4475,145 @@ void MainWindow::showSketchEntityProperties(int entityId)
     // Geometry header
     auto* geomHeader = new QTreeWidgetItem(propsTree);
     geomHeader->setText(0, tr("Geometry"));
+    tagPropertiesGroup(geomHeader, QStringLiteral("entity.geometry"), true);
 
     addGeometryRows(geomHeader, entity, entityId, units);
 
     // Constraints
     addPropertyRow(propsTree, tr("Constrained"), entity->constrained ? tr("Yes") : tr("No"));
 
-    propsTree->expandAll();
+    applyPropertiesExpansion(propsTree);
+}
+
+void MainWindow::addPatternSection(QTreeWidget* propsTree, int groupId)
+{
+    const SketchGroup* g = m_sketchCanvas->groupById(groupId);
+    if (!g || g->kind != sketch::GroupKind::Pattern || !g->hasPattern) return;
+    const QSignalBlocker block(propsTree);   // building rows must not read as edits
+    const QString units = unitSuffix();
+
+    auto* head = new QTreeWidgetItem(propsTree);
+    head->setText(0, tr("Pattern"));
+    tagPropertiesGroup(head, QStringLiteral("group.pattern"), true);
+
+    // Driven entirely by the library's field list, so a field or a kind
+    // added there shows up here with no change to this function.
+    for (const sketch::PropertyField& field : sketch::patternFieldsFor(*g)) {
+        const double value = sketch::patternFieldNumberFor(*g, field);
+        QString shown;
+        switch (field.kind) {
+        case sketch::FieldKind::Count:  shown = QString::number(static_cast<int>(value)); break;
+        case sketch::FieldKind::Angle:  shown = QStringLiteral("%1\u00B0").arg(value); break;
+        // A flag is a word. Shown as a number it would read as a length in
+        // millimeters, which is how "1" becomes "1.000 mm" and nonsense.
+        case sketch::FieldKind::Flag:   shown = (value != 0.0) ? tr("Yes") : tr("No"); break;
+        default:                        shown = lengthText(value, units); break;
+        }
+        auto* row = new QTreeWidgetItem(head);
+        row->setText(0, propertyLabelText(field.label));
+        if (field.kind == sketch::FieldKind::Choice) {
+            // A choice is picked, not typed: a drop-down listing what the
+            // library offers for this kind (for Deformation, every method
+            // registered for it, a plug-in's included).
+            auto* combo = new QComboBox(propsTree);
+            for (const sketch::FieldLabel& choice : sketch::choiceLabels(field.key, g->patternKind))
+                combo->addItem(propertyLabelText(choice));
+            int current = static_cast<int>(value);
+            if (current < 0) {
+                // A method the file names but nobody registered: shown, kept,
+                // and not offered.
+                combo->addItem(tr("%1 (not available)")
+                                   .arg(QString::fromStdString(
+                                       sketch::patternDeformationKey(*g))));
+                current = combo->count() - 1;
+            }
+            combo->setCurrentIndex(current);
+            const std::string key = field.key;
+            const int available = static_cast<int>(sketch::choiceLabels(field.key,
+                                                                         g->patternKind).size());
+            connect(combo, qOverload<int>(&QComboBox::currentIndexChanged), this,
+                    [this, groupId, key, available](int index) {
+                        if (index >= 0 && index < available)
+                            m_sketchCanvas->applyPatternOption(groupId, key, index);
+                        const SketchGroup* gg = m_sketchCanvas->groupById(groupId);
+                        if (gg && !gg->entityIds.empty()) {
+                            const int firstId = gg->entityIds.front();
+                            QTimer::singleShot(0, this, [this, firstId]() {
+                                if (QTreeWidget* pt = propertiesTree()) pt->blockSignals(true);
+                                showSketchEntityProperties(firstId);
+                                if (QTreeWidget* pt = propertiesTree()) pt->blockSignals(false);
+                            });
+                        }
+                    });
+            propsTree->setItemWidget(row, 1, combo);
+            continue;
+        }
+        row->setText(1, shown);
+        row->setFlags(row->flags() | Qt::ItemIsEditable);
+        row->setData(0, Qt::UserRole + 1,
+                     QStringLiteral("pattern:") + QString::fromStdString(field.key));
+        row->setData(0, Qt::UserRole + 2, groupId);
+    }
+}
+
+void MainWindow::addPatternInstanceSection(QTreeWidget* propsTree, int entityId)
+{
+    const SketchGroup* group = nullptr;
+    const SketchEntity* instance = nullptr;
+    for (const auto& e : m_sketchCanvas->entities()) {
+        if (e.id != entityId) continue;
+        instance = &e;
+        group = m_sketchCanvas->groupById(e.groupId);
+        break;
+    }
+    if (!group || !group->hasPattern || !instance) return;
+    const QSignalBlocker block(propsTree);
+
+    auto* head = new QTreeWidgetItem(propsTree);
+    head->setText(0, tr("Pattern instance"));
+    tagPropertiesGroup(head, QStringLiteral("pattern.instance"), true);
+
+    // Rebuild the sheet once an edit has landed, the way the pivot reset
+    // does: the instance may now be a different entity.
+    const auto refresh = [this, entityId]() {
+        QTimer::singleShot(0, this, [this, entityId]() {
+            if (QTreeWidget* pt = propertiesTree()) pt->blockSignals(true);
+            showSketchEntityProperties(entityId);
+            if (QTreeWidget* pt = propertiesTree()) pt->blockSignals(false);
+        });
+    };
+
+    // Rows and labels come from the library; this only draws them.
+    for (const sketch::PropertyField& field : sketch::patternInstanceFields()) {
+        auto* row = new QTreeWidgetItem(head);
+        row->setText(0, propertyLabelText(field.label));
+        if (field.key == "index") {
+            // The same form the command line takes: "pattern instance <id> 2,1".
+            row->setText(1, QStringLiteral("%1,%2").arg(instance->patternIx)
+                                                     .arg(instance->patternIy));
+        } else if (field.kind == sketch::FieldKind::Choice) {
+            auto* combo = new QComboBox(propsTree);
+            for (const sketch::FieldLabel& choice : sketch::choiceLabels(field.key))
+                combo->addItem(propertyLabelText(choice));
+            combo->setCurrentIndex(static_cast<int>(m_sketchCanvas->patternInstanceFlip(entityId)));
+            connect(combo, qOverload<int>(&QComboBox::currentIndexChanged), this,
+                    [this, entityId, refresh](int index) {
+                        if (index >= 0)
+                            m_sketchCanvas->setPatternInstanceFlip(entityId,
+                                                                   static_cast<unsigned>(index));
+                        refresh();
+                    });
+            propsTree->setItemWidget(row, 1, combo);
+        } else if (field.kind == sketch::FieldKind::Flag) {
+            auto* box = new QCheckBox(propsTree);
+            box->setChecked(instance->patternSuppressed);
+            connect(box, &QCheckBox::toggled, this, [this, entityId, refresh](bool on) {
+                m_sketchCanvas->setPatternInstanceSuppressed(entityId, on);
+                refresh();
+            });
+            propsTree->setItemWidget(row, 1, box);
+        }
+    }
 }
 
 void MainWindow::addGroupSection(QTreeWidget* propsTree, int groupId)
@@ -4108,7 +4626,7 @@ void MainWindow::addGroupSection(QTreeWidget* propsTree, int groupId)
     auto* head = new QTreeWidgetItem(propsTree);
     head->setText(0, tr("Group"));
     head->setText(1, QString::fromStdString(g->name));
-    head->setExpanded(true);
+    tagPropertiesGroup(head, QStringLiteral("group"), true);
 
     auto* nameItem = new QTreeWidgetItem(head);
     nameItem->setText(0, tr("Name"));
@@ -4122,7 +4640,12 @@ void MainWindow::addGroupSection(QTreeWidget* propsTree, int groupId)
     auto* members = new QTreeWidgetItem(head);
     members->setText(0, tr("Members"));
     members->setText(1, QString::number(g->entityIds.size()));
-    members->setExpanded(true);
+    // A pattern's members are its many instances: listed, but closed
+    // until opened; an ordinary group's few members start open.
+    if (g->kind == sketch::GroupKind::Pattern)
+        tagPropertiesGroup(members, QStringLiteral("group.members.pattern"), false);
+    else
+        tagPropertiesGroup(members, QStringLiteral("group.members"), true);
     for (int eid : g->entityIds) {
         const SketchEntity* e = m_sketchCanvas->findEntity(eid);
         if (!e) continue;
@@ -4291,20 +4814,17 @@ void MainWindow::showProjectSummary()
         }
     }
     auto* contents = row(tr("Contents"), QString());
-    contents->setExpanded(true);
+    tagPropertiesGroup(contents, QStringLiteral("project.contents"), true);
     row(tr("Sketches"), QString::number(sketches), contents);
     row(tr("Features"), QString::number(features), contents);
     row(tr("Bodies"), QString::number(m_project.bodies().size()), contents);
     row(tr("Planes"), QString::number(m_project.constructionPlanes().size()), contents);
     row(tr("Parameters"), QString::number(m_parameters.size()), contents);
 
-    auto* hint = new QTreeWidgetItem(propsTree);
-    hint->setText(0, tr("Pick a plane, sketch, or feature to see its properties."));
-    hint->setToolTip(0, tr("Select an item in the Project tree or the timeline."));
-    hint->setFirstColumnSpanned(true);
-    hint->setForeground(0, QBrush(QColor(0x66, 0x66, 0x66)));
-    hint->setFlags(hint->flags() & ~Qt::ItemIsSelectable);
+    applyPropertiesExpansion(propsTree);
     propsTree->resizeColumnToContents(0);
+    setPropertiesHint(tr("Pick a plane, sketch, or feature to see its properties."),
+                      tr("Select an item in the Project tree or the timeline."));
 }
 
 void MainWindow::showOriginPlaneProperties(SketchPlane plane)
@@ -4345,12 +4865,8 @@ void MainWindow::showOriginPlaneProperties(SketchPlane plane)
     btn->setToolTip(tr("Starts a sketch on this plane, the same as the Sketch button while it is selected"));
     connect(btn, &QPushButton::clicked, this, [this]() { onCreateSketchClicked(); });
     propsTree->setItemWidget(actionItem, 1, btn);
-    auto* hint = new QTreeWidgetItem(propsTree);
-    hint->setText(0, tr("Offset or angled: Construct > New Construction Plane."));
-    hint->setFirstColumnSpanned(true);
-    hint->setForeground(0, QBrush(QColor(0x66, 0x66, 0x66)));
-    hint->setFlags(hint->flags() & ~Qt::ItemIsSelectable);
     propsTree->resizeColumnToContents(0);
+    setPropertiesHint(tr("Offset or angled: Construct > New Construction Plane."));
 }
 
 void MainWindow::showSketchConstraintProperties(int constraintId)
@@ -4416,6 +4932,7 @@ void MainWindow::showSketchConstraintProperties(int constraintId)
     // Parent entities
     auto* entitiesHeader = new QTreeWidgetItem(propsTree);
     entitiesHeader->setText(0, tr("Entities"));
+    tagPropertiesGroup(entitiesHeader, QStringLiteral("constraint.entities"), true);
 
     auto entityTypeName = [](SketchEntityType t) -> QString {
         return QString::fromUtf8(sketch::entityTypeName(t));   // one table, in the library
@@ -4445,7 +4962,7 @@ void MainWindow::showSketchConstraintProperties(int constraintId)
         }
     }
 
-    propsTree->expandAll();
+    applyPropertiesExpansion(propsTree);
     propsTree->blockSignals(false);
 }
 
@@ -4575,7 +5092,7 @@ void MainWindow::showFeatureProperties(int index)
     // Types that record no inputs yet show none.
     auto* propsHeader = new QTreeWidgetItem(propsTree);
     setHeader(propsHeader, tr("Properties"));
-    propsHeader->setExpanded(true);
+    tagPropertiesGroup(propsHeader, QStringLiteral("feature.properties"), true);
 
     const hobbycad::FeatureData* recorded = m_session.featureById(m_timeline->featureIdAt(index));
     auto recordedNumber = [recorded](const char* key, double& out) {
@@ -4625,7 +5142,7 @@ void MainWindow::showFeatureProperties(int index)
         delete propsHeader;
     }
 
-    propsTree->expandAll();
+    applyPropertiesExpansion(propsTree);
 
     installDropdownEditor(propsTree);
 }
@@ -4755,6 +5272,79 @@ void MainWindow::onSketchPropertyItemChanged(QTreeWidgetItem* item, int column)
         return;
     }
 
+    if (propertyName.startsWith(QStringLiteral("pattern:"))) {
+        const int gid = item->data(0, Qt::UserRole + 2).toInt();
+        const std::string key = propertyName.mid(8).toStdString();
+        const SketchGroup* target = m_sketchCanvas->groupById(gid);
+        if (!target || !target->hasPattern) return;
+
+        // Read the cell the way the field says it should be read, so an
+        // angle takes "deg" and a count refuses a unit.
+        sketch::MeasureKind measure = sketch::MeasureKind::Length;
+        const std::vector<sketch::PropertyField> patFields = sketch::patternFieldsFor(*target);
+        for (const sketch::PropertyField& f : patFields) {
+            if (f.key != key) continue;
+            measure = (f.kind == sketch::FieldKind::Angle) ? sketch::MeasureKind::Angle
+                    : (f.kind == sketch::FieldKind::Count) ? sketch::MeasureKind::Count
+                                                           : sketch::MeasureKind::Length;
+            break;
+        }
+        // A flag never reaches the number parser: it is a word, and it is
+        // applied through the option path because the definition stores a
+        // bool, not a measurement.
+        bool isFlag = false;
+        for (const sketch::PropertyField& f : patFields) {
+            if (f.key == key && f.kind == sketch::FieldKind::Flag) { isFlag = true; break; }
+        }
+        if (isFlag) {
+            const QString typed = item->text(1).trimmed();
+            int on = -1;
+            if (!typed.compare(tr("Yes"), Qt::CaseInsensitive)
+                || !typed.compare(QStringLiteral("yes"), Qt::CaseInsensitive)
+                || !typed.compare(QStringLiteral("true"), Qt::CaseInsensitive)
+                || typed == QStringLiteral("1")) {
+                on = 1;
+            } else if (!typed.compare(tr("No"), Qt::CaseInsensitive)
+                       || !typed.compare(QStringLiteral("no"), Qt::CaseInsensitive)
+                       || !typed.compare(QStringLiteral("false"), Qt::CaseInsensitive)
+                       || typed == QStringLiteral("0")) {
+                on = 0;
+            }
+            if (on < 0) {
+                rejectPropertyEdit(item, tr("Type %1 or %2.").arg(tr("Yes"), tr("No")));
+                return;
+            }
+            if (!m_sketchCanvas->applyPatternOption(gid, key, on)) {
+                rejectPropertyEdit(item, tr("That setting cannot be used here."));
+                return;
+            }
+            acceptPropertyEdit(item);
+            showSketchEntityProperties(
+                (target->entityIds.empty()) ? -1 : target->entityIds.front());
+            return;
+        }
+
+        double value = 0.0;
+        if (!parseCell(item->text(1), measure, value)) {
+            rejectPropertyEdit(item, tr("'%1' is not a number.").arg(item->text(1).trimmed()));
+            return;
+        }
+        if (!m_sketchCanvas->applyPatternEdit(gid, key, value)) {
+            rejectPropertyEdit(item, tr("That value cannot be used here."));
+            return;
+        }
+        acceptPropertyEdit(item);
+        const SketchGroup* g = m_sketchCanvas->groupById(gid);
+        const int firstId = (g && !g->entityIds.empty()) ? g->entityIds.front() : -1;
+        QTimer::singleShot(0, this, [this, firstId]() {
+            if (firstId < 0) return;
+            if (QTreeWidget* pt = propertiesTree()) pt->blockSignals(true);
+            showSketchEntityProperties(firstId);
+            if (QTreeWidget* pt = propertiesTree()) pt->blockSignals(false);
+        });
+        return;
+    }
+
     if (propertyName.startsWith(QStringLiteral("group"))) {
         const int gid = item->data(0, Qt::UserRole + 2).toInt();
         const SketchGroup* g = m_sketchCanvas->groupById(gid);
@@ -4812,8 +5402,41 @@ void MainWindow::onSketchPropertyItemChanged(QTreeWidgetItem* item, int column)
             return;
         }
         edit = sketch::setEntityPoint(*entity, idx, Point2D(x, y));
-    } else if (propertyName == QStringLiteral("text")) {
-        edit = sketch::setEntityText(*entity, text.toStdString());
+    } else if (propertyName == QStringLiteral("text")
+               || propertyName == QStringLiteral("fontFamily")) {
+        // The library picks the setter, because an entity now has more than
+        // one text field. An empty font family is legal and means the default,
+        // so it is not validated against the fonts installed here: one that is
+        // missing today may be on the machine that opens the file next.
+        edit = sketch::setEntityFieldText(*entity, propertyName.toStdString(),
+                                          text.trimmed().toStdString());
+    } else if ([&] {
+                   // Any Flag row reads Yes or No: bold, italic, a path's
+                   // reverse. Asked of the field list, not a list of names.
+                   for (const sketch::PropertyField& f : sketch::entityGeometryFields(*entity))
+                       if (f.key == propertyName.toStdString()) return f.kind == sketch::FieldKind::Flag;
+                   return false;
+               }()) {
+        const QString typed = text.trimmed();
+        int on = -1;
+        if (!typed.compare(tr("Yes"), Qt::CaseInsensitive)
+            || !typed.compare(QStringLiteral("yes"), Qt::CaseInsensitive)
+            || !typed.compare(QStringLiteral("true"), Qt::CaseInsensitive)
+            || typed == QStringLiteral("1")) {
+            on = 1;
+        } else if (!typed.compare(tr("No"), Qt::CaseInsensitive)
+                   || !typed.compare(QStringLiteral("no"), Qt::CaseInsensitive)
+                   || !typed.compare(QStringLiteral("false"), Qt::CaseInsensitive)
+                   || typed == QStringLiteral("0")) {
+            on = 0;
+        }
+        if (on < 0) {
+            rejectPropertyEdit(item, tr("Type %1 or %2.").arg(tr("Yes"), tr("No")));
+            return;
+        }
+        // Through the ordinary numeric setter: a flag is 0 or 1, so it needs
+        // no path of its own past the Yes/No reading above.
+        edit = sketch::setEntityNumber(*entity, propertyName.toStdString(), on ? 1.0 : 0.0);
     } else {
         const bool angle = propertyName == QStringLiteral("startAngle")
                         || propertyName == QStringLiteral("sweepAngle")
@@ -4842,27 +5465,30 @@ void MainWindow::onSketchPropertyItemChanged(QTreeWidgetItem* item, int column)
     if (propertyName == QStringLiteral("radius") || propertyName == QStringLiteral("diameter")
         || propertyName == QStringLiteral("startAngle"))
         acceptPropertyEdit(item);
-    const bool changed = edit.changed;
-    const int editedPointIndex = edit.editedPointIndex;
+    commitEntityEdit(oldEntity, entityId, propertyName.toStdString(), edit);
+}
 
-    if (changed) {
-        m_sketchCanvas->pushUndoCommand(sketch::UndoCommand::modifyEntity(
-            oldEntity, *entity,
-            "Edit " + propertyName.toStdString()));
+void MainWindow::commitEntityEdit(const SketchEntity& oldEntity, int entityId,
+                                  const std::string& propertyName,
+                                  const sketch::PropertyEdit& edit)
+{
+    const SketchEntity* entity = m_sketchCanvas->entityById(entityId);
+    if (!entity || !edit.changed) return;
+    m_sketchCanvas->pushUndoCommand(sketch::UndoCommand::modifyEntity(
+        oldEntity, *entity, "Edit " + propertyName));
 
-        // Use FixedPoint constraint during solve if editing a specific point,
-        // so the edited point stays exactly where placed and other geometry adjusts
-        if (editedPointIndex >= 0) {
-            m_sketchCanvas->notifyEntityPointChanged(entityId, editedPointIndex);
-        } else {
-            m_sketchCanvas->notifyEntityChanged(entityId);
-        }
-        QTimer::singleShot(0, this, [this, entityId]() {
-            if (QTreeWidget* pt = propertiesTree()) pt->blockSignals(true);
-            showSketchEntityProperties(entityId);
-            if (QTreeWidget* pt = propertiesTree()) pt->blockSignals(false);
-        });
+    // Use FixedPoint constraint during solve if editing a specific point,
+    // so the edited point stays exactly where placed and other geometry adjusts
+    if (edit.editedPointIndex >= 0) {
+        m_sketchCanvas->notifyEntityPointChanged(entityId, edit.editedPointIndex);
+    } else {
+        m_sketchCanvas->notifyEntityChanged(entityId);
     }
+    QTimer::singleShot(0, this, [this, entityId]() {
+        if (QTreeWidget* pt = propertiesTree()) pt->blockSignals(true);
+        showSketchEntityProperties(entityId);
+        if (QTreeWidget* pt = propertiesTree()) pt->blockSignals(false);
+    });
 }
 
 // ---- The session's views ----------------------------------------------
@@ -4991,7 +5617,7 @@ void MainWindow::showSketchProperties()
                         m_sketchCanvas->sketchPlane());
     addPropertyRow(propsTree, tr("Offset"), tr("%1 mm").arg(m_draft.sketch.planeOffset, 0, 'g', 6));
     addPropertyRow(propsTree, tr("Entities"), QString::number(m_sketchCanvas->entities().size()));
-    propsTree->expandAll();
+    applyPropertiesExpansion(propsTree);
 }
 
 void MainWindow::loadParametersFromProject()

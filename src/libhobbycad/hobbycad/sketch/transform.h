@@ -54,7 +54,25 @@ struct GroupTransformParams {
     GroupTransformKind kind = GroupTransformKind::Translate;
     Point2D delta;                 ///< Translate: the offset
     double angleDeg = 0.0;         ///< Rotate: counter-clockwise degrees
-    double factor = 1.0;           ///< Scale: multiplier (> 0)
+    double factor = 1.0;           ///< Scale: multiplier (> 0); the X factor when non-uniform
+    /// Scale: the Y multiplier when it differs from `factor`. Zero means
+    /// UNIFORM, which is the default and the only kind that is a similarity
+    /// transform.
+    ///
+    /// That distinction is the whole reason this is a second field rather
+    /// than always two. A uniform scale preserves angles and maps a circle to
+    /// a circle, so every constraint in the set survives with its value
+    /// multiplied. A non-uniform one does neither: a circle becomes an
+    /// ELLIPSE, and a Radius, Diameter, Angle, Perpendicular or Tangent
+    /// constraint has nothing left to mean. So a non-uniform scale converts
+    /// what it can and REFUSES when the set holds a constraint it would make
+    /// meaningless: see GroupTransformResult::convertedEntityIds and the
+    /// refusal text.
+    double factorY = 0.0;
+    /// Scale: the axes the two factors run along, in degrees. A non-uniform
+    /// scale has a direction, unlike a uniform one, and without this it could
+    /// only ever stretch along the world axes.
+    double scaleAngleDeg = 0.0;
     bool mirrorAcrossHorizontal = true; ///< Mirror: across the horizontal line through the center (flip y); false = vertical line (flip x)
     bool mirrorLineGiven = false;  ///< Mirror: across the line through mirrorA and mirrorB instead of an axis through the center
     Point2D mirrorA, mirrorB;
@@ -72,8 +90,42 @@ struct GroupTransformResult {
     std::vector<Entity> addedEntities;       ///< A construction reference line, when a non-right-angle rotation needed one; already appended to `entities`
     std::vector<Constraint> addedConstraints; ///< The two FixedPoints that pin that line (its orientation is the rotated frame); already appended to `constraints`
     std::vector<std::string> notes;          ///< One line per repair, for the report
+    /// Entities whose TYPE changed to express the transform: a circle that
+    /// became an ellipse, or an arc that became an elliptical one, under a
+    /// non-uniform scale. Reported rather than silent, because a type change
+    /// is the sort of thing a person needs told.
+    std::vector<int> convertedEntityIds;
     Point2D centerUsed;
 };
+
+/// True when `params` asks for a non-uniform scale: two different factors.
+///
+/// Worth a named predicate rather than the comparison written out at each
+/// site, because the answer changes what is legal, not just what is
+/// computed.
+HOBBYCAD_EXPORT bool isNonUniformScale(const GroupTransformParams& params);
+
+/// Why a non-uniform scale cannot be applied to this set, or empty when it
+/// can.
+///
+/// A uniform scale is a similarity transform, so nothing here applies to it
+/// and it is never refused. A non-uniform one is not: it does not preserve
+/// angles, and these constraints depend on angles or on a circle staying a
+/// circle:
+///
+///   Radius, Diameter      a circle becomes an ellipse; there is no radius
+///   Angle, FixedAngle     angles are not preserved
+///   Perpendicular         only survives an axis-aligned stretch
+///   Tangent               a tangency is an angle condition
+///   Equal                 two entities equal before need not be after
+///   Concentric            centers stay, but the circles become ellipses
+///
+/// Named and checked in one place so the canvas, the command line and any
+/// future front end refuse the same things for the same stated reason.
+HOBBYCAD_EXPORT std::string nonUniformScaleRefusal(const std::vector<Entity>& entities,
+                                                   const std::vector<Constraint>& constraints,
+                                                   const std::vector<int>& memberIds,
+                                                   const GroupTransformParams& params);
 
 /// Transform `memberIds` inside `entities`/`constraints` in place.
 /// `nextEntityId` and `nextConstraintId` are consumed only if a construction line (and its two pins) is added.

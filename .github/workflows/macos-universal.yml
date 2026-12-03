@@ -23,13 +23,24 @@ on:
       - 'LICENSE'
       - '*.md'
   workflow_dispatch:
-  # Callable from another workflow (a release workflow that gathers every
-  # package on a tag); the triggers above stay as they are.
+  # Callable from another workflow (release.yml, nightly.yml); the
+  # triggers above stay as they are.
   workflow_call:
+    inputs:
+      nightly:
+        description: Nightly stamp YYYY.MM.DD[.N] (cmake/HobbyCADVersion.cmake); empty for a release build
+        type: string
+        default: ''
 
 env:
+  # Every package ships the update check: without libcurl the build fails
+  # instead of quietly leaving it out (cmake/HobbyCADUpdates.cmake).
+  HOBBYCAD_UPDATE_CHECK: "ON"
   ACTIONS_STEP_DEBUG: true
   ACTIONS_RUNNER_DEBUG: true
+  # Read by CMake at configure (cmake/HobbyCADVersion.cmake): a nightly bundle is
+  # "HobbyCAD Nightly", and tools/macos/make-dmg.sh names its image from it.
+  HOBBYCAD_NIGHTLY: ${{ inputs.nightly }}
 
 jobs:
 

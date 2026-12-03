@@ -43,10 +43,13 @@ while i < len(args):
 print(" ".join(shlex.quote(k) for k in keep))
 EOF
 )
-LIBS=$(awk '/^build src\/hobbycad\/hobbycad:/ { f = 1 }
+# The application is src/hobbycad/hobbycad, or on macOS the binary inside
+# its bundle, src/hobbycad/HobbyCAD.app/Contents/MacOS/HobbyCAD.
+LIBS=$(awk '/^build src\/hobbycad\/(hobbycad|HobbyCAD\.app\/Contents\/MacOS\/HobbyCAD):/ { f = 1 }
             f && /LINK_LIBRARIES/ { sub(/^ *LINK_LIBRARIES = /, ""); print; exit }' \
        "$BUILD/build.ninja")
 OBJS=$(find "$OBJDIR" -name '*.o' ! -name 'main.cpp.o' | sort)
+. "$ROOT/tests/hc-flags.sh"   # HC_QPA_LIBS: a static Qt's offscreen plugin
 
 OUT=$(mktemp -d); trap 'rm -rf "$OUT"' EXIT
 STATUS=0
@@ -57,7 +60,7 @@ for src in "$HERE"/*.cpp; do
     eval "c++ $FLAGS -fPIC -I\"$ROOT/src/hobbycad/gui\" -c \"$src\" -o \"$OUT/$name.o\"" \
         || { STATUS=1; continue; }
     # shellcheck disable=SC2086
-    c++ "$OUT/$name.o" $OBJS $LIBS -o "$OUT/$name" || { STATUS=1; continue; }
+    c++ "$OUT/$name.o" $OBJS $HC_QPA_LIBS $LIBS -o "$OUT/$name" || { STATUS=1; continue; }
     QT_QPA_PLATFORM=offscreen "$OUT/$name" || STATUS=1
 done
 

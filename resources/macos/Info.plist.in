@@ -21,27 +21,11 @@
     <key>CFBundleVersion</key>
     <string>${MACOSX_BUNDLE_BUNDLE_VERSION}</string>
     <key>LSMinimumSystemVersion</key>
-    <string>11.0</string>
+    <string>${CMAKE_OSX_DEPLOYMENT_TARGET}</string>
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSSupportsAutomaticGraphicsSwitching</key>
     <true/>
-    <key>CFBundleDocumentTypes</key>
-    <array>
-        <dict>
-            <key>CFBundleTypeName</key>
-            <string>HobbyCAD Project</string>
-            <key>CFBundleTypeExtensions</key>
-            <array>
-                <string>hcad</string>
-            </array>
-            <key>CFBundleTypeIconFile</key>
-            <string>hobbycad.icns</string>
-            <key>CFBundleTypeRole</key>
-            <string>Editor</string>
-            <key>LSHandlerRank</key>
-            <string>Owner</string>
-        </dict>
-    </array>
+${HOBBYCAD_PLIST_EXTRA}
 </dict>
 </plist>

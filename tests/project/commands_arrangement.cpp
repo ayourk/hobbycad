@@ -14,6 +14,7 @@
 #include <hobbycad/commands.h>
 #include <hobbycad/layout/arrangement.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <set>
@@ -113,7 +114,29 @@ int main()
             allVariants = allVariants && c.hasMode
                           && commandForMode(c.sketchTool, c.mode) == &c;
         }
-        check(variants == 33 && allVariants, "every variant is found by its tool and mode");
+        check(variants == 39 && allVariants, "every variant is found by its tool and mode");
+
+        // The wheel gestures are invisible until someone reads about them, so
+        // the tooltips must say what the keys do (Aaron, 2026-09-21: "make
+        // sure the tooltip specify this"). The toolbar shows a variant's
+        // PARENT tooltip on the group button, so sketch.pattern carries the
+        // spacing keys even though the gesture belongs to its variants.
+        const auto says = [](const char* id, const char* what) {
+            const Command* c = findCommand(id);
+            return c && c->tooltip.source && std::strstr(c->tooltip.source, what) != nullptr;
+        };
+        check(says("sketch.transform.scale", "Ctrl: width only")
+                  && says("sketch.transform.scale", "Alt: height only")
+                  && says("sketch.transform.scale", "Shift: finer steps"),
+              "the Scale tooltip names all three wheel keys");
+        check(says("sketch.pattern", "wheel changes its spacing")
+                  && says("sketch.pattern", "Ctrl: across only")
+                  && says("sketch.pattern", "Alt: down only")
+                  && says("sketch.pattern", "Shift: finer steps"),
+              "the Pattern button's tooltip names the spacing keys");
+        check(says("sketch.rectPattern", "Ctrl: across only")
+                  && says("sketch.pathPattern", "Shift: finer steps"),
+              "and the variants' own tooltips, shown in the menu, do too");
 
         const Command* ellipse = commandForTool(SketchTool::Ellipse);
         check(ellipse && std::strcmp(ellipse->id, "sketch.ellipse") == 0 && ellipse->hasMode
@@ -179,40 +202,95 @@ int main()
               "the File menu keeps its order and separators");
 
         bool titled = true;
+        int nTitled = 0;
         for (const Command& c : allCommands()) {
             if (c.kind != Kind::Menu && c.kind != Kind::Group) continue;
+            ++nTitled;
             const Container* k = arr.container(c.id);
             titled = titled && k && k->title == c.id
                      && (k->kind == ContainerKind::ToolGroup) == (c.kind == Kind::Group);
         }
-        check(titled, "every menu and group command titles its container");
+        check(titled && nTitled > 0, "every menu and group command titles its container");
+
+        // A group's face must not name a command the group does not hold.
+        // Groups name themselves by their default tool ("Trim") or by a
+        // category ("Solid"); either is fine, but the sketch pattern group
+        // kept the label "Rect Pattern" after the patterns moved into Create
+        // and Projection was all it held, so the toolbar offered a command
+        // that the button did not run.
+        int nGroups = 0;
+        std::string misnamed;
+        for (const Command& c : allCommands()) {
+            if (c.kind != Kind::Group || c.label.empty()) continue;
+            if (!arr.container(c.id)) continue;
+            ++nGroups;
+            std::vector<std::string> held = arr.commandIds(c.id);
+            for (const std::string& id : arr.commandIds(c.id))
+                if (const Container* v = arr.variantsOf(id))
+                    for (const std::string& vid : arr.commandIds(v->id)) held.push_back(vid);
+            for (const Command& other : allCommands()) {
+                if (other.kind == Kind::Group || other.kind == Kind::Menu || other.label.empty())
+                    continue;
+                // The same word in another mode is another command ("Fillet"
+                // in 3D is not the sketch's Fillet).
+                if (std::string(other.context) != c.context) continue;
+                if (std::string(other.label.source) != c.label.source) continue;
+                if (std::find(held.begin(), held.end(), other.id) == held.end())
+                    misnamed += std::string(misnamed.empty() ? "" : ", ") + c.id + " (" + other.id + ")";
+            }
+        }
+        if (!misnamed.empty()) std::printf("         misnamed: %s\n", misnamed.c_str());
+        check(nGroups > 0 && misnamed.empty(),
+              "no tool group is labeled with a command it does not hold");
 
         // Every sketch tool but Select is reachable from the sketch toolbar,
         // and every variant sits under its own tool.
         bool reachable = true, underOwnTool = true;
+        int nTools = 0, nVariants = 0;
         for (const Command& c : allCommands()) {
             if (c.kind != Kind::Tool || std::strcmp(c.context, "sketch") != 0) continue;
             if (c.sketchTool == SketchTool::Select) continue;
+            ++nTools;
             const Container* g = arr.groupOf(c.id);
             reachable = reachable && g && arr.element(std::string(kSketchToolbar) + "/" + g->id);
             if (c.variant) {
+                ++nVariants;
                 const Command* tool = commandForTool(c.sketchTool);
                 const Container* v = tool ? arr.variantsOf(tool->id) : nullptr;
                 underOwnTool = underOwnTool && v
                                && arr.element(v->id + "/" + c.id) != nullptr;
             }
         }
-        check(reachable, "every sketch tool is on the sketch toolbar");
-        check(underOwnTool, "every variant is listed under its own tool");
+        check(reachable && nTools > 0, "every sketch tool is on the sketch toolbar");
+        check(underOwnTool && nVariants > 0, "every variant is listed under its own tool");
 
         bool activatesMember = true;
+        int nActivates = 0;
         for (const Container& k : arr.containers()) {
             if (k.kind != ContainerKind::ToolGroup || k.activates.empty()) continue;
+            ++nActivates;
             activatesMember = activatesMember && arr.element(k.id + "/" + k.activates);
         }
         const Container* create = arr.container("group.sketch.create");
-        check(activatesMember && create && create->activates.empty(),
+        check(activatesMember && nActivates > 0 && create && create->activates.empty(),
               "a group's default tool is in the group; Create opens its list first");
+
+        // Aaron, 2026-09-21: Constraints is the primary of its group and
+        // Dimension sits below it; a Tools group takes the old pattern
+        // group's place and holds Text, Scale and Projection.
+        const Container* constrain = arr.container("group.sketch.constrain");
+        check(constrain && constrain->activates == "sketch.constraint"
+                  && arr.commandIds("group.sketch.constrain")
+                         == std::vector<std::string>{"sketch.constraint", "sketch.dimension"},
+              "Constraint leads its group, Dimension below it");
+        const Container* tools = arr.container("group.sketch.tools");
+        check(tools && tools->activates.empty()
+                  && arr.commandIds("group.sketch.tools")
+                         == std::vector<std::string>{"sketch.text", "sketch.transform.scale",
+                                                     "sketch.project"},
+              "Tools opens its list: Text, Scale, Projection");
+        check(!arr.container("group.sketch.pattern"),
+              "and the old pattern group, empty of patterns, is gone");
 
         bool modelReachable = true;
         for (int t = 1; t < static_cast<int>(ModelTool::_Count); ++t) {

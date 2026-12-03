@@ -31,7 +31,12 @@
 
   Run everything:
 
-    for d in tests/*/; do [ -x "$d/run.sh" ] && "$d/run.sh"; done
+    st=0; for d in tests/*/; do "$d/run.sh" || { echo "FAILED: $d"; st=1; }; done; [ $st -eq 0 ]
+
+  Every suite runs rather than stopping at the first failure, and the last
+  command fails if any suite did. Keep the status: a loop's exit status is
+  only its last command's, so "for ...; do run.sh; done" on its own passes
+  when an earlier suite failed.
 
 --------------------------------------------------------------------------------
   The suites
@@ -76,6 +81,11 @@
     opengl      Viewport capability detection.
     pager       Pager arithmetic (shared by the terminal and the GUI panel).
     project     Project save/load, file naming by feature id.
+    remote      Command access: the request and reply messages, the local
+                endpoint over a real socket (hostile input, limits, six
+                processes racing to start it), and the MCP bridge in
+                tools/mcp against a stand-in endpoint. Unix; needs python3
+                for the bridge half.
     solver      Constraint solver, including redundancy detection.
     strutil     The Qt-free string layer the command layer runs on:
                 number text, positional substitution, padding, splitting

@@ -1,6 +1,6 @@
 HobbyCAD is a 3D CAD application aimed at hobbyist use, built on the
 OpenCASCADE modeling kernel with a Qt6 interface and the SolveSpace
-constraint solver (libslvs) for sketching.
+constraint solver (libslvshc, HobbyCAD's fork) for sketching.
 
 STATUS OF THIS PORT
 
@@ -10,9 +10,9 @@ It is not submittable to dports as written. Two dependencies are missing:
                     does not build on any BSD without the consolidated
                     platform fixes carried in the 8.0.1+p1 tarball.
 
-  cad/libslvs       no port exists. SolveSpace ships libslvs only as part
-                    of the application; HobbyCAD uses the 3.2p1 snapshot
-                    with a fatal-error handler added.
+  cad/libslvshc     no port exists. HobbyCAD uses its own fork of the
+                    SolveSpace solver (ayourk/solvespace, 3.3hc), whose
+                    library is libslvshc rather than libslvs.
 
 Both would have to land before this port means anything.
 

@@ -32,7 +32,12 @@ Build-Depends:
  libfontconfig-dev,
  libzip-dev,
  libgit2-dev,
- libslvs-dev,
+# The HobbyCAD fork of SolveSpace's solver: libslvshc from the fork's 3.3hc
+# release on, or the fork's earlier libslvs (3.2.git~<date>+p1). The bound
+# keeps out any later non-fork libslvs-dev; Ubuntu's stock solver is
+# libslvs1-dev and never qualifies. The first alternative is the one
+# Launchpad builds against once it is in the PPA.
+ libslvshc-dev | libslvs-dev (<< 3.3~),
 # Provides Qt 6's lrelease, which compiles resources/translations/*.ts into the .qm
 # catalogs embedded in the binary. The CMake side looks it up with
 # find_program rather than requiring LinguistTools, so that a third party
@@ -47,7 +52,10 @@ Build-Depends:
 # Optional at configure time, but their absence silently disables
 # background-image loading and WebP support in the built package.
  libstb-dev,
- libwebp-dev
+ libwebp-dev,
+# The update check's fetch (cmake/HobbyCADUpdates.cmake); without it the
+# packaged build has no update check, silently.
+ libcurl4-openssl-dev | libcurl-dev
 # Debian Policy 9.6 forbids shipping a .desktop file and a Debian menu file in
 # the same package from Standards-Version 3.9.6 onwards. This package ships
 # both: usr/share/applications/hobbycad.desktop for XDG desktops, and

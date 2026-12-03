@@ -230,6 +230,10 @@ HOBBYCAD_EXPORT bool measureReferenceSource(
     double& out);
 
 // =====================================================================
+//  Text escapes
+// =====================================================================
+
+// =====================================================================
 //  Command Tokenization
 // =====================================================================
 
@@ -257,8 +261,12 @@ inline std::vector<std::string> tokenizeLine(const std::string& line)
             inQuote = !inQuote;
             inToken = true;
         } else if (inQuote) {
-            // Inside quotes: everything is part of the current token
+            // Inside quotes everything is part of the token. A backslash keeps
+            // the next character from ending the quote, and both are kept:
+            // what an escape MEANS is the command's business (text runs
+            // the caller's (a Windows path keeps its backslashes).
             current += c;
+            if (c == '\\' && i + 1 < line.size()) current += line[++i];
         } else if (c == '(') {
             parenDepth++;
             current += c;

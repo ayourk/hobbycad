@@ -8,6 +8,7 @@
 // =====================================================================
 
 #include <hobbycad/sketch/export.h>
+#include "hobbycad/sketch/parsing.h"
 #include <hobbycad/units.h>
 #include <hobbycad/sketch/queries.h>
 #include <hobbycad/geometry/types.h>
@@ -38,6 +39,9 @@ namespace sketch {
 
 namespace {
 
+// SVG numbers are written with %.15g: plain %g keeps six significant
+// digits, which put a point at 1234.5678 at 1234.57, 0.002 mm off. Fifteen
+// is the storage precision, as for DXF.
 std::string entityToSVGPath(const Entity& entity, double scale)
 {
     std::string path;
@@ -48,7 +52,7 @@ std::string entityToSVGPath(const Entity& entity, double scale)
         if (!entity.points.empty()) {
             double x = entity.points[0].x * scale;
             double y = -entity.points[0].y * scale;  // SVG Y is inverted
-            path = hobbycad::format("M %g %g m -1 0 a 1 1 0 1 0 2 0 a 1 1 0 1 0 -2 0",
+            path = hobbycad::format("M %.15g %.15g m -1 0 a 1 1 0 1 0 2 0 a 1 1 0 1 0 -2 0",
                                     x, y);
         }
         break;
@@ -59,7 +63,7 @@ std::string entityToSVGPath(const Entity& entity, double scale)
             double y1 = -entity.points[0].y * scale;
             double x2 = entity.points[1].x * scale;
             double y2 = -entity.points[1].y * scale;
-            path = hobbycad::format("M %g %g L %g %g", x1, y1, x2, y2);
+            path = hobbycad::format("M %.15g %.15g L %.15g %.15g", x1, y1, x2, y2);
         }
         break;
 
@@ -69,7 +73,7 @@ std::string entityToSVGPath(const Entity& entity, double scale)
             double cy = -entity.points[0].y * scale;
             double r = entity.radius * scale;
             // SVG circle as two arcs
-            path = hobbycad::format("M %g %g A %g %g 0 1 0 %g %g A %g %g 0 1 0 %g %g",
+            path = hobbycad::format("M %.15g %.15g A %.15g %.15g 0 1 0 %.15g %.15g A %.15g %.15g 0 1 0 %.15g %.15g",
                                     cx - r, cy, r, r, cx + r, cy, r, r, cx - r, cy);
         }
         break;
@@ -90,7 +94,7 @@ std::string entityToSVGPath(const Entity& entity, double scale)
             int largeArc = std::abs(entity.sweepAngle) > 180 ? 1 : 0;
             int sweep = entity.sweepAngle > 0 ? 0 : 1;  // Inverted due to Y flip
 
-            path = hobbycad::format("M %g %g A %g %g 0 %d %d %g %g",
+            path = hobbycad::format("M %.15g %.15g A %.15g %.15g 0 %d %d %.15g %.15g",
                                     x1, y1, r * scale, r * scale,
                                     largeArc, sweep, x2, y2);
         }
@@ -101,7 +105,7 @@ std::string entityToSVGPath(const Entity& entity, double scale)
         if (Point2D c[4]; quadCorners(entity, c)) {
             // From the corners: a rotated rectangle or a parallelogram is not
             // the axis-aligned box of its first two points.
-            path = hobbycad::format("M %g %g L %g %g L %g %g L %g %g Z",
+            path = hobbycad::format("M %.15g %.15g L %.15g %.15g L %.15g %.15g L %.15g %.15g Z",
                                     c[0].x * scale, -c[0].y * scale, c[1].x * scale, -c[1].y * scale,
                                     c[2].x * scale, -c[2].y * scale, c[3].x * scale, -c[3].y * scale);
         }
@@ -109,11 +113,11 @@ std::string entityToSVGPath(const Entity& entity, double scale)
 
     case EntityType::Polygon:
         if (!entity.points.empty()) {
-            path = hobbycad::format("M %g %g",
+            path = hobbycad::format("M %.15g %.15g",
                                     entity.points[0].x * scale,
                                     -entity.points[0].y * scale);
             for (size_t i = 1; i < entity.points.size(); ++i) {
-                path += hobbycad::format(" L %g %g",
+                path += hobbycad::format(" L %.15g %.15g",
                                          entity.points[i].x * scale,
                                          -entity.points[i].y * scale);
             }
@@ -128,7 +132,7 @@ std::string entityToSVGPath(const Entity& entity, double scale)
             double rx = entity.majorRadius * scale;
             double ry = entity.minorRadius * scale;
             // Ellipse as two arcs
-            path = hobbycad::format("M %g %g A %g %g 0 1 0 %g %g A %g %g 0 1 0 %g %g",
+            path = hobbycad::format("M %.15g %.15g A %.15g %.15g 0 1 0 %.15g %.15g A %.15g %.15g 0 1 0 %.15g %.15g",
                                     cx - rx, cy, rx, ry, cx + rx, cy, rx, ry, cx - rx, cy);
         }
         break;
@@ -136,11 +140,11 @@ std::string entityToSVGPath(const Entity& entity, double scale)
     case EntityType::Spline:
         // Approximate as polyline
         if (!entity.points.empty()) {
-            path = hobbycad::format("M %g %g",
+            path = hobbycad::format("M %.15g %.15g",
                                     entity.points[0].x * scale,
                                     -entity.points[0].y * scale);
             for (size_t i = 1; i < entity.points.size(); ++i) {
-                path += hobbycad::format(" L %g %g",
+                path += hobbycad::format(" L %.15g %.15g",
                                          entity.points[i].x * scale,
                                          -entity.points[i].y * scale);
             }
@@ -152,11 +156,11 @@ std::string entityToSVGPath(const Entity& entity, double scale)
         {
             std::vector<Point2D> points = tessellate(entity, 0.5);
             if (!points.empty()) {
-                path = hobbycad::format("M %g %g",
+                path = hobbycad::format("M %.15g %.15g",
                                         points[0].x * scale,
                                         -points[0].y * scale);
                 for (size_t i = 1; i < points.size(); ++i) {
-                    path += hobbycad::format(" L %g %g",
+                    path += hobbycad::format(" L %.15g %.15g",
                                              points[i].x * scale,
                                              -points[i].y * scale);
                 }
@@ -194,6 +198,15 @@ std::string htmlEscape(const std::string& s)
     return result;
 }
 
+// ---- Text, exported from its layout ------------------------------------
+//
+//  Text is written from the same layout the canvas draws, so an export
+//  shows the lines, justification, frame and path the sketch shows. Each
+//  format keeps text as text where it can place it exactly, and falls back
+//  to glyph outlines where it cannot (glyphs bent along a path; in SVG, a
+//  fit's stretch).
+
+
 }  // anonymous namespace
 
 std::string sketchToSVG(
@@ -222,14 +235,14 @@ std::string sketchToSVG(
     // SVG header
     out << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
     out << hobbycad::format("<svg xmlns=\"http://www.w3.org/2000/svg\" "
-                            "width=\"%gmm\" height=\"%gmm\" "
-                            "viewBox=\"0 0 %g %g\">\n",
+                            "width=\"%.15gmm\" height=\"%.15gmm\" "
+                            "viewBox=\"0 0 %.15g %.15g\">\n",
                             width, height, width, height);
 
     // Style definitions
     out << "  <defs>\n";
     out << hobbycad::format("    <style>\n"
-                            "      .entity { stroke: %s; stroke-width: %g; fill: %s; }\n"
+                            "      .entity { stroke: %s; stroke-width: %.15g; fill: %s; }\n"
                             "      .construction { stroke: %s; stroke-dasharray: 4 2; }\n"
                             "    </style>\n",
                             options.strokeColor.c_str(),
@@ -239,38 +252,29 @@ std::string sketchToSVG(
     out << "  </defs>\n";
 
     // Transform group to handle coordinate system
-    out << hobbycad::format("  <g transform=\"translate(%g %g)\">\n", offsetX, offsetY);
+    out << hobbycad::format("  <g transform=\"translate(%.15g %.15g)\">\n", offsetX, offsetY);
 
     // Entities
     for (const Entity& entity : entities) {
         std::string className = entity.isConstruction ? "entity construction" : "entity";
 
-        // Handle text entities separately
+        // A text is written as one SVG text element at its anchor.
         if (entity.type == EntityType::Text && !entity.points.empty()) {
-            double x = entity.points[0].x * scale;
-            double y = -entity.points[0].y * scale;  // Y inverted
-            double fontSize = entity.fontSize * scale;
-
+            const double x = entity.points[0].x * scale;
+            const double y = -entity.points[0].y * scale;   // Y inverted
             std::string fontStyle;
-            if (!entity.fontFamily.empty()) {
+            if (!entity.fontFamily.empty())
                 fontStyle += hobbycad::format(" font-family=\"%s\"", entity.fontFamily.c_str());
-            }
-            if (entity.fontBold) {
-                fontStyle += " font-weight=\"bold\"";
-            }
-            if (entity.fontItalic) {
-                fontStyle += " font-style=\"italic\"";
-            }
+            if (entity.fontBold) fontStyle += " font-weight=\"bold\"";
+            if (entity.fontItalic) fontStyle += " font-style=\"italic\"";
             std::string transform;
-            if (std::abs(entity.textRotation) > 0.01) {
-                transform = hobbycad::format(" transform=\"rotate(%g %g %g)\"",
+            if (std::abs(entity.textRotation) > 0.01)
+                transform = hobbycad::format(" transform=\"rotate(%.15g %.15g %.15g)\"",
                                              -entity.textRotation, x, y);
-            }
-
-            out << hobbycad::format("    <text class=\"%s\" x=\"%g\" y=\"%g\" font-size=\"%g\"%s%s>%s</text>\n",
-                                    className.c_str(), x, y, fontSize,
-                                    fontStyle.c_str(), transform.c_str(),
-                                    htmlEscape(entity.text).c_str());
+            out << hobbycad::format(
+                "    <text class=\"%s\" x=\"%.15g\" y=\"%.15g\" font-size=\"%.15g\"%s%s>%s</text>\n",
+                className.c_str(), x, y, entity.fontSize * scale, fontStyle.c_str(),
+                transform.c_str(), htmlEscape(entity.text).c_str());
             continue;
         }
 
@@ -351,7 +355,9 @@ void writeDXFHeader(std::ostream& out)
     out << "0\nENDSEC\n";
 }
 
-void writeDXFEntity(std::ostream& out, const Entity& entity, const DXFExportOptions& options)
+
+void writeDXFEntity(std::ostream& out, const Entity& entity, const DXFExportOptions& options,
+                    const std::vector<Entity>& all)
 {
     const std::string& layer = entity.isConstruction ? options.constructionLayer : options.layerName;
     int color = entity.isConstruction ? options.constructionColorIndex : options.colorIndex;
@@ -361,6 +367,13 @@ void writeDXFEntity(std::ostream& out, const Entity& entity, const DXFExportOpti
     // color group (420) too, which overrides the index on readback.
     std::string colorGroup = "62\n" + std::to_string(color) + "\n";
     if (entity.color >= 0) colorGroup += "420\n" + std::to_string(entity.color) + "\n";
+
+    const Vec3& plane = options.extrusion;
+    const std::function<void()> tagPlane = [&out, &plane]() {
+        if (std::fabs(plane.x) > 1e-9f || std::fabs(plane.y) > 1e-9f
+            || std::fabs(plane.z - 1.0f) > 1e-9f)
+            out << "210\n" << plane.x << "\n220\n" << plane.y << "\n230\n" << plane.z << "\n";
+    };
 
     const std::streampos before = out.tellp();
     switch (entity.type) {
@@ -491,10 +504,9 @@ void writeDXFEntity(std::ostream& out, const Entity& entity, const DXFExportOpti
             out << "10\n" << entity.points[0].x << "\n";
             out << "20\n" << entity.points[0].y << "\n";
             out << "30\n0\n";
-            out << "40\n" << entity.fontSize << "\n";  // Text height
-            if (std::abs(entity.textRotation) > 0.01) {
-                out << "50\n" << entity.textRotation << "\n";  // Rotation angle
-            }
+            out << "40\n" << entity.fontSize << "\n";      // text height
+            if (std::abs(entity.textRotation) > 0.01)
+                out << "50\n" << entity.textRotation << "\n";
             out << "1\n" << entity.text << "\n";
         }
         break;
@@ -518,6 +530,10 @@ std::string sketchToDXF(
     const DXFExportOptions& options)
 {
     std::ostringstream out;
+    // A stream prints six significant digits unless told otherwise, which
+    // wrote a point at 1234.5678 as 1234.57. Fifteen keeps millimeters exact
+    // to well below anything a sketch can hold (the storage precision).
+    out << std::setprecision(15);
 
     writeDXFHeader(out);
 
@@ -525,7 +541,7 @@ std::string sketchToDXF(
     out << "0\nSECTION\n2\nENTITIES\n";
 
     for (const Entity& entity : entities) {
-        writeDXFEntity(out, entity, options);
+        writeDXFEntity(out, entity, options, entities);
     }
 
     out << "0\nENDSEC\n";

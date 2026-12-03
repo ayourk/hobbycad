@@ -8,7 +8,7 @@
 #  Usage: scripts/ci/fetch.sh <dependency> <destination-directory>
 #
 #  <dependency> is a versions.json name that carries a "source" entry
-#  (opencascade, libslvs, nlohmann-json, libwebp). The archive's SHA-256
+#  (opencascade, libslvshc, nlohmann-json, libwebp). The archive's SHA-256
 #  is checked against the pin before it is unpacked.
 # =====================================================================
 . "$(dirname "$0")/lib.sh"

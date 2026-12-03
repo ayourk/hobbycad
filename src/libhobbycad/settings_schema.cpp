@@ -66,6 +66,19 @@ const std::vector<Setting>& allSettings()
         boolean(keys::ZUpOrientation, true),
         boolean(keys::OrbitSelected, false),
         boolean(keys::ShowCursorHints, true),
+        // A Mac without accelerated OpenGL (a virtual machine) has nothing
+        // else, while Linux and Windows usually have a GPU driver to fix:
+        // there, a slow software viewport is opt-in.
+#ifdef __APPLE__
+        boolean(keys::AllowSoftwareGL, true),
+#else
+        boolean(keys::AllowSoftwareGL, false),
+#endif
+        // Another program driving HobbyCAD is a choice the person makes.
+        boolean(keys::AllowCommandAccess, false),
+        // The update check asks the network only when the person chose it.
+        choice(keys::UpdateChannel, {"releases", "prereleases", "nightly"}, 0),
+        choice(keys::UpdateAutoCheck, {"off", "at_start", "daily"}, 0),
         // What the sketch canvas shows, remembered between sketches
         boolean(keys::SketchShowPoints, true),
         boolean(keys::SketchShowConstraints, true),

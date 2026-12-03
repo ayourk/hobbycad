@@ -36,6 +36,7 @@ int main() {
     ck(f.run("constrain edit 1 reference").exitCode == 0, "toggle to reference");
     ck(contains(f.run("constraints").output, "reference"), "shows (reference)");
     ck(f.run("constrain edit 1 driving").exitCode == 0, "toggle back to driving");
+    ck(!contains(f.run("constraints").output, "reference"), "no longer shows (reference)");
     // errors
     ck(f.run("constrain edit 99 value 5").exitCode != 0, "unknown constraint refused");
     ck(f.run("constrain edit 1 value").exitCode != 0, "missing expr refused");

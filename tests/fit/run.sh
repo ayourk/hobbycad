@@ -11,20 +11,7 @@ BUILD=${1:-$ROOT/build}
 LIB=$BUILD/src/libhobbycad/libhobbycad.a
 [ -f "$LIB" ] || { echo "error: $LIB not found; build the project first" >&2; exit 2; }
 
-# ---- Qt flags follow the BUILD, not this machine ---------------------
-# A build configured without Qt compiles libhobbycad with HOBBYCAD_HAS_QT
-# 0. Handing the test Qt's cflags anyway would define QT_CORE_LIB, so the
-# test would see a different Project and SketchData than the library it
-# links against, and the link would fail. Ask the build what it is.
-HC_QT=0
-if [ -f "$BUILD/CMakeCache.txt" ] && grep -q '^Qt6_DIR:PATH=/' "$BUILD/CMakeCache.txt"; then
-    HC_QT=1
-fi
-hc_qt_cflags() { [ "$HC_QT" = 1 ] || return 0; pkg-config --cflags "$@" 2>/dev/null || true; }
-hc_qt_libs()   { [ "$HC_QT" = 1 ] || return 0; pkg-config --libs "$@" 2>/dev/null || true; }
-# Without Qt the library decodes images through libwebp directly.
-HC_IMG_LIBS=
-[ "$HC_QT" = 1 ] || HC_IMG_LIBS=$(pkg-config --libs libwebp 2>/dev/null || echo -lwebp)
+. "$ROOT/tests/hc-flags.sh"   # HC_QT, hc_qt_*, HC_IMG_LIBS, HC_DEPS_*
 
 QT_CFLAGS=$(hc_qt_cflags Qt6Gui Qt6Core)
 QT_LIBS=$(hc_qt_libs Qt6Gui Qt6Core)
@@ -36,8 +23,8 @@ STATUS=0
 for src in "$(dirname "$0")"/*.cpp; do
     name=$(basename "$src" .cpp)
     # shellcheck disable=SC2086
-    g++ -std=c++17 -I"$ROOT/src/libhobbycad" -I"$OCC_INC" $QT_CFLAGS \
-        "$src" "$LIB" $QT_LIBS $HC_IMG_LIBS $OCC_LIBS -lslvs -o "$OUT/$name" || { STATUS=1; continue; }
+    g++ -std=c++17 -I"$ROOT/src/libhobbycad" -I"$OCC_INC" $QT_CFLAGS $HC_DEPS_CFLAGS \
+        "$src" "$LIB" $HC_DEPS_LIBS $QT_LIBS $HC_IMG_LIBS $OCC_LIBS $HC_SLVS_LIBS -o "$OUT/$name" || { STATUS=1; continue; }
     "$OUT/$name" || STATUS=1
 done
 if [ "$STATUS" -eq 0 ]; then echo "fit tests: ALL PASS"; else echo "fit tests: FAILURES"; fi

@@ -20,7 +20,7 @@
   runtime the same as or later than the toolset that built it.
 
   Step outputs (and printed): mode (pinned or fallback), toolset (full
-  version, for msvc-dev-cmd), toolset_short (major.minor), vsversion (the
+  version, for msvc-dev-env.ps1), toolset_short (major.minor), vsversion (the
   Visual Studio year), vspath, platform_toolset (v143, v145), crt (runtime
   DLL folder), triplets (the pinned copy, when -TripletOut is given).
 #>

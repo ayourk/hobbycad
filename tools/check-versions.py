@@ -76,8 +76,28 @@ judge("scripts/ci/pins.sh", PINS.exists() and PINS.read_text() == render_pins(),
       "pins match versions.json", "regenerated pins (tools/check-versions.py --write-pins)")
 for name, src in SOURCES.items():
     judge("versions.json", bool(re.fullmatch(r"[0-9a-f]{64}", src["sha256"])), f"{name} source sha256", "64 hex digits")
-FAMILY = {"opencascade": "opencascade", "libslvs": "libslvs", "lib3mf": "lib3mf",
+
+# ---- prebuilt binaries (outside the parity check) ---------------------------
+# A binary only one package ships has no other channel to agree with, but it
+# is pinned all the same: a checksum that is really one, a URL naming the
+# pinned version, and no workflow fetching it around the pin.
+BINARIES = V.get("binaries", {})
+WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+for name, b in BINARIES.items():
+    judge("versions.json", bool(re.fullmatch(r"[0-9a-f]{64}", b.get("sha256", ""))),
+          f"binaries/{name} sha256", "64 hex digits")
+    judge("versions.json", b.get("version", "") in b.get("url", ""),
+          f"binaries/{name} url names version {b.get('version')}", "the pinned version in the URL")
+    host_path = re.sub(r"/releases/download/.*", "/releases/download/", b.get("url", ""))
+    for wf in WORKFLOWS:
+        if host_path and host_path in wf.read_text():
+            drift(str(wf.relative_to(ROOT)),
+                  f"downloads {name} directly; stage it from versions.json (scripts/ci/stage-mesa.ps1)")
+FAMILY = {"opencascade": "opencascade", "lib3mf": "lib3mf",
           "libopenmesh": "openmesh", "meshfix": "meshfix"}
+# Formulas and registry ports kept for older HobbyCAD checkouts after
+# something replaced them; they are not held to a pin.
+SUPERSEDED = V.get("superseded", {})
 
 
 def check_release_tarballs(where, text):
@@ -109,7 +129,7 @@ for o in vj.get("overrides", []):
 reg = ROOT.parent / "HobbyCAD-vcpkg" / "versions" / "baseline.json"
 if reg.exists():
     base = json.load(open(reg))["default"]
-    for port, key in (("opencascade", "opencascade"), ("libslvs", "libslvs"), ("lib3mf", "lib3mf"), ("openmesh", "openmesh"),
+    for port, key in (("opencascade", "opencascade"), ("libslvshc", "libslvshc"), ("lib3mf", "lib3mf"), ("openmesh", "openmesh"),
                       ("meshfix", "meshfix"), ("libgit2", "libgit2"), ("qtbase", "qt"), ("qtsvg", "qt"), ("qttools", "qt")):
         if port in base:
             got = base[port]["baseline"]
@@ -118,6 +138,8 @@ if reg.exists():
             if port == key and "vcpkg_port_version" in DEPS[key]:
                 pv = base[port].get("port-version", 0)
                 judge("registry", pv == DEPS[key]["vcpkg_port_version"], f"{port} port-version {pv}", DEPS[key]["vcpkg_port_version"])
+        elif port in DEPS:
+            drift("registry", f"{port} is missing from the baseline")
 else:
     notes.append("registry: ../HobbyCAD-vcpkg not checked out, skipped")
 
@@ -127,6 +149,9 @@ if tap.exists():
     allowed = set(V.get("brew_versioned_formulas_allowed", []))
     for f in sorted(tap.glob("*.rb")):
         name, text = f.stem, f.read_text()
+        if name in SUPERSEDED:
+            ok("tap", f"{name} superseded by {SUPERSEDED[name]}, kept for older checkouts")
+            continue
         if "@" in name and name not in allowed:
             drift("tap", f"stale versioned formula {name}.rb")
             continue
@@ -219,7 +244,7 @@ for wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
 # ---- macOS scripts -------------------------------------------------------
 for sh in sorted((ROOT / "tools" / "macos").glob("*.sh")):
     text = sh.read_text()
-    for dep, ver in sorted(set(re.findall(r"(opencascade|libgit2|libzip|lib3mf|libslvs)@([0-9][0-9.]*)", text))):
+    for dep, ver in sorted(set(re.findall(r"(opencascade|libgit2|libzip|lib3mf|libslvshc)@([0-9][0-9.]*)", text))):
         judge(f"tools/macos/{sh.name}", ver == DEPS[dep]["version"], f"{dep}@{ver}", DEPS[dep]["version"])
 
 # ---- report --------------------------------------------------------------

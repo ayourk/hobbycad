@@ -4,6 +4,8 @@
 
 #include "reducedviewport.h"
 
+#include <hobbycad/opengl_info.h>
+
 #include <QApplication>
 #include <QMouseEvent>
 #include <QPainter>
@@ -69,10 +71,15 @@ void ReducedViewport::paintEvent(QPaintEvent* event)
     QRect textRect = rect();
     textRect.setTop(rect().center().y() + 10);
     painter.drawText(textRect, Qt::AlignHCenter | Qt::AlignTop,
-        tr("3D viewport disabled\n\n"
-           "OpenGL 3.3 or higher is required for the 3D viewport.\n"
-           "File operations and geometry tools remain available.\n\n"
-           "Click here for details."));
+        reducedModeRequested()
+            ? tr("3D viewport off\n\n"
+                 "Reduced Mode was requested (HOBBYCAD_REDUCED_MODE=1).\n"
+                 "Sketching, file operations and the command line remain available.\n\n"
+                 "Click here for details.")
+            : tr("3D viewport off\n\n"
+                 "The 3D viewport could not start on this system.\n"
+                 "Sketching, file operations and the command line remain available.\n\n"
+                 "Click here for details."));
 }
 
 }  // namespace hobbycad

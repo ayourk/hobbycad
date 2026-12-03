@@ -27,10 +27,29 @@
 
 cmake_minimum_required(VERSION 3.20)
 
+# Oldest macOS the app supports; Info.plist declares the same value and the vcpkg
+# triplets build dependencies for it. Must be set before project(). Left unset,
+# clang targets the build machine's own macOS and the app will not launch on
+# anything older. An explicit -DCMAKE_OSX_DEPLOYMENT_TARGET or a
+# MACOSX_DEPLOYMENT_TARGET in the environment (Homebrew sets it to the local
+# macOS) still wins.
+if(NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET AND NOT DEFINED ENV{MACOSX_DEPLOYMENT_TARGET})
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
+endif()
+
 project(HobbyCAD
     VERSION   0.0.1
     LANGUAGES CXX
 )
+
+# Every other spelling of the version (a nightly build's stamp, the
+# Windows, MSI and macOS forms) comes from this one module; the workflows
+# run the same file with -P. See its header.
+include(cmake/HobbyCADVersion.cmake)
+# The commit this build is from (About, the update check), and where the
+# update check looks: the one place that names the release feed.
+include(cmake/HobbyCADGit.cmake)
+include(cmake/HobbyCADUpdates.cmake)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -87,7 +106,7 @@ if(HOBBYCAD_BUILD_APP)
     endif()
 endif()
 
-message(STATUS "HobbyCAD ${PROJECT_VERSION}")
+message(STATUS "HobbyCAD ${HOBBYCAD_VERSION_DISPLAY}")
 message(STATUS "Core library linkage: ${HOBBYCAD_CORE_LINKAGE}")
 message(STATUS "Build type: ${CMAKE_BUILD_TYPE}")
 message(STATUS "Build application: ${HOBBYCAD_BUILD_APP}")

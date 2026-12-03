@@ -25,7 +25,7 @@ on Linux or macOS, or `Get-FileHash` on Windows.
 **Linux**
 - Ubuntu: `sudo add-apt-repository ppa:ayourk/hobbycad && sudo apt install
   hobbycad`. The PPA carries this version for every supported series with
-  the pinned Qt 6.4.2, OpenCASCADE and libslvs packages; no `.deb` is
+  the pinned Qt 6.4.2, OpenCASCADE and libslvshc packages; no `.deb` is
   attached here.
 - Fedora and AlmaLinux 9: the `.rpm` files. Arch: the `.pkg.tar.zst`.
 - Any distribution: the `.AppImage` (make it executable and run it) or the

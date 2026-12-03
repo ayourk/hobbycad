@@ -71,6 +71,17 @@ public:
     virtual bool wheel(SketchCanvas&, QWheelEvent*)                        { return false; }
     virtual bool drawPreview(SketchCanvas&, QPainter&)                     { return false; }
 
+    /// True while the tool holds an unfinished gesture that is not drawing:
+    /// a wheel-driven scale or spacing change waiting for Enter or Escape.
+    ///
+    /// The canvas asks a tool about keys only while it is drawing an entity,
+    /// so without this Enter and Escape went straight to the canvas's own
+    /// cascade: a wheel gesture could not be applied from the keyboard, and
+    /// Escape left a previewed change on screen. Narrow on purpose: a tool
+    /// with nothing pending still answers false, and every other tool's key
+    /// handling is untouched.
+    virtual bool gestureInProgress(const SketchCanvas&) const              { return false; }
+
     /// Rewrite the click-order point list into this tool/mode's canonical
     /// storage layout, and report whether the result is usable.
     ///

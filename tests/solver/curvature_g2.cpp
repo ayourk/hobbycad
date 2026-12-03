@@ -67,6 +67,10 @@ int main() {
     ck(std::fabs(kA) > 0.1, "A's curvature is a real nonzero value (B adopted it, not flattened)");
 #else
     std::printf("  [note] SLVS_HAS_CURVATURE absent: G2 skipped by design (needs the 0010 cut)\n");
+    // A skip is not a pass: say which it was. Only the wiring solve ran; the
+    // G2 result itself was not checked. Exit 0 keeps a build against an older
+    // libslvs green by design.
+    if (!fails) { std::printf("\nSKIPPED (G2 not checked, only the wiring solve)\n"); return 0; }
 #endif
     std::printf("%s\n", fails ? "FAILED" : "OK");
     return fails ? 1 : 0;

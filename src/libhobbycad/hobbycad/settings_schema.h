@@ -38,6 +38,21 @@ constexpr const char* CliScrollback = "preferences/cliScrollback";
 constexpr const char* ZUpOrientation = "preferences/zUpOrientation";
 constexpr const char* OrbitSelected = "preferences/orbitSelected";
 constexpr const char* ShowCursorHints = "preferences/showCursorHints";
+/// Run the 3D viewport on a software OpenGL renderer when no accelerated
+/// one exists, instead of Reduced Mode. On by default on macOS only.
+constexpr const char* AllowSoftwareGL = "preferences/allowSoftwareGL";
+/// Let other programs on this computer, run by the same person, send
+/// command lines to the open HobbyCAD (an MCP bridge, a script):
+/// hobbycad/remote/local_command_server.h. Off by default.
+constexpr const char* AllowCommandAccess = "preferences/allowCommandAccess";
+/// Which releases the update check offers: "releases", "prereleases" or
+/// "nightly" (hobbycad/update_check.h). Unset, a nightly build follows the
+/// nightlies and any other build the releases.
+constexpr const char* UpdateChannel = "updates/channel";
+/// When the update check runs by itself: "off" (only when asked, the
+/// default: a check tells the feed's host this computer's address and the
+/// program's version), "at_start" or "daily".
+constexpr const char* UpdateAutoCheck = "updates/autoCheck";
 constexpr const char* SketchShowPoints = "sketch/view/points";
 constexpr const char* SketchShowConstraints = "sketch/view/constraints";
 constexpr const char* SketchShowDimensions = "sketch/view/dimensions";

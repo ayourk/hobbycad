@@ -21,13 +21,27 @@ on:
       - 'LICENSE'
       - '*.md'
   workflow_dispatch:
-  # Callable from another workflow (a release workflow that gathers every
-  # package on a tag); the triggers above stay as they are.
+  # Callable from another workflow (nightly.yml; Ubuntu releases ship
+  # through the PPA instead); the triggers above stay as they are.
   workflow_call:
+    inputs:
+      nightly:
+        description: Nightly stamp YYYY.MM.DD[.N] (cmake/HobbyCADVersion.cmake); empty for a release build
+        type: string
+        default: ''
+      legs:
+        description: Space-separated legs to build (distro-arch, e.g. "ubuntu2404-amd64 ubuntu2204-amd64"); empty builds them all
+        type: string
+        default: ''
 
 env:
+  # Every package ships the update check: without libcurl the build fails
+  # instead of quietly leaving it out (cmake/HobbyCADUpdates.cmake).
+  HOBBYCAD_UPDATE_CHECK: "ON"
   ACTIONS_STEP_DEBUG: true
   ACTIONS_RUNNER_DEBUG: true
+  # Read by CMake (cmake/HobbyCADVersion.cmake) inside dpkg-buildpackage.
+  HOBBYCAD_NIGHTLY: ${{ inputs.nightly }}
 
 jobs:
 
@@ -44,6 +58,10 @@ jobs:
     container: ${{ matrix.container }}
     env:
       DEBIAN_FRONTEND: noninteractive
+      # A caller naming its legs (nightly.yml builds two) skips the rest.
+      # GitHub fixes a job's matrix before an expression could filter it,
+      # so a leg left out still starts, then skips every step.
+      HC_LEG_SKIP: ${{ inputs.legs && !contains(format(' {0} ', inputs.legs), format(' {0}-{1} ', matrix.distro, matrix.arch)) }}
 
     strategy:
       fail-fast: false
@@ -94,17 +112,22 @@ jobs:
     steps:
       # A bare image has none of what the hosted runner provides; sudo lets
       # the steps below run unchanged as root.
+      - name: Leg not requested
+        if: env.HC_LEG_SKIP == 'true'
+        run: echo "This run builds only ${{ inputs.legs }}; ${{ matrix.distro }}-${{ matrix.arch }} is skipped."
+
       - name: Prepare the container
-        if: matrix.container != ''
+        if: matrix.container != '' && env.HC_LEG_SKIP != 'true'
         run: |
           apt-get update
           apt-get install -y git sudo ca-certificates curl gnupg software-properties-common tzdata
 
       - name: Checkout HobbyCAD
+        if: env.HC_LEG_SKIP != 'true'
         uses: actions/checkout@v7
 
       - name: Add the HobbyCAD PPA (Ubuntu)
-        if: startsWith(matrix.distro, 'ubuntu')
+        if: startsWith(matrix.distro, 'ubuntu') && env.HC_LEG_SKIP != 'true'
         run: |
           sudo add-apt-repository -y ppa:ayourk/hobbycad
           echo 'Package: *
@@ -113,27 +136,27 @@ jobs:
           sudo apt-get update
 
       # The build dependencies are debian/control's Build-Depends. On Ubuntu
-      # the PPA supplies all of them, Qt 6.4.2 on 22.04, libslvs-dev and
+      # the PPA supplies all of them, Qt 6.4.2 on 22.04, libslvshc-dev and
       # nlohmann-json3-dev (>= 3.12.0) included.
       - name: Install build dependencies (Ubuntu)
-        if: startsWith(matrix.distro, 'ubuntu')
+        if: startsWith(matrix.distro, 'ubuntu') && env.HC_LEG_SKIP != 'true'
         run: scripts/ci/install-build-deps.sh deb --extra curl xz-utils
         # With MeshFix again (see the commented Debian step below), the PPA
         # carries it for jammy and noble:
         # run: scripts/ci/install-build-deps.sh deb --extra curl xz-utils libmeshfix-dev
 
-      # Debian has no libslvs and an older nlohmann-json, so the container
+      # Debian has no libslvshc and an older nlohmann-json, so the container
       # job builds those two from the versions.json pins and installs the
       # rest of debian/control's Build-Depends.
       - name: Install build dependencies (Debian)
-        if: startsWith(matrix.distro, 'debian')
-        run: scripts/ci/install-build-deps.sh deb --provided libslvs-dev,nlohmann-json3-dev --extra libeigen3-dev curl xz-utils ca-certificates
+        if: startsWith(matrix.distro, 'debian') && env.HC_LEG_SKIP != 'true'
+        run: scripts/ci/install-build-deps.sh deb --provided libslvshc-dev,nlohmann-json3-dev --extra libeigen3-dev curl xz-utils ca-certificates
 
       - name: Build pinned dependencies (Debian)
-        if: startsWith(matrix.distro, 'debian')
+        if: startsWith(matrix.distro, 'debian') && env.HC_LEG_SKIP != 'true'
         run: |
           scripts/ci/build-nlohmann-json.sh
-          scripts/ci/build-libslvs.sh --static
+          scripts/ci/build-libslvshc.sh --static
 
       # MeshFix is not built: nothing in the package uses it (devtest only
       # probes for it), and it is the planned auto-repair backend for
@@ -161,12 +184,24 @@ jobs:
       #     # the package build runs the test suites against this library.
       #     ldconfig
 
+      # A nightly's package version is the base plus the stamp,
+      # 0.0.1.2026.10.07-1: above every earlier nightly, and below the next
+      # release, which is the next version (0.0.2).
+      - name: Nightly package version
+        if: env.HOBBYCAD_NIGHTLY != '' && env.HC_LEG_SKIP != 'true'
+        run: |
+          full=$(cmake -DFIELD=full -P cmake/HobbyCADVersion.cmake)
+          sed -i "1s/^hobbycad ([^)]*)/hobbycad (${full}-1)/" debian/changelog
+          head -1 debian/changelog
+          head -1 debian/changelog | grep -qF "(${full}-1)"
+
       - name: Build the packages with the repository's debian/ directory
+        if: env.HC_LEG_SKIP != 'true'
         run: |
           # debian/ is the authoritative packaging: it produces hobbycad and
           # libhobbycad-dev and takes the runtime dependencies (the OCCT 8.0
           # libraries among them) from shlibs instead of a hand-written list.
-          # The Debian legs built libslvs and nlohmann-json from source above,
+          # The Debian legs built libslvshc and nlohmann-json from source above,
           # so the build-dependency check is skipped there.
           SKIP_DEPS=""
           case "${{ matrix.distro }}" in debian*) SKIP_DEPS="-d" ;; esac
@@ -176,6 +211,7 @@ jobs:
           ls -la artifacts
 
       - name: Upload DEB
+        if: env.HC_LEG_SKIP != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact_name }}-deb

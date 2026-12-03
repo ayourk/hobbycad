@@ -9,8 +9,8 @@
     {
       "kind": "git",
       "repository": "https://github.com/ayourk/hobbycad-vcpkg",
-      "baseline": "7ba84aa174f483afd7888de1d9c738b7f40d8953",
-      "packages": ["freetype", "lib3mf", "libgit2", "libslvs", "meshfix", "opencascade", "openmesh", "qtbase", "qtsvg", "qttools"]
+      "baseline": "d0d422e367cd26513030e6c20c33aa558857ba34",
+      "packages": ["freetype", "lib3mf", "libgit2", "libslvshc", "meshfix", "opencascade", "openmesh", "qtbase", "qtsvg", "qttools"]
     }
   ]
 }

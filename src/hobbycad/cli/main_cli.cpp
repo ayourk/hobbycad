@@ -29,7 +29,7 @@ namespace {
 
 void printVersion()
 {
-    std::cout << "HobbyCAD " << hobbycad::version() << "\n"
+    std::cout << "HobbyCAD " << hobbycad::displayVersion() << "\n"
               << "Copyright (C) 2024-2026 HobbyCAD Contributors\n"
               << "License: GPL-3.0-only\n";
 }

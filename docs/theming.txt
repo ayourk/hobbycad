@@ -207,6 +207,15 @@ A complete dark theme example:
         height: 0px;
     }
 
+Link colors. A stylesheet has no property for the color of a link in rich text (the "All releases" link on Preferences > Updates, the status bar's "Update available"), because Qt takes it from the palette. A theme names it on a class no window shows, and HobbyCAD copies it into the palette whenever a theme is applied:
+
+    hobbycad--ThemeColors {
+        qproperty-link: #0b5cad;
+        qproperty-linkVisited: #6a3fa0;
+    }
+
+A theme that names neither gets those two colors on a light background and their RGB inverse (#f4a352, #95c05f) on a dark one, which is what the built-in dark theme names.
+
 
 == 5.  Built-in Dark Terminal Styling ==
 

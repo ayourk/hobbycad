@@ -33,14 +33,25 @@ on:
         type: string
         required: false
         default: hobbycad-windows-x64-msvc
+      nightly:
+        description: Nightly stamp YYYY.MM.DD[.N] (cmake/HobbyCADVersion.cmake); empty for a release build
+        type: string
+        required: false
+        default: ''
     outputs:
       msvc-toolset:
         description: The MSVC toolset the build used; a job packaging its runtime DLLs needs one at least this new.
         value: ${{ jobs.msvc-x64.outputs.msvc-toolset }}
 
 env:
+  # Every package ships the update check: without libcurl the build fails
+  # instead of quietly leaving it out (cmake/HobbyCADUpdates.cmake).
+  HOBBYCAD_UPDATE_CHECK: "ON"
   ACTIONS_STEP_DEBUG: true
   ACTIONS_RUNNER_DEBUG: true
+  # Read by CMake at configure (cmake/HobbyCADVersion.cmake): the version
+  # the program reports and its Windows version resource.
+  HOBBYCAD_NIGHTLY: ${{ inputs.nightly }}
 
 jobs:
 
@@ -101,12 +112,12 @@ jobs:
         shell: pwsh
         run: scripts/ci/select-msvc-toolset.ps1 -Arch x64 -TripletSource vcpkg-custom-triplets -TripletOut "$env:RUNNER_TEMP\vcpkg-triplets"
 
+      # vcvarsall for the toolset chosen above, exported to the later steps.
+      # Replaces ilammy/msvc-dev-cmd, which still declares Node 20, and keeps
+      # VCPKG_ROOT on the pinned clone rather than Visual Studio's own vcpkg.
       - name: Setup MSVC developer environment
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x64
-          toolset: ${{ steps.msvc.outputs.toolset }}
-          vsversion: ${{ steps.msvc.outputs.vsversion }}
+        shell: pwsh
+        run: scripts/ci/msvc-dev-env.ps1 -Arch x64 -VsPath "${{ steps.msvc.outputs.vspath }}" -Toolset "${{ steps.msvc.outputs.toolset }}"
 
       - name: Clear vcpkg registry cache
         run: |
@@ -178,6 +189,36 @@ jobs:
           Write-Host "Static build produced: $exe"
           Write-Host "Size: $([math]::Round((Get-Item $exe).Length / 1MB, 1)) MB"
 
+      # Mesa's llvmpipe, the opt-in software OpenGL fallback, in bin\mesa: the
+      # zip, the MSI and the Inno installer all take it from this tree. The
+      # pin (version, URL, SHA-256) is versions.json's; the archive is cached
+      # under its own SHA-256, so a new pin is a new key and needs no fallback.
+      - name: Mesa pin
+        id: mesa
+        shell: pwsh
+        run: |
+          $pin = (Get-Content -Raw versions.json | ConvertFrom-Json).binaries."mesa-dist-win"
+          "sha256=$($pin.sha256)" >> $env:GITHUB_OUTPUT
+          "archive=${{ runner.temp }}\mesa-cache\$([IO.Path]::GetFileName($pin.url))" >> $env:GITHUB_OUTPUT
+
+      - name: Restore Mesa archive
+        id: mesa-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}\mesa-cache
+          key: mesa-dist-win-${{ steps.mesa.outputs.sha256 }}
+
+      - name: Stage Mesa software OpenGL
+        shell: pwsh
+        run: scripts/ci/stage-mesa.ps1 -Dest build\install\bin -Archive "${{ steps.mesa.outputs.archive }}"
+
+      - name: Save Mesa archive
+        if: steps.mesa-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}\mesa-cache
+          key: mesa-dist-win-${{ steps.mesa.outputs.sha256 }}
+
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
@@ -192,9 +233,9 @@ jobs:
           # A run-anywhere tree for people who want no installer: the install
           # tree plus the Visual C++ runtime DLLs beside the program, the only
           # dynamic dependency the static-md build has.
-          $version = Select-String -Path CMakeLists.txt -Pattern '^\s*VERSION\s+([0-9.]+)' |
-                     Select-Object -First 1 | ForEach-Object { $_.Matches[0].Groups[1].Value }
-          if (-not $version) { Write-Host "::warning::version not found in CMakeLists.txt; using the 0.0.0 sentinel"; $version = "0.0.0" }
+          # "0.0.1", or "nightly-2026.10.07" for a nightly build.
+          $version = cmake -DFIELD=file -P cmake/HobbyCADVersion.cmake
+          if ($LASTEXITCODE -ne 0 -or -not $version) { Write-Error "cmake/HobbyCADVersion.cmake gave no version"; exit 1 }
           $name = "HobbyCAD-$version-windows-x64"
           New-Item -ItemType Directory -Force -Path "zip\$name" | Out-Null
           Copy-Item -Recurse build\install\* "zip\$name\"

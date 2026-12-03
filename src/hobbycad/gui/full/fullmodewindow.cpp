@@ -6,6 +6,7 @@
 #include "../propertyrow.h"
 #include <hobbycad/units.h>
 #include "fullmodewindow.h"
+#include "../../softwaregl.h"
 #include "../settingvalue.h"
 #include "../planetransformpanel.h"
 #include <QPushButton>
@@ -41,6 +42,7 @@
 #include <QLabel>
 #include <QMessageBox>
 #include <QSettings>
+#include <QSignalBlocker>
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QStyle>
@@ -119,6 +121,53 @@ void FullModeWindow::connectViewportSignals()
     // If 3D was toggled before the viewport had painted (e.g. run-script starts
     // straight in a sketch), seed the sketch 3D view the moment the view is up.
     connect(m_viewport, &ViewportWidget::viewInitialized, this, [this]() {
+        // On Windows OpenGL makes no context before the view has a window, so
+        // startup could not name the renderer; the view's own context can.
+        if (m_glInfo.renderer.empty()) {
+            const OpenGLInfo& drawn = m_viewport->contextInfo();
+            m_glInfo.renderer = drawn.renderer;
+            m_glInfo.vendor = drawn.vendor;
+            m_glInfo.version = drawn.version;
+            m_glInfo.majorVersion = drawn.majorVersion;
+            m_glInfo.minorVersion = drawn.minorVersion;
+        }
+        // Then a software renderer the preference does not allow (Windows'
+        // GDI Generic, where there is no GPU driver) is declined here, as
+        // startup declines one it can see. Queued: the viewport is still
+        // inside the paintEvent that emitted this.
+        if (m_viewport->softwareRendering() && !softwaregl::allowed()) {
+            m_glInfo.softwareRendererDeclined = true;
+            QTimer::singleShot(0, this, [this]() {
+                if (!m_viewport)
+                    return;
+                showSoftwareRendererDeclined();
+                // A --exec sketch still opens; 2D needs no viewport.
+                if (m_pendingStartupSketch.has_value()) {
+                    const SketchPlane pl = *m_pendingStartupSketch;
+                    m_pendingStartupSketch.reset();
+                    createSketchOnPlane(pl);
+                }
+            });
+            m_pendingSketchSeed = false;
+            return;
+        }
+        // A viewport created after startup (the preference allowed software
+        // rendering) starts empty: put the model back in it.
+        if (m_redisplayOnInit) {
+            m_redisplayOnInit = false;
+            refreshModelViews();
+            refreshConstructionPlaneVisuals();
+        }
+        // A viewport on the software renderer works but is slow; say so, so
+        // the slowness is not mistaken for a fault or a GPU that is in use.
+        if (runningOnSoftwareGL()) {
+            setGlModeText(QStringLiteral("\u26A0 ") + tr("Software rendering"),
+                          tr("No hardware-accelerated OpenGL is available, so the "
+                             "3D viewport runs on the software renderer. It works, "
+                             "but expect it to be slower."));
+        } else {
+            refreshGlModeLabel();
+        }
         // Startup --exec sketch: the viewport is now fully up, so switch to the
         // 2D sketch (deferred so it runs after this first paint completes).
         if (m_pendingStartupSketch.has_value()) {
@@ -140,6 +189,12 @@ void FullModeWindow::connectViewportSignals()
         }
         m_pendingSketchSeed = false;
     });
+    connect(m_viewport, &ViewportWidget::rotationAxisChanged,
+            this, [this](ViewportWidget::RotationAxis axis) {
+        static const char* names[] = { "X", "Y", "Z" };
+        if (m_axisLabel) m_axisLabel->setText(tr("Axis: %1").arg(names[axis]));
+    });
+    connect(m_viewport, &ViewportWidget::homeRequested, this, &FullModeWindow::goHome);
 }
 
 // The sketch's 2D/3D toggle drives the viewport stack.
@@ -293,13 +348,8 @@ void FullModeWindow::connectViewActions()
     // View > Reset View and the nav Home button are sketch-aware: inside a
     // sketch, "home" is the top-down plane view at the 2D scale; outside, the
     // default camera reset.
-    auto goHome = [this]() {
-        if (m_inSketchMode) syncViewportToSketchView();
-        else if (m_viewport) m_viewport->resetCamera();
-    };
     if (resetViewAction())
-        connect(resetViewAction(), &QAction::triggered, this, goHome);
-    connect(m_viewport, &ViewportWidget::homeRequested, this, goHome);
+        connect(resetViewAction(), &QAction::triggered, this, &FullModeWindow::goHome);
 
     // Connect View > Look At Sketch Plane: orient the 3D camera square onto
     // the active sketch's plane, the way Fusion's "Look At" does.
@@ -341,16 +391,6 @@ void FullModeWindow::connectViewActions()
         });
     }
 
-    // Connect View > Rotate Left/Right (90° around Z axis)
-    if (rotateLeftAction()) {
-        connect(rotateLeftAction(), &QAction::triggered,
-                this, [this]() { m_viewport->rotateCamera90(-2); });
-    }
-    if (rotateRightAction()) {
-        connect(rotateRightAction(), &QAction::triggered,
-                this, [this]() { m_viewport->rotateCamera90(2); });
-    }
-
     // Connect View > Toolbar toggle
     if (toolbarToggleAction()) {
         connect(toolbarToggleAction(), &QAction::toggled,
@@ -369,44 +409,41 @@ void FullModeWindow::connectViewActions()
                 m_sketchCanvas, &SketchCanvas::setSnapToGrid);
     }
 
-    // Connect View > Z-Up Orientation toggle
+}
+
+// The View actions and panel commands that act on the 3D viewport. Wired
+// whenever a viewport is created, at startup or later (software rendering
+// allowed in place), and only then: with none there is nothing to act on.
+// Every connection names the viewport as its receiver or context, so it
+// goes with the viewport when that is torn down.
+void FullModeWindow::connectViewportActions()
+{
+    if (!m_viewport)
+        return;
+
+    // View > Rotate Left/Right (90° around Z axis)
+    if (rotateLeftAction()) {
+        connect(rotateLeftAction(), &QAction::triggered,
+                m_viewport, [this]() { m_viewport->rotateCamera90(-2); });
+    }
+    if (rotateRightAction()) {
+        connect(rotateRightAction(), &QAction::triggered,
+                m_viewport, [this]() { m_viewport->rotateCamera90(2); });
+    }
+
+    // View > Z-Up Orientation and Orbit Selected Object
     if (zUpAction()) {
         connect(zUpAction(), &QAction::toggled,
                 m_viewport, &ViewportWidget::setZUpOrientation);
     }
-
-    // Connect View > Orbit Selected Object toggle
     if (orbitSelectedAction()) {
         connect(orbitSelectedAction(), &QAction::toggled,
                 m_viewport, &ViewportWidget::setOrbitSelectedObject);
     }
 
-    // Connect units change to viewport scale bar
+    // Units change to the viewport scale bar
     connect(this, &MainWindow::unitsChanged,
             m_viewport, &ViewportWidget::setUnitSystem);
-}
-
-// CLI panel viewport commands (zoom, pan, rotate); only work in full mode.
-void FullModeWindow::connectCliViewportCommands()
-{
-    // Connect CLI panel viewport commands (only work in full mode)
-    if (cliPanel()) {
-        connect(cliPanel(), &CliPanel::zoomRequested,
-                m_viewport, &ViewportWidget::setZoomPercent);
-        connect(cliPanel(), &CliPanel::zoomHomeRequested,
-                m_viewport, &ViewportWidget::fitAll);
-        connect(cliPanel(), &CliPanel::panToRequested,
-                m_viewport, &ViewportWidget::panTo);
-        connect(cliPanel(), &CliPanel::panHomeRequested,
-                this, [this]() { m_viewport->panTo(0.0, 0.0, 0.0); });
-        connect(cliPanel(), &CliPanel::rotateRequested,
-                m_viewport, &ViewportWidget::rotateOnAxis);
-        connect(cliPanel(), &CliPanel::rotateHomeRequested,
-                m_viewport, &ViewportWidget::resetCamera);
-
-        // Mark viewport as connected so CLI knows commands will work
-        cliPanel()->setViewportConnected(true);
-    }
 }
 
 // Construction planes and the Project tree: New Construction Plane, plane
@@ -465,9 +502,13 @@ FullModeWindow::FullModeWindow(const OpenGLInfo& glInfo, QWidget* parent)
     // Viewport stack (3D viewport vs 2D sketch canvas)
     m_viewportStack = new QStackedWidget(container);
 
-    m_viewport = new ViewportWidget(m_viewportStack);
-    m_viewportStack->addWidget(m_viewport);
-    connectViewportSignals();
+    // A software renderer that is not allowed: no viewport is created (so no
+    // GL context either) until the preference allows it.
+    if (!m_glInfo.softwareRendererDeclined) {
+        m_viewport = new ViewportWidget(m_viewportStack);
+        m_viewportStack->addWidget(m_viewport);
+        connectViewportSignals();
+    }
 
     m_sketchCanvas = new SketchCanvas(m_viewportStack);
     installSketchCanvasResolvers();
@@ -494,7 +535,7 @@ FullModeWindow::FullModeWindow(const OpenGLInfo& glInfo, QWidget* parent)
     setCentralWidget(container);
 
     connectViewActions();
-    connectCliViewportCommands();
+    connectViewportActions();
     connectConstructionSignals();
 
     finalizeLayout();
@@ -505,14 +546,11 @@ FullModeWindow::FullModeWindow(const OpenGLInfo& glInfo, QWidget* parent)
     m_axisLabel->setObjectName(QStringLiteral("AxisLabel"));
     statusBar()->addPermanentWidget(m_axisLabel);
 
-    connect(m_viewport, &ViewportWidget::rotationAxisChanged,
-            this, [this](ViewportWidget::RotationAxis axis) {
-        static const char* names[] = { "X", "Y", "Z" };
-        m_axisLabel->setText(tr("Axis: %1").arg(names[axis]));
-    });
-
     // Apply saved preferences (rotation axis, spin/snap params, grid)
     applyPreferences();
+
+    if (m_glInfo.softwareRendererDeclined)
+        showSoftwareRendererDeclined();
 
     // Initialize default parameters (now in base class)
     initDefaultParameters();
@@ -581,39 +619,52 @@ SketchCanvas* FullModeWindow::activeSketchCanvas() const
     return m_inSketchMode ? m_sketchCanvas : nullptr;
 }
 
+bool FullModeWindow::runningOnSoftwareGL() const
+{
+    // A dropped viewport draws nothing, on any renderer.
+    return m_viewport
+        && (m_viewport->softwareRendering() || m_glInfo.softwareRenderer());
+}
+
 void FullModeWindow::applyPreferences()
 {
     namespace keys = settings::keys;
 
-    // Rotation axis (defaults and ranges: hobbycad/settings_schema.h)
-    m_viewport->setRotationAxis(
-        static_cast<ViewportWidget::RotationAxis>(settingInt(keys::DefaultAxis)));
+    // What every window applies: key bindings and the cursor-hint
+    // preference on every sketch canvas. Skipping it left "Show cursor
+    // hints" changed in Preferences without effect here until a restart.
+    MainWindow::applyPreferences();
 
-    // PgUp/PgDn
-    m_viewport->setSpinParams(settingInt(keys::PageStepDeg), settingInt(keys::SpinInterval));
-
-    // Arrow snap animation
-    m_viewport->setSnapParams(settingInt(keys::SnapStepDeg), settingInt(keys::SnapInterval));
-
-    // Grid
-    m_viewport->setGridVisible(settingBool(keys::ShowGrid));
-
-    // Coordinate system and orbit behavior
+    // The menu checks follow the preferences whether or not a viewport exists
+    // (it can be off: dropped after a failure, or a software renderer that is
+    // not allowed).
     const bool zUp = settingBool(keys::ZUpOrientation);
-    m_viewport->setZUpOrientation(zUp);
     if (zUpAction()) {
         zUpAction()->setChecked(zUp);
     }
-
     const bool orbitSelected = settingBool(keys::OrbitSelected);
-    m_viewport->setOrbitSelectedObject(orbitSelected);
     if (orbitSelectedAction()) {
         orbitSelectedAction()->setChecked(orbitSelected);
     }
 
-    // Update axis label
-    static const char* names[] = { "X", "Y", "Z" };
-    m_axisLabel->setText(tr("Axis: %1").arg(names[m_viewport->rotationAxis()]));
+    if (m_viewport) {
+        // Rotation axis (defaults and ranges: hobbycad/settings_schema.h)
+        m_viewport->setRotationAxis(
+            static_cast<ViewportWidget::RotationAxis>(settingInt(keys::DefaultAxis)));
+        // PgUp/PgDn
+        m_viewport->setSpinParams(settingInt(keys::PageStepDeg), settingInt(keys::SpinInterval));
+        // Arrow snap animation
+        m_viewport->setSnapParams(settingInt(keys::SnapStepDeg), settingInt(keys::SnapInterval));
+        // Grid
+        m_viewport->setGridVisible(settingBool(keys::ShowGrid));
+        // Coordinate system and orbit behavior
+        m_viewport->setZUpOrientation(zUp);
+        m_viewport->setOrbitSelectedObject(orbitSelected);
+
+        // Update axis label
+        static const char* names[] = { "X", "Y", "Z" };
+        m_axisLabel->setText(tr("Axis: %1").arg(names[m_viewport->rotationAxis()]));
+    }
 
     // Reload sketch canvas key bindings
     if (m_sketchCanvas) {
@@ -682,7 +733,11 @@ void FullModeWindow::beginStartupSketch(SketchPlane plane)
     // first, THEN switch to the 2D sketch. If the OCCT view is already up, begin
     // now; otherwise wait for viewInitialized (or viewInitFailed) to enter, so
     // the run-script path behaves like an interactive sketch on a warmed-up app.
-    if (m_viewport && !m_viewport->view().IsNull()) {
+    // With no viewport at all (a software renderer declined at startup, or
+    // the view dropped after a failure) there is nothing to wait for: no
+    // viewInitialized will ever come, and 2D needs no viewport. Waiting
+    // here left "--exec create sketch" doing nothing.
+    if (!m_viewport || !m_viewport->view().IsNull()) {
         createSketchOnPlane(plane);
     } else {
         m_pendingStartupSketch = plane;
@@ -876,6 +931,9 @@ void FullModeWindow::exitSketchMode()
     // setCurrentWidget would blank the stack); then keep the current page.
     if (m_viewport)
         m_viewportStack->setCurrentWidget(m_viewport);
+    else if (auto* notice = m_viewportStack->findChild<QWidget*>(
+                 QStringLiteral("ViewportUnavailableNotice"), Qt::FindDirectChildrenOnly))
+        m_viewportStack->setCurrentWidget(notice);
 
     // The sketch is finished: discard the in-sketch 3D orientation and restore
     // the pre-sketch model camera saved when 3D was first entered this sketch.
@@ -1256,77 +1314,274 @@ bool FullModeWindow::setBodyVisible(int bodyId, bool visible)
 bool FullModeWindow::dropViewport()
 {
     try {
-        // Stop anything that would touch OCCT again. The handles are
-        // released rather than used: the driver that just failed must not
-        // be asked to render, clear, or even remove an object.
-        m_solidAisShapes.clear();
-        m_sketchWireframes.clear();
-
-        // The 3D viewport is only ONE page of m_viewportStack, which lives
-        // inside the central widget alongside the sketch canvas, timeline and
-        // toolbars. Replacing the central widget (setCentralWidget) would DELETE
-        // all of that, the sketch canvas included, so "sketching continues"
-        // would be a lie. Instead drop just the 3D page and keep everything
-        // else, whether we are mid-sketch or in the model view.
-        if (m_viewport && m_viewportStack) {
-            m_viewportStack->removeWidget(m_viewport);
-            m_viewport->hide();
-            m_viewport->setParent(nullptr);
-            m_viewport->deleteLater();
-            m_viewport = nullptr;
-
-            if (m_inSketchMode && m_sketchCanvas) {
-                // Mid-sketch: fall back to the 2D canvas and clear the 3D latch.
-                m_viewportStack->setCurrentWidget(m_sketchCanvas);
-                m_sketchCanvas->setSketchMode(false);
-                if (m_sketchToolbar) m_sketchToolbar->set3DChecked(false);
-            } else {
-                // Model view: fill the viewport's slot with a notice PAGE (not
-                // the central widget) so the sketch UI survives.
-                auto* notice = new QLabel(
-                    tr("The 3D viewport is unavailable.\n\n"
-                       "Sketching and file operations still work."),
-                    m_viewportStack);
-                notice->setAlignment(Qt::AlignCenter);
-                notice->setObjectName(QStringLiteral("ViewportUnavailableNotice"));
-                m_viewportStack->addWidget(notice);
-                m_viewportStack->setCurrentWidget(notice);
-            }
-
-            setGlModeText(QStringLiteral("\u26A0 ")
-                              + tr("Reduced Mode: 3D viewport stopped"),
-                          tr("The 3D viewport failed during this session and was "
-                             "switched off. Sketching and file operations "
-                             "continue; details are in the crash log."));
-            return true;
-        }
-
-        // No stack to fall back into (should not happen in Full Mode): keep the
-        // last-resort central-widget replacement so the window is not a gray
-        // hole.
-        if (m_viewport) {
-            m_viewport->hide();
-            m_viewport->setParent(nullptr);
-            m_viewport->deleteLater();
-            m_viewport = nullptr;
-        }
-        auto* notice = new QLabel(
-            tr("The 3D viewport is unavailable.\n\n"
-               "Sketching and file operations still work."), this);
-        notice->setAlignment(Qt::AlignCenter);
-        notice->setObjectName(QStringLiteral("ViewportUnavailableNotice"));
-        setCentralWidget(notice);
-
-        setGlModeText(QStringLiteral("\u26A0 ")
+        // The driver that just failed must not be asked to render, clear, or
+        // even remove an object: teardownViewport releases handles, never uses
+        // them.
+        teardownViewport(tr("The 3D viewport is unavailable.\n\n"
+                            "Sketching and file operations still work."),
+                         false);
+        setGlModeText(QStringLiteral("⚠ ")
                           + tr("Reduced Mode: 3D viewport stopped"),
                       tr("The 3D viewport failed during this session and was "
-                         "switched off. Details are in the crash log."));
+                         "switched off. Sketching and file operations "
+                         "continue; details are in the crash log."));
         return true;
     } catch (...) {
         // Tearing down failed too. Say no; the caller then saves and exits
         // rather than pretending the window is usable.
         return false;
     }
+}
+
+void FullModeWindow::teardownViewport(const QString& notice, bool offerSoftware)
+{
+    // Everything displayed in the old viewport belongs to its OCCT context.
+    // Forget it here, without touching the context: a viewport created later
+    // would refuse an object "displayed in another context".
+    m_solidAisShapes.clear();
+    m_sketchWireframes.clear();
+    m_constructionPlaneVis.clear();
+    m_sketchPlaneVis.Nullify();
+    m_sliceClipPlane.Nullify();
+    m_sketch3DSeeded = false;
+    m_redisplayOnInit = false;
+    if (QAction* slice = sliceAction(); slice && slice->isChecked()) {
+        const QSignalBlocker block(slice);
+        slice->setChecked(false);
+    }
+
+    // The 3D viewport is only ONE page of m_viewportStack, which lives inside
+    // the central widget alongside the sketch canvas, timeline and toolbars.
+    // Replacing the central widget would DELETE all of that, the sketch canvas
+    // included, so drop just the 3D page and keep everything else.
+    if (m_viewport) {
+        m_viewportStack->removeWidget(m_viewport);
+        m_viewport->hide();
+        m_viewport->setParent(nullptr);
+        m_viewport->deleteLater();
+        m_viewport = nullptr;
+    }
+
+    // The notice is a PAGE of the stack, shown in the model view and again
+    // whenever a sketch is left.
+    removeViewportNotice();
+    auto* page = new QWidget(m_viewportStack);
+    page->setObjectName(QStringLiteral("ViewportUnavailableNotice"));
+    auto* column = new QVBoxLayout(page);
+    column->addStretch();
+    auto* text = new QLabel(notice, page);
+    text->setAlignment(Qt::AlignCenter);
+    text->setWordWrap(true);
+    column->addWidget(text);
+    if (offerSoftware && softwaregl::available()) {
+        auto* allow = new QPushButton(tr("Try Software Rendering"), page);
+        connect(allow, &QPushButton::clicked, this, [this]() {
+            QSettings().setValue(QLatin1String(settings::keys::AllowSoftwareGL), true);
+            applySoftwareGLPreference(true);
+        });
+        column->addWidget(allow, 0, Qt::AlignHCenter);
+    }
+    column->addStretch();
+    m_viewportStack->addWidget(page);
+
+    if (m_inSketchMode && m_sketchCanvas) {
+        // Mid-sketch: stay on the 2D canvas and clear the 3D latch.
+        m_viewportStack->setCurrentWidget(m_sketchCanvas);
+        m_sketchCanvas->setSketchMode(false);
+        if (m_sketchToolbar) m_sketchToolbar->set3DChecked(false);
+    } else {
+        m_viewportStack->setCurrentWidget(page);
+    }
+}
+
+void FullModeWindow::removeViewportNotice()
+{
+    if (auto* notice = m_viewportStack->findChild<QWidget*>(
+            QStringLiteral("ViewportUnavailableNotice"), Qt::FindDirectChildrenOnly)) {
+        m_viewportStack->removeWidget(notice);
+        notice->deleteLater();
+    }
+}
+
+void FullModeWindow::createViewport()
+{
+    if (m_viewport)
+        return;
+    removeViewportNotice();
+
+    // Slot 0, before the sketch canvas, where the constructor put the first.
+    // The OCCT view comes up on the first paint, and only a visible page
+    // paints: in the model view it is shown now; mid-sketch it waits for 3D.
+    m_viewport = new ViewportWidget(m_viewportStack);
+    m_viewportStack->insertWidget(0, m_viewport);
+    connectViewportSignals();
+    connectViewportActions();
+    m_redisplayOnInit = true;
+    applyPreferences();
+    if (!m_inSketchMode)
+        m_viewportStack->setCurrentWidget(m_viewport);
+}
+
+void FullModeWindow::showSoftwareRendererDeclined()
+{
+    teardownViewport(tr("The 3D viewport is off: only a software OpenGL renderer is "
+                        "available, and software rendering is not allowed.\n\n"
+                        "It works, but slowly. Sketching and file operations "
+                        "still work."),
+                     true);
+    setGlModeText(QStringLiteral("⚠ ") + tr("3D viewport off"),
+                  tr("Only a software OpenGL renderer (%1) is available, and "
+                     "software rendering is not allowed. Turn on \"Allow software "
+                     "OpenGL rendering\" in Preferences to use it.")
+                      .arg(QString::fromStdString(m_glInfo.renderer)));
+}
+
+void FullModeWindow::goHome()
+{
+    // Sketch-aware: inside a sketch, "home" is the top-down plane view at the
+    // 2D scale; outside, the default camera reset.
+    if (m_inSketchMode) syncViewportToSketchView();
+    else if (m_viewport) m_viewport->resetCamera();
+}
+
+void FullModeWindow::offerRestartForSoftwareGL()
+{
+    if (!softwaregl::available()) {
+        QMessageBox::information(this, tr("Software Rendering"),
+            tr("This installation has no software OpenGL renderer. Install "
+               "HobbyCAD again with its software OpenGL component to use it."));
+        return;
+    }
+    QMessageBox box(this);
+    box.setIcon(QMessageBox::Question);
+    box.setWindowTitle(tr("Restart HobbyCAD?"));
+    box.setText(tr("On Windows the software renderer starts with HobbyCAD. Restart "
+                   "HobbyCAD now to use it?"));
+    box.setInformativeText(tr("The project stays open; you are asked about "
+                              "unsaved changes first. Choose Later to switch "
+                              "the next time HobbyCAD starts."));
+    QPushButton* restartNow = box.addButton(tr("Restart Now"), QMessageBox::AcceptRole);
+    box.addButton(tr("Later"), QMessageBox::RejectRole);
+    box.setDefaultButton(restartNow);
+    box.exec();
+    if (box.clickedButton() == restartNow)
+        restartApplication();
+}
+
+QString FullModeWindow::viewportOffReason() const
+{
+    if (m_glInfo.softwareRendererDeclined)
+        return tr("Only a software OpenGL renderer (%1) is available, and software "
+                  "rendering is not allowed: \"viewport software on\" or Preferences "
+                  "allows it.").arg(QString::fromStdString(m_glInfo.renderer));
+    return tr("It is not running (it failed to start, or was turned off); "
+              "\"viewport retry\" tries again.");
+}
+
+view::ViewResult FullModeWindow::retryViewport()
+{
+    if (m_viewport)
+        return {true, tr("The 3D viewport is already running.").toStdString(),
+                view::Block::None};
+    if (m_glInfo.softwareRendererDeclined && !softwaregl::allowed())
+        return {false, viewportOffReason().toStdString(), view::Block::NoViewport};
+    createViewport();
+    return {true,
+            tr("Starting the 3D viewport again; \"viewport\" reports whether it came "
+               "up.").toStdString(),
+            view::Block::None};
+}
+
+view::ViewResult FullModeWindow::applyViewportCamera(const view::CameraCommand& c)
+{
+    const auto fail = [](view::Block why, const QString& message) {
+        return view::ViewResult{false, message.toStdString(), why};
+    };
+    const auto ok = [](const QString& message) {
+        return view::ViewResult{true, message.toStdString(), view::Block::None};
+    };
+    if (!m_viewport)
+        return fail(view::Block::NoViewport,
+                    MainWindow::tr("There is no 3D viewport. %1").arg(viewportOffReason()));
+    if (m_viewport->view().IsNull())
+        return fail(view::Block::NoViewport,
+                    tr("The 3D viewport has not started yet; it starts when it is shown."));
+    const auto num = [](double v) { return QString::number(v, 'g', 6); };
+
+    switch (c.op) {
+    case view::CameraOp::Show: {
+        double tx = 0, ty = 0, tz = 0, dx = 0, dy = 0, dz = 0;
+        m_viewport->cameraTarget(tx, ty, tz);
+        m_viewport->viewDirection(dx, dy, dz);
+        return ok(tr("3D camera: zoom %1%, looking at (%2, %3, %4) from direction "
+                     "(%5, %6, %7)")
+                      .arg(num(m_viewport->zoomPercent()), num(tx), num(ty), num(tz),
+                           num(dx), num(dy), num(dz)));
+    }
+    case view::CameraOp::Zoom:
+        m_viewport->setZoomPercent(c.value);
+        return ok(tr("3D camera zoomed to %1%.").arg(num(m_viewport->zoomPercent())));
+    case view::CameraOp::Fit:
+        m_viewport->fitAll();
+        return ok(tr("3D camera fitted to the model."));
+    case view::CameraOp::Pan:
+        m_viewport->panTo(c.x, c.y, c.z);
+        return ok(tr("3D camera centered on (%1, %2, %3).").arg(num(c.x), num(c.y), num(c.z)));
+    case view::CameraOp::PanHome:
+        m_viewport->panTo(0.0, 0.0, 0.0);
+        return ok(tr("3D camera centered on the origin."));
+    case view::CameraOp::Rotate:
+        if (c.axis == 0)
+            return fail(view::Block::WrongView,
+                        tr("The 3D camera turns around an axis: rotate x|y|z <degrees>."));
+        m_viewport->rotateOnAxis(c.axis, c.value);
+        return ok(tr("3D camera rotated %1 degrees around %2.")
+                      .arg(num(c.value), QString(QChar::fromLatin1(c.axis)).toUpper()));
+    case view::CameraOp::Home:
+        m_viewport->resetCamera();
+        return ok(tr("3D camera back to its starting view."));
+    case view::CameraOp::Standard:
+        m_viewport->setStandardView(c.standard);
+        return ok(tr("3D camera set to the \"%1\" view.")
+                      .arg(QString::fromLatin1(view::standardViewName(c.standard))));
+    case view::CameraOp::LookAt:
+        if (!m_inSketchMode || !m_sketchCanvas)
+            return fail(view::Block::NoSketchView,
+                        tr("No sketch is open in the window to look at."));
+        lookAtSketchPlane();
+        return ok(tr("3D camera square onto the sketch's plane."));
+    case view::CameraOp::Flip:
+        return fail(view::Block::WrongView,
+                    tr("Flip is a sketch view operation; use \"sketch camera flip\"."));
+    }
+    return fail(view::Block::WrongView,
+                MainWindow::tr("That camera operation does not apply here."));
+}
+
+void FullModeWindow::applySoftwareGLPreference(bool allowed)
+{
+    m_glInfo.softwareRendererDeclined = !allowed && m_glInfo.softwareRenderer();
+
+    if (allowed) {
+        // Retry the viewport whatever took it away: a software renderer that
+        // was not allowed, or a failure earlier in the session. One that is
+        // running (on hardware) stays as it is.
+        if (m_viewport)
+            return;
+        if (softwaregl::switchesLive()) {
+            createViewport();
+            return;
+        }
+        // Windows without Mesa loaded: it can only become this process's
+        // OpenGL at startup (softwaregl.h), so this one case needs a restart.
+        offerRestartForSoftwareGL();
+        return;
+    }
+
+    // Not allowed. A viewport on a hardware renderer is untouched; one on the
+    // software renderer goes, since nothing else can draw it.
+    if (runningOnSoftwareGL())
+        showSoftwareRendererDeclined();
 }
 
 

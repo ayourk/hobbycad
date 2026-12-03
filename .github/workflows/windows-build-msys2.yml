@@ -20,6 +20,9 @@ on:
   workflow_dispatch:
 
 env:
+  # Every package ships the update check: without libcurl the build fails
+  # instead of quietly leaving it out (cmake/HobbyCADUpdates.cmake).
+  HOBBYCAD_UPDATE_CHECK: "ON"
   ACTIONS_STEP_DEBUG: true
   ACTIONS_RUNNER_DEBUG: true
 
@@ -59,63 +62,30 @@ jobs:
             mingw-w64-ucrt-x86_64-ntldd
             mingw-w64-ucrt-x86_64-eigen3
             mingw-w64-ucrt-x86_64-nlohmann-json
+            mingw-w64-ucrt-x86_64-curl
             git
             patch
 
-      # libslvs is not available as an MSYS2 package - build from PPA source
-      - name: Build libslvs from source
+      # libslvshc, HobbyCAD's fork of the SolveSpace solver, has no MSYS2
+      # package: build it from the pinned release tarball (versions.json),
+      # checksum-verified. The fork's install puts the DLL in bin/, the
+      # import library in lib/, slvshc/slvs.h in include/ and slvshc.pc in
+      # lib/pkgconfig, which is what HobbyCAD's FindSlvs looks for. The
+      # system Eigen (mingw-w64-ucrt-x86_64-eigen3 above) is used.
+      - name: Build libslvshc from source
         shell: msys2 {0}
         run: |
-          # The pinned orig tarball (versions.json), checksum-verified. The
-          # HobbyCAD series is baked into it, so there is nothing to patch.
-          scripts/ci/fetch.sh libslvs /tmp/solvespace
+          scripts/ci/fetch.sh libslvshc /tmp/solvespace
           cd /tmp/solvespace
-
-          # Stub empty submodule directories
-          for submod in zlib libpng freetype cairo pixman angle; do
-            mkdir -p extlib/$submod
-            echo "# stub" > extlib/$submod/CMakeLists.txt
-          done
-
-          # Populate Eigen headers from MSYS2 system package
-          mkdir -p extlib/eigen
-          cp -r /ucrt64/include/eigen3/. extlib/eigen/
-
-          # Override solvespace's set(CMAKE_CXX_STANDARD 11); the -D flag cannot
-          # override a normal variable, so we must patch the source directly
-          sed -i 's/set(CMAKE_CXX_STANDARD 11)/set(CMAKE_CXX_STANDARD 14)/' CMakeLists.txt
-
           cmake -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX=/ucrt64 \
-            -DBUILD_LIB=ON \
             -DENABLE_GUI=OFF \
             -DENABLE_CLI=OFF \
             -DENABLE_OPENMP=OFF \
             -DENABLE_TESTS=OFF
-          cmake --build build
-
-          # Install libslvs to MSYS2 prefix
-          # Ninja places binaries under build/bin/
-          cp build/bin/libslvs.dll.a /ucrt64/lib/
-          cp build/bin/libslvs.dll /ucrt64/bin/
-          mkdir -p /ucrt64/include/slvs
-          cp include/slvs.h /ucrt64/include/slvs/
-
-          # Create pkg-config file so CMake can find libslvs
-          mkdir -p /ucrt64/lib/pkgconfig
-          printf '%s\n' \
-            'prefix=/ucrt64' \
-            'exec_prefix=${prefix}' \
-            'libdir=${prefix}/lib' \
-            'includedir=${prefix}/include' \
-            '' \
-            'Name: libslvs' \
-            'Description: SolveSpace constraint solver library' \
-            'Version: 3.2' \
-            'Libs: -L${libdir} -lslvs' \
-            'Cflags: -I${includedir}/slvs' \
-            > /ucrt64/lib/pkgconfig/libslvs.pc
+          cmake --build build --target slvs
+          cmake --install build --component slvs
 
       - name: Configure CMake
         run: cmake --preset msys2-release

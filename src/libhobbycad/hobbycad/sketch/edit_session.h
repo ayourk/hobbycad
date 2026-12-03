@@ -44,6 +44,17 @@ namespace sketch {
 
 HOBBYCAD_EXPORT bool sameEntity(const Entity& a, const Entity& b);
 HOBBYCAD_EXPORT bool sameConstraint(const Constraint& a, const Constraint& b);
+HOBBYCAD_EXPORT bool samePattern(const RectPatternDef& a, const RectPatternDef& b);
+HOBBYCAD_EXPORT bool sameCircPattern(const CircPatternDef& a, const CircPatternDef& b);
+
+/// True when two path definitions are the same in every field.
+bool samePathPattern(const PathPatternDef& a, const PathPatternDef& b);
+
+/// True when two mirror definitions are the same in every field.
+bool sameMirrorPattern(const MirrorPatternDef& a, const MirrorPatternDef& b);
+
+/// True when two radial mirror definitions are the same in every field.
+bool sameRadialMirrorPattern(const RadialMirrorPatternDef& a, const RadialMirrorPatternDef& b);
 HOBBYCAD_EXPORT bool sameGroup(const Group& a, const Group& b);
 
 // ---- Applying a command -----------------------------------------------

@@ -311,8 +311,9 @@ HOBBYCAD_EXPORT bool solverCanRecoverFromFaults();
 HOBBYCAD_EXPORT void setSolverFaultInjectionForTesting(bool on);
 HOBBYCAD_EXPORT bool solverFaultInjectionForTesting();
 
-/// What the constraint solver reports itself as: "3.2p3" for a
-/// HobbyCAD-patched libslvs, "stock (unversioned)" for an unpatched one
+/// What the constraint solver reports itself as: the loaded library's own
+/// version for libslvshc ("3.3hc.2026.10.15"), the header's "3.2p3" for an
+/// older HobbyCAD-patched libslvs, "stock (unversioned)" for an unpatched one
 /// (upstream exposes no version macro at all, so that case cannot be named
 /// more precisely without inventing a number).
 ///
@@ -320,6 +321,21 @@ HOBBYCAD_EXPORT bool solverFaultInjectionForTesting();
 /// solverFatalHandlerAvailable() / solverCanRecoverFromFaults() to decide
 /// what the library can do; those cannot disagree with what was compiled in.
 HOBBYCAD_EXPORT const char* solverVersionString();
+
+/// The solver library this build links: "libslvshc" (the fork from 3.3hc
+/// on), or "libslvs" (the fork's earlier builds). For display beside
+/// solverVersionString(), never for deciding what the library can do.
+HOBBYCAD_EXPORT const char* solverLibraryName();
+
+/// Empty when the solver library loaded matches the header HobbyCAD was
+/// built against; otherwise why it does not. A mismatch means every
+/// structure passed to the library would be misread, so nothing may solve:
+/// hobbycad::initialize() fails with this message. Possible only with
+/// libslvshc (3.3hc on), whose SLVS_CHECK_ABI() compares the library's ABI
+/// version and struct sizes with the header's; a dynamic library of the
+/// same name from another build is the case it catches, which Windows and
+/// macOS never refuse at load time.
+HOBBYCAD_EXPORT std::string solverLibraryMismatch();
 
 }  // namespace sketch
 }  // namespace hobbycad

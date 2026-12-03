@@ -279,10 +279,11 @@ A CAD application of this scope requires several distinct functional layers:
     - Custom solver using numerical methods (Newton-Raphson): Maximum
       flexibility but significant development effort.
 
-  Note: The SolveSpace solver library (libslvs) is GPL 3.0, which is
-  compatible with HobbyCAD's GPL 3.0 (only) license. The solver has
-  been packaged as libslvs1/libslvs-dev and is available in the
-  HobbyCAD PPA (ppa:ayourk/hobbycad) for both Jammy and Noble.
+  Note: The SolveSpace solver library is GPL 3.0 or later, which is
+  compatible with HobbyCAD's GPL 3.0 (only) license. HobbyCAD uses its
+  own fork of it, packaged as libslvshc1/libslvshc-dev (source slvshc)
+  in the HobbyCAD PPA (ppa:ayourk/hobbycad) for Jammy, Noble and
+  Resolute.
 
 ================================================================================
   7. FILE FORMAT SUPPORT
@@ -901,7 +902,7 @@ A CAD application of this scope requires several distinct functional layers:
   +-------------------------+----------------------------+----------------+
 
   * SolveSpace solver is GPL 3.0, compatible with HobbyCAD's license.
-    Available as libslvs-dev in the HobbyCAD PPA.
+    HobbyCAD's fork is available as libslvshc-dev in the HobbyCAD PPA.
   ** libgit2 is GPL 2.0 with a linking exception that permits use in
      proprietary and non-GPL software. See project_definition.txt
      Section 5.5 for version control integration details.

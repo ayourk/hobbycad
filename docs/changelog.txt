@@ -13,6 +13,22 @@ Known issues.
 Unreleased
 ================================================================================
 
+Added
+-----
+- Nightly builds: when main has changed, a nightly pre-release
+  (releases/tag/nightly) with the Windows installer and portable zips,
+  the macOS universal DMG, the Linux AppImages and Ubuntu .debs, versioned
+  by date (0.0.1.2026.10.07) and installed beside a release as
+  "HobbyCAD Nightly".
+
+Changed
+-------
+- The constraint solver is libslvshc 3.3hc, HobbyCAD's fork of the
+  SolveSpace solver (SolveSpace 3.3 plus HobbyCAD's changes), in every
+  channel: the PPA (slvshc), the vcpkg registry, the Homebrew tap, the
+  Flatpak and the packages built from source. The fork's earlier libslvs
+  is still accepted; stock libslvs is refused at configure time.
+
 Known issues
 ------------
 - Windows and macOS binaries are not code-signed: SmartScreen asks for

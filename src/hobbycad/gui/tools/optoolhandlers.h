@@ -89,24 +89,10 @@ public:
     bool mousePress(SketchCanvas& canvas, QMouseEvent* event, const QPointF& world) override;
 };
 
-class RectPatternHandler : public SketchToolHandler {
-    Q_DECLARE_TR_FUNCTIONS(hobbycad::SketchCanvas)
-public:
-    SketchTool tool() const override { return SketchTool::RectPattern; }
-    bool initDimFields(SketchCanvas&) override { return true; }   // none
-    QString hint(const SketchCanvas& canvas) const override;
-    bool mousePress(SketchCanvas& canvas, QMouseEvent* event, const QPointF& world) override;
-};
-
-class CircPatternHandler : public SketchToolHandler {
-    Q_DECLARE_TR_FUNCTIONS(hobbycad::SketchCanvas)
-public:
-    SketchTool tool() const override { return SketchTool::CircPattern; }
-    bool initDimFields(SketchCanvas&) override { return true; }   // none
-    QString hint(const SketchCanvas& canvas) const override;
-    bool mousePress(SketchCanvas& canvas, QMouseEvent* event, const QPointF& world) override;
-};
-
+/// One handler for every pattern kind, because they are one tool with
+/// creation modes rather than a tool each: a variant has to be a mode of
+/// its parent's tool. Rectangular and circular today; arc and path join as
+/// their phases land.
 class ProjectHandler : public SketchToolHandler {
     Q_DECLARE_TR_FUNCTIONS(hobbycad::SketchCanvas)
 public:

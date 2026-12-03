@@ -518,6 +518,8 @@
       "description": "Mounting bracket for stepper motor",
       "created": "2026-02-07T12:00:00Z",
       "modified": "2026-02-07T14:30:00Z",
+      "project_id": "3f1c2a9e-7b4d-4c1e-9a2f-5d6e8b0c1a47",
+      "next_feature_id": 3,
       "units": "mm",
       "geometry": [
         "geometry/body_001.brep",
@@ -603,6 +605,10 @@
   IEEE 754 double-precision floating point (~15-16 significant
   digits). This exceeds the precision of OpenCASCADE's internal
   tolerance (10⁻⁷ mm) and any practical manufacturing tolerance.
+
+  The "project_id" field is the project's stable identity, a random UUID (RFC 4122 version 4) assigned when a project is first saved, or when one written before the field existed is loaded (it is then written at the next save). It survives the folder being moved or renamed, which is what lets another project refer to this one. Saving the project into a different folder (Save As, or "save <dir>" at the command line) makes a copy, and a copy gets a new id; saving over itself keeps it, and so does a recovered project saved back to its real location.
+
+  The "next_feature_id" field is the id the next feature or sketch will take. Sketches and features share one id space, and an id once used is never handed out again, even after its owner is deleted, so a reference from elsewhere cannot silently move to new geometry. HobbyCAD never lets it fall below an id in use, so a hand edit that lowers it is corrected on load.
 
   The "repository" object is optional. It is added automatically
   when a project is first pushed to a remote (via the version

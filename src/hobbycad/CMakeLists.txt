@@ -64,12 +64,17 @@ set(APP_SOURCES
     gui/formulaedit.cpp
     gui/objectsbrowserwidget.cpp
     softcrash.cpp
+    softwaregl.cpp
     gui/aboutdialog.cpp
     gui/clipanel.cpp
+    gui/commandaccess.cpp
+    gui/updateservice.cpp
+    gui/mainwindow_views.cpp
     gui/preferencesdialog.cpp
     gui/bindingsdialog.cpp
     gui/bindingeditrow.cpp
     gui/themevalidator.cpp
+    gui/themecolors.cpp
     gui/toolbarbutton.cpp
     gui/toolbardropdown.cpp
     gui/timelinewidget.cpp
@@ -103,6 +108,8 @@ set(APP_SOURCES
     gui/tools/constrainttoolhandler.cpp
     gui/tools/dimensiontoolhandler.cpp
     gui/tools/optoolhandlers.cpp
+    gui/tools/patterntoolhandler.cpp
+    gui/tools/scaletoolhandler.cpp
     gui/tools/texttoolhandler.cpp
     gui/tools/drawconstrainhandlers.cpp
     gui/constraintglyphs.cpp
@@ -159,6 +166,7 @@ set(APP_HEADERS
     gui/bindingsdialog.h
     gui/bindingeditrow.h
     gui/themevalidator.h
+    gui/themecolors.h
     gui/toolbarbutton.h
     gui/toolbardropdown.h
     gui/timelinewidget.h
@@ -304,16 +312,50 @@ target_compile_definitions(hobbycad PRIVATE ${_hobbycad_about_defs})
 # ---- macOS App Bundle ------------------------------------------------
 
 if(APPLE)
-    # Get version from top-level project
     # The bundle is HobbyCAD.app with HobbyCAD inside it, the case users
     # see in Finder and the Dock; the target keeps its lowercase name.
+    #
+    # A nightly is its own application beside a release: its own name and
+    # identifier, so both can sit in /Applications, and no document types,
+    # because the release owns .hcad. HobbyCADNightly carries the stamp for
+    # tools/macos/make-dmg.sh, which names the image and the staged bundle
+    # from it. The short version stays the numeric base Apple requires;
+    # the bundle version carries the date (cmake/HobbyCADVersion.cmake).
+    if(HOBBYCAD_VERSION_NIGHTLY)
+        set(_hobbycad_bundle_name "HobbyCAD Nightly")
+        set(_hobbycad_bundle_id "com.hobbycad.HobbyCAD.nightly")
+        set(HOBBYCAD_PLIST_EXTRA
+"    <key>HobbyCADNightly</key>
+    <string>${HOBBYCAD_VERSION_NIGHTLY}</string>")
+    else()
+        set(_hobbycad_bundle_name "HobbyCAD")
+        set(_hobbycad_bundle_id "com.hobbycad.HobbyCAD")
+        set(HOBBYCAD_PLIST_EXTRA
+"    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>HobbyCAD Project</string>
+            <key>CFBundleTypeExtensions</key>
+            <array>
+                <string>hcad</string>
+            </array>
+            <key>CFBundleTypeIconFile</key>
+            <string>hobbycad.icns</string>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>LSHandlerRank</key>
+            <string>Owner</string>
+        </dict>
+    </array>")
+    endif()
     set_target_properties(hobbycad PROPERTIES
         OUTPUT_NAME "HobbyCAD"
-        MACOSX_BUNDLE_BUNDLE_NAME "HobbyCAD"
+        MACOSX_BUNDLE_BUNDLE_NAME "${_hobbycad_bundle_name}"
         MACOSX_BUNDLE_EXECUTABLE_NAME "HobbyCAD"
-        MACOSX_BUNDLE_GUI_IDENTIFIER "com.hobbycad.HobbyCAD"
-        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
-        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "${_hobbycad_bundle_id}"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${HOBBYCAD_VERSION_BUNDLE}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${HOBBYCAD_VERSION_BASE}"
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/resources/macos/Info.plist.in"
     )
     # A dynamic Qt (the Homebrew and developer builds; the CI DMGs are static)
@@ -531,6 +573,14 @@ if(WIN32)
     add_executable(hobbycad_com win/hobbycad-com.c)
     set_target_properties(hobbycad_com PROPERTIES OUTPUT_NAME hobbycad SUFFIX .com)
     install(TARGETS hobbycad_com RUNTIME DESTINATION bin)
+
+    # opengl32.dll is delay-loaded, so that when software OpenGL is allowed
+    # Mesa's (bin\mesa) can be loaded before anything binds the system's:
+    # see softwaregl.h. MinGW has no delay-loading; it keeps the system's.
+    if(MSVC)
+        target_link_options(hobbycad PRIVATE "/DELAYLOAD:opengl32.dll")
+        target_link_libraries(hobbycad PRIVATE delayimp)
+    endif()
 endif()
 
 # Windows: the executable carries the icon as a resource, which is what
@@ -539,11 +589,55 @@ endif()
 # beside the rendered .ico and compiled with the rest of the target; the
 # absolute path keeps rc.exe and windres from resolving it against their
 # own working directory.
+#
+# It carries the version too (Explorer's Details tab, the uninstall entry).
+# The numeric fields hold numbers only, so a nightly's leading zeros live
+# in the two version strings (cmake/HobbyCADVersion.cmake); a nightly is
+# also flagged pre-release (VS_FF_PRERELEASE). The constants are written
+# as numbers so the script needs no header: winver.h's VOS_NT_WINDOWS32
+# is 0x40004 and VFT_APP is 1.
 if(WIN32 AND ICON_ICO_FILE)
     enable_language(RC)
     set(_hobbycad_rc "${CMAKE_BINARY_DIR}/icons/hobbycad.rc")
     file(TO_CMAKE_PATH "${ICON_ICO_FILE}" _hobbycad_ico_path)
-    file(WRITE "${_hobbycad_rc}" "IDI_ICON1 ICON \"${_hobbycad_ico_path}\"\n")
+    string(REPLACE "." "," _hobbycad_rc_version "${HOBBYCAD_VERSION_WIN4}")
+    if(HOBBYCAD_VERSION_NIGHTLY)
+        set(_hobbycad_rc_product "HobbyCAD Nightly")
+        set(_hobbycad_rc_flags "0x2L")
+    else()
+        set(_hobbycad_rc_product "HobbyCAD")
+        set(_hobbycad_rc_flags "0x0L")
+    endif()
+    file(WRITE "${_hobbycad_rc}"
+"IDI_ICON1 ICON \"${_hobbycad_ico_path}\"
+
+1 VERSIONINFO
+FILEVERSION ${_hobbycad_rc_version}
+PRODUCTVERSION ${_hobbycad_rc_version}
+FILEFLAGSMASK 0x3fL
+FILEFLAGS ${_hobbycad_rc_flags}
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK \"StringFileInfo\"
+    BEGIN
+        BLOCK \"040904b0\"
+        BEGIN
+            VALUE \"CompanyName\", \"HobbyCAD Project\"
+            VALUE \"FileDescription\", \"${_hobbycad_rc_product}\"
+            VALUE \"FileVersion\", \"${HOBBYCAD_VERSION_FULL}\"
+            VALUE \"LegalCopyright\", \"Copyright (C) 2024-2026 HobbyCAD Contributors. GPL-3.0-only.\"
+            VALUE \"ProductName\", \"${_hobbycad_rc_product}\"
+            VALUE \"ProductVersion\", \"${HOBBYCAD_VERSION_FULL}\"
+        END
+    END
+    BLOCK \"VarFileInfo\"
+    BEGIN
+        VALUE \"Translation\", 0x409, 1200
+    END
+END
+")
     set_source_files_properties("${_hobbycad_rc}" PROPERTIES
         OBJECT_DEPENDS "${ICON_ICO_FILE}"
     )

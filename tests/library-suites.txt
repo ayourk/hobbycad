@@ -9,9 +9,16 @@
 # These suites test that library and nothing else, so they run against
 # such a build on a machine with no Qt at all:
 #
-#   for s in $(grep -v '^#' tests/library-suites.txt); do
-#       tests/$s/run.sh build-noqt || break
-#   done
+#   st=0; for s in $(grep -v '^#' tests/library-suites.txt); do
+#       tests/$s/run.sh build-noqt || { echo "FAILED: $s"; st=1; }
+#   done; [ $st -eq 0 ]
+#
+# Keep the status: "|| break" would stop at the first failure and still
+# exit 0, since break succeeds.
+#
+# Every directory under tests/ must appear either in this list or in the
+# "Left out" block below (tests/headers checks it), so a new suite cannot
+# be skipped here without anyone deciding to.
 #
 # Left out, and why. They are not skips: run against a library-only build
 # they FAIL, correctly, because they cannot run.
@@ -36,9 +43,11 @@ naming
 opengl
 pager
 project
+remote
 slice
 solver
 spline
 strutil
 transform
 units
+version

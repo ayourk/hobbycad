@@ -38,12 +38,34 @@
 
 namespace hobbycad {
 
-/// Library version string (e.g., "0.0.1").
+/// The version, for programs: "0.0.1", or for a nightly build the base
+/// followed by its stamp, "0.0.1.2026.10.07" (cmake/HobbyCADVersion.cmake).
 HOBBYCAD_EXPORT const char* version();
+
+/// The version, for people: "0.0.1", or "Nightly 2026.10.07 (0.0.1)".
+/// Written after the name: "HobbyCAD " + displayVersion().
+HOBBYCAD_EXPORT const char* displayVersion();
+
+/// A nightly build's stamp, "2026.10.07" or "2026.10.07.1"; empty for a
+/// release build.
+HOBBYCAD_EXPORT const char* nightlyStamp();
+
+/// The git commit this build is from, the full hash; empty when the build
+/// did not come from a git checkout (a source package, a tarball).
+HOBBYCAD_EXPORT const char* gitCommit();
+
+/// That commit's date, ISO 8601 ("2026-11-10T15:04:05-07:00"); empty when
+/// the commit is unknown.
+HOBBYCAD_EXPORT const char* gitCommitDate();
+
+/// Whether tracked files differed from that commit when it was built.
+HOBBYCAD_EXPORT bool gitModified();
 
 /// Initialize the OCCT kernel and any other library-wide state.
 /// Call once at application startup before using other functions.
-/// Returns true on success.
+/// Returns true on success, false (with the reason on stderr) when the
+/// solver library loaded does not match the one HobbyCAD was built against
+/// (sketch::solverLibraryMismatch()).
 HOBBYCAD_EXPORT bool initialize();
 
 /// Shut down the library and release resources.

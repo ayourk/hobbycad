@@ -131,10 +131,9 @@ double distanceToEntity(const Point2D& point, const Entity& entity)
         break;
 
     case EntityType::Text:
-        // Text hit testing would use bounding box
-        if (!entity.points.empty()) {
-            return std::hypot(point.x - entity.points[0].x, point.y - entity.points[0].y);
-        }
+        // A text has no outline to measure here: its anchor stands for it.
+        if (!entity.points.empty())
+            return geometry::lineLength(Point2D(entity.points.front()), point);
         break;
     }
 

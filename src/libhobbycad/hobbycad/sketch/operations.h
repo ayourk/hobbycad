@@ -119,6 +119,26 @@ HOBBYCAD_EXPORT std::vector<Constraint> autoConstrain(
     double tolDist = 1e-3,
     double tolAngleDeg = 1.0);
 
+/// Making and regenerating pattern instances is pattern_regen.h.
+
+/// The angle, in the sketch, of the "horizontal" axis an instance's flip is
+/// measured in (see PatternFlip). A grid's is its direction 1 and a
+/// mirror's its cell. Along a guide forward is the direction of travel and
+/// horizontal is across it: on a circle (and for a radial mirror) forward is
+/// counter-clockwise at the source, and on a path it is the path's direction
+/// at the seed, passed in as `pathSeedTangentDeg` since the guide lives in
+/// the sketch.
+HOBBYCAD_EXPORT double patternFlipFrameDeg(const Group& group, const Point2D& groupPivot,
+                                           double pathSeedTangentDeg = 0.0);
+
+/// The deformation method a pattern group names, whatever its kind (empty
+/// for rigid, and for a kind that takes no method).
+HOBBYCAD_EXPORT std::string patternDeformationKey(const Group& group);
+
+/// True when the group's instances are deformed rather than placed rigidly:
+/// its kind takes a deformation method, and the one it names is registered.
+HOBBYCAD_EXPORT bool patternDeforms(const Group& group);
+
 HOBBYCAD_EXPORT bool updateProjectionFromSource(Entity& child, const Entity& source,
                                                 const PlaneBasis& sourcePlane,
                                                 const PlaneBasis& targetPlane);
@@ -362,7 +382,8 @@ DeleteReport deleteEntities(Entities& entities, Constraints& constraints, Groups
                             const std::vector<int>& ids)
 {
     DeleteReport report;
-    auto gone = [&ids](int id) { return std::find(ids.begin(), ids.end(), id) != ids.end(); };
+    const std::vector<int>& all = ids;
+    auto gone = [&all](int id) { return std::find(all.begin(), all.end(), id) != all.end(); };
 
     for (auto& e : entities) {
         auto& paths = e.pathEntityIds;

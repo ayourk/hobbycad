@@ -86,10 +86,13 @@
 
     Linux:    Ubuntu 22.04 LTS or equivalent (glibc 2.35+)
     Windows:  Windows 10 version 1809 (October 2018 Update), 64-bit
-    macOS:    macOS 12 Monterey, 64-bit Intel or Apple Silicon
+    macOS:    macOS 11 Big Sur, 64-bit Intel or Apple Silicon
 
   These minimums are dictated primarily by Qt 6 platform
-  requirements.  OCCT requires OpenGL 3.3+ on all platforms.
+  requirements; on macOS, 11 is the build's default deployment
+  target (Section 20), and the test suites run on Big Sur.  The 3D viewport needs an OpenGL driver OCCT can
+  start a context on (3.3+ recommended); HobbyCAD asks OCCT rather
+  than checking a version, and falls back to Reduced Mode otherwise.
   On macOS, OpenGL is deprecated by Apple and capped at 4.1
   but remains functional.
 
@@ -101,7 +104,9 @@
   use a 22.04 container for maximum compatibility.
 
   Virtual machines: OpenGL support varies significantly by
-  hypervisor.  HobbyCAD requires OpenGL 3.3 at minimum.
+  hypervisor.  HobbyCAD needs an OpenGL driver OpenCASCADE can start
+  a context on, 3.3+ recommended; where none can be started it uses
+  a software renderer if allowed in Preferences, else Reduced Mode.
 
     VMware Workstation/Fusion:
       OpenGL 3.3 supported since Workstation 12 / Fusion 8
@@ -118,8 +123,8 @@
 
       Linux guests with VMSVGA controller and Guest Additions:
         Mesa's SVGA3D gallium driver provides OpenGL 3.3 (the
-        same driver used by VMware guests).  This meets
-        HobbyCAD's minimum.  Requires:
+        same driver used by VMware guests).  This is enough for
+        the 3D viewport.  Requires:
           - VMSVGA graphics controller (default for Linux guests)
           - 3D Acceleration enabled in VM display settings
           - Guest Additions installed
@@ -133,7 +138,9 @@
 
       Windows guests:
         Limited to OpenGL 2.1 via VirtualBox's own translation
-        layer.  Does NOT meet HobbyCAD's 3.3 minimum.
+        layer; the 3D viewport may not start there.  The Windows
+        x64 packages carry Mesa's llvmpipe as a software renderer,
+        used once "Allow software OpenGL rendering" is on.
 
       VirtualBox is documented as a best-effort configuration.
 
@@ -163,8 +170,8 @@
       host configuration.
 
   Test with glxinfo (Linux) or the OpenGL Extensions Viewer
-  (Windows) to verify the reported version before attempting
-  to build or run HobbyCAD in a VM.
+  (Windows) to see which renderer and version a VM provides
+  before building or running HobbyCAD in it.
 
   Windows 7/8/8.1: not supported.  Qt 6 dropped Windows 7
   support entirely starting with Qt 6.0.  The last Qt version
@@ -202,13 +209,15 @@
 
     GPU (Graphics Processing Unit):
 
-      OpenCASCADE Technology requires OpenGL 3.3 or higher for its
-      3D viewer. Ray tracing features (not used in HobbyCAD Phase 0)
-      require OpenGL 4.0+. Qt 6 QOpenGLWidget requires OpenGL 2.1
-      minimum, but OpenGL 3.3+ is strongly recommended for Qt Quick
-      3D and for OCCT compatibility.
+      OpenCASCADE Technology's 3D viewer works best with OpenGL 3.3
+      or higher; ray tracing features (not used by HobbyCAD) require
+      OpenGL 4.0+. HobbyCAD checks no version number: it asks
+      OpenCASCADE to start a context, and uses Full Mode when that
+      works.
 
-      EFFECTIVE MINIMUM: OpenGL 3.3 capable GPU with working drivers.
+      RECOMMENDED: OpenGL 3.3 capable GPU with working drivers.
+      Without one, a software renderer runs the viewport (slowly)
+      when allowed in Preferences, otherwise Reduced Mode is used.
 
       The following GPU families support OpenGL 3.3 and are known to
       work with OCCT-based applications:
@@ -240,7 +249,8 @@
           is marginal. Sandy Bridge is NOT recommended.
 
           First-generation Intel HD Graphics (Arrandale/Ironlake)
-          supports only OpenGL 2.1 and WILL NOT work.
+          supports only OpenGL 2.1; the viewport is not expected
+          to start there, and HobbyCAD then uses Reduced Mode.
 
         Apple Silicon (M1/M2/M3/M4, macOS only)
           - OpenGL 4.1 (Apple's maximum; see Part C Section 23.3)
@@ -250,15 +260,22 @@
 
       Software rendering fallback:
 
-        On Linux, if no hardware GPU is available (e.g., in a VM or
-        on very old hardware), Mesa's software rasterizer (llvmpipe)
-        provides OpenGL 3.3+ but performance will be poor. Set:
+        If no hardware GPU is available (a VM, very old hardware),
+        a software renderer can run the viewport, slowly: Mesa's
+        llvmpipe on Linux, the copy of it in the Windows x64
+        packages, Apple's software renderer on macOS. HobbyCAD uses
+        one only when "Allow software OpenGL rendering" is on
+        (Preferences; on by default on macOS only), and otherwise
+        says so and stays in Full Mode with the viewport off. To try
+        it for one run:
 
-          LIBGL_ALWAYS_SOFTWARE=1 ./hobbycad
+          HOBBYCAD_GL_SOFTWARE=1 ./hobbycad
+          LIBGL_ALWAYS_SOFTWARE=1 HOBBYCAD_GL_SOFTWARE=1 ./hobbycad
+                                          (Linux: force llvmpipe too)
 
-        This is useful for CI/CD testing but not for interactive use.
-        llvmpipe OpenGL 3.3 requires Mesa 10.2 (June 2014) or later;
-        all supported Ubuntu LTS versions ship a much newer Mesa.
+        Useful for CI/CD testing and virtual machines; slow for
+        interactive work. All supported Ubuntu LTS versions ship a
+        Mesa whose llvmpipe provides OpenGL 4.5.
 
       Verifying GPU OpenGL version:
 
@@ -709,7 +726,7 @@
 
       "overrides": [
         { "name": "opencascade", "version": "8.0.1" },
-        { "name": "libslvs",     "version-string": "3.2p1" },
+        { "name": "libslvshc",   "version-string": "3.3hc.2026.12.01" },
         { "name": "qtbase",      "version": "6.4.2" },
         { "name": "qtsvg",       "version": "6.4.2" },
         { "name": "libzip",      "version": "1.7.3" },
@@ -764,32 +781,40 @@
   Needed: Phase 1 (sketch constraint solving)
   License: GPL 3.0
 
-  SolveSpace provides a standalone constraint solver library
-  (libslvs) that can be built separately from the full SolveSpace
-  application. It has been packaged as a .deb and is hosted on
-  the HobbyCAD Launchpad PPA (see Section 8).
+  SolveSpace provides a standalone constraint solver library that
+  can be built separately from the full SolveSpace application.
+  HobbyCAD uses its own fork of it, libslvshc (ayourk/solvespace):
+  upstream SolveSpace plus the HobbyCAD changes (free-parameter
+  reporting, drag weights, ellipses, rational cubics, a fault handoff
+  instead of abort(), and a run-time version and ABI check). Its
+  Slvs_System layout differs from stock libslvs, so it is a separate
+  library that installs beside stock, and HobbyCAD refuses stock
+  libslvs at configure time.
 
-  Binary packages:
-    libslvs1          Runtime shared library (libslvs.so.3.2,
-                      soname libslvs.so.1)
-    libslvs-dev       Development headers and CMake config
+  Source package slvshc, binary packages:
+    libslvshc1        Runtime shared library (libslvshc.so.3.3,
+                      soname libslvshc.so.1)
+    libslvshc-dev     Header slvshc/slvs.h, pkg-config module slvshc
 
-  Current PPA version (as of 2026-09-14):
-    Noble (24.04):  libslvs 3.2.git~20260914+p1-1~ppa1~noble1
-    Jammy (22.04):  libslvs 3.2.git~20260914+p1-1~ppa1~jammy1
+  Current PPA version (as of 2026-10-23):
+    Resolute (26.04): slvshc 3.3hc-1~ppa1~resolute1
+    Noble (24.04):    slvshc 3.3hc-1~ppa1~noble1
+    Jammy (22.04):    slvshc 3.3hc-1~ppa1~jammy1
 
-  Built from SolveSpace git master 952c11c0, with the HobbyCAD patch
-  series cut 2026-09-14 baked into the tarball (+p1; the header reports
-  SLVS_VERSION_STRING "3.2p1").  The Homebrew tap and the vcpkg registry
-  build from the same tarball.
-  Source tarball: libslvs_3.2.git~20260914+p1.orig.tar.gz
-  Download:       https://github.com/ayourk/hobbycad-vcpkg/releases/download/sources/libslvs_3.2.git.20260914+p1.orig.tar.gz
-                  (GitHub stores the "~" as ".")
+  Built from the fork's 3.3hc release tarball (SolveSpace 3.3 plus the
+  HobbyCAD changes; the header reports SLVS_VERSION_STRING "3.3hc"),
+  unmodified: the Homebrew tap and the vcpkg registry build from the
+  same file.
+  Source tarball: solvespace-3.3hc.tar.xz (the PPA's slvshc_3.3hc.orig.tar.xz)
+  Download:       https://github.com/ayourk/solvespace/releases/download/v3.3hc/solvespace-3.3hc.tar.xz
+
+  Before 3.3hc the fork shipped as libslvs 3.2.git~<date>+p1 (libslvs1,
+  libslvs-dev); HobbyCAD's Debian build still accepts that libslvs-dev.
 
   Install from PPA:
     sudo add-apt-repository ppa:ayourk/hobbycad
     sudo apt-get update
-    sudo apt-get install libslvs-dev
+    sudo apt-get install libslvshc-dev
 
   Note: SolveSpace is not needed for Phase 0. The PPA packages
   are available now for Phase 1 development when it begins.
@@ -842,7 +867,7 @@
   Install all PPA dependencies:
     sudo add-apt-repository ppa:ayourk/hobbycad
     sudo apt-get update
-    sudo apt-get install libslvs-dev libopenmesh-dev \
+    sudo apt-get install libslvshc-dev libopenmesh-dev \
       lib3mf-dev libmeshfix-dev
 
   7.3  PACKAGING POLICY
@@ -961,7 +986,7 @@
     https://launchpad.net/~ayourk/+archive/ubuntu/hobbycad
 
   This single PPA contains:
-      - All custom-packaged dependencies (libslvs, libopenmesh,
+      - All custom-packaged dependencies (slvshc, libopenmesh,
         lib3mf, meshfix)
       - All backported dependencies (when needed)
       - HobbyCAD and HobbyMesh release packages (when the
@@ -983,9 +1008,11 @@
   than a tagged release. If the package is built from a tagged
   upstream release, this suffix is absent.
 
+  Examples (published, a tagged release of the HobbyCAD fork):
+    slvshc      3.3hc-1~ppa1~noble1                (custom package)
+    slvshc      3.3hc-1~ppa1~jammy1                (custom package)
+
   Examples (published, git snapshots):
-    libslvs     3.2.git~20260914+p1-1~ppa1~noble1 (custom package)
-    libslvs     3.2.git~20260914+p1-1~ppa1~jammy1 (custom package)
     libopenmesh 11.0.0.git~20260208-1~ppa1~noble1  (custom package)
     libopenmesh 11.0.0.git~20260208-1~ppa1~jammy1  (custom package)
     lib3mf      2.5.0+p1-1~ppa1~noble1             (custom package)
@@ -1137,8 +1164,10 @@
     glxinfo | grep "OpenGL version"
 
   Expected: OpenGL version 4.x or higher.  If this shows a version
-  lower than 4.0, check GPU drivers.  HobbyCAD requires OpenGL 3.3
-  at minimum (see project_definition.txt Section 13.1).
+  lower than 4.0, check GPU drivers.  OpenGL 3.3+ is recommended;
+  HobbyCAD itself asks OpenCASCADE whether it can start a viewport
+  rather than reading this number (background: project_definition.txt
+  Section 13.1).
 
 ================================================================================
   10. PROJECT DIRECTORY STRUCTURE
@@ -1216,7 +1245,7 @@
             clipanel.h/.cpp        Embedded CLI terminal widget
             preferencesdialog.h/.cpp Preferences dialog
             themevalidator.h/.cpp  QSS theme validation utility
-            full/                  Full Mode (OpenGL 3.3+)
+            full/                  Full Mode (3D viewport)
               viewportwidget.h/.cpp  OCCT AIS viewer (plain QWidget)
               fullmodewindow.h/.cpp  Full Mode main window
               scalebarwidget.h/.cpp  Scale bar overlay widget
@@ -1436,7 +1465,7 @@
     - Build-Depends must list every -dev package from Section 4
     - Depends must use ${shlibs:Depends} and ${misc:Depends} so
       dpkg-shlibdeps automatically resolves runtime libraries
-    - The PPA dependencies (libslvs, libopenmesh, lib3mf, meshfix)
+    - The PPA dependencies (libslvshc, libopenmesh, lib3mf, meshfix)
       are listed as Build-Depends only when their respective phases
       are enabled in the build
 
@@ -1707,12 +1736,34 @@
       version is 0. Publishing is a manual step after the install
       checklist below.
 
+    - nightly.yml: every night (09:17 UTC), when main has a commit the
+      last nightly was not built from, or on a dispatch with "force".
+      Builds a subset of a release: the Inno installer and the two
+      portable zips, the universal DMG, the two AppImages and the Ubuntu
+      24.04 and 22.04 amd64 .debs (GitHub only, never the PPA). Its
+      version is the base plus the UTC build date, 0.0.1.2026.10.07, and
+      .1, .2 for later builds that date. It tags the commit
+      znightly-<stamp> and replaces the "nightly" pre-release, whose
+      page (releases/tag/nightly) is the permanent download link. A
+      nightly installs beside a release as "HobbyCAD Nightly" and leaves
+      the .hcad association to the release.
+
+    Versions: cmake/HobbyCADVersion.cmake is the only place a version is
+    spelled. The build includes it; a workflow runs it as
+      cmake -DFIELD=<key> -P cmake/HobbyCADVersion.cmake
+    (or -DOUT=$GITHUB_OUTPUT for every key) and never reads CMakeLists.txt
+    itself. A nightly stamp reaches it as HOBBYCAD_NIGHTLY (environment
+    or -D), YYYY.MM.DD[.N]: the packaging workflows take it as their
+    "nightly" input. Each format's spelling (Debian, RPM, Windows numeric,
+    MSI, macOS bundle, file names, tags) is listed in the module's header
+    and tested by tests/version.
+
   Dependencies in the Linux and MSYS2 jobs:
     Build dependencies come from the packaging, never from a list in a
     workflow: debian/control, packaging/rpm/hobbycad.spec and
     packaging/arch/PKGBUILD, installed by
     scripts/ci/install-build-deps.sh.  The versions no distribution
-    ships (OpenCASCADE 8.0.1+p1, libslvs, nlohmann-json, libwebp) are
+    ships (OpenCASCADE 8.0.1+p1, libslvshc, nlohmann-json, libwebp) are
     built by scripts/ci/build-*.sh from the source URLs and SHA-256
     sums in versions.json.  Changing one of those versions means
     editing versions.json and running tools/check-versions.py
@@ -1724,6 +1775,9 @@
   Release checklist (run against the draft's assets before publishing):
     0. Before tagging: rename the changelog's Unreleased entry to the
        version and date, and bump the VERSION line and debian/changelog.
+       Nightlies of a version sort above it (0.0.1.2026.10.07 > 0.0.1),
+       so a release always takes the next version: after nightlies of
+       0.0.1, the release is 0.0.2.
     1. Windows: fresh VM, Setup.exe per-user install, run, uninstall;
        MSI per-machine install, run, uninstall; zip extracted and run.
     2. Linux: Ubuntu comes from the PPA (Launchpad's builds, not the
@@ -1951,16 +2005,17 @@
         "libpng",
         "libjpeg-turbo",
         "libgit2",
-        "libslvs",
+        "libslvshc",
         "lib3mf",
         "openmesh",
         "meshfix",
         "nlohmann-json",
-        "libwebp"
+        "libwebp",
+        "curl"
       ],
       "overrides": [
         { "name": "opencascade", "version": "8.0.1", "port-version": 0 },
-        { "name": "libslvs",     "version-string": "3.2p1", "port-version": 1 },
+        { "name": "libslvshc",   "version-string": "3.3hc.2026.12.01" },
         { "name": "qtbase",      "version": "6.4.2", "port-version": 25 },
         { "name": "qtsvg",       "version": "6.4.2", "port-version": 1 },
         { "name": "libzip",      "version": "1.7.3" },
@@ -1985,8 +2040,8 @@
         {
           "kind": "git",
           "repository": "https://github.com/ayourk/hobbycad-vcpkg",
-          "baseline": "7ba84aa174f483afd7888de1d9c738b7f40d8953",
-          "packages": ["freetype", "lib3mf", "libgit2", "libslvs",
+          "baseline": "d0d422e367cd26513030e6c20c33aa558857ba34",
+          "packages": ["freetype", "lib3mf", "libgit2", "libslvshc",
                        "meshfix", "opencascade", "openmesh", "qtbase",
                        "qtsvg", "qttools"]
         }
@@ -2006,10 +2061,10 @@
 
   Custom registry ports:
 
-    libslvs      3.2p1     SolveSpace constraint solver library (HobbyCAD series)
-    openmesh     11.0.0    Half-edge mesh data structure
-    lib3mf       2.5.0     3D Manufacturing Format I/O (2.5.0+p1 tarball)
-    meshfix      2.1       Mesh repair (MeshFix by Marco Attene)
+    libslvshc    3.3hc.2026.12.01  SolveSpace constraint solver library, HobbyCAD fork
+    openmesh     11.0.0            Half-edge mesh data structure
+    lib3mf       2.5.0             3D Manufacturing Format I/O (2.5.0+p1 tarball)
+    meshfix      2.1               Mesh repair (MeshFix by Marco Attene)
 
   When CMake is configured with the vcpkg toolchain file, it will
   automatically install these dependencies before building. Both
@@ -2171,14 +2226,14 @@
   See the custom registry portfiles for build configuration:
     https://github.com/ayourk/hobbycad-vcpkg/tree/main/ports
 
-  libslvs 3.2 (SolveSpace constraint solver):
+  libslvshc 3.3hc.2026.12.01 (SolveSpace constraint solver, HobbyCAD fork):
 
-    GitHub:         https://github.com/solvespace/solvespace
-    Release:        https://github.com/solvespace/solvespace/releases/tag/v3.2-rc1
-    vcpkg port:     ayourk/hobbycad-vcpkg  ports/libslvs
-    License:        GPL 3.0
+    GitHub:         https://github.com/ayourk/solvespace
+    Release:        https://github.com/ayourk/solvespace/releases/tag/v3.3hc.2026.12.01
+    vcpkg port:     ayourk/hobbycad-vcpkg  ports/libslvshc
+    License:        GPL 3.0 or later
 
-    The vcpkg port builds only the solver library (libslvs), not
+    The vcpkg port builds only the solver library (libslvshc), not
     the full SolveSpace GUI application. It is used by HobbyCAD's
     2D sketch constraint solver in Phase 1+.
 
@@ -2455,11 +2510,14 @@
   runs on macOS with basic functionality. Linux remains the primary
   development platform.
 
-  Minimum version: macOS 12 (Monterey) or later, 64-bit Intel
-  or Apple Silicon (arm64).  This is dictated by Qt 6's deployment
-  target and Xcode toolchain requirements.  OpenGL on macOS is
-  deprecated by Apple and capped at version 4.1, but remains
-  functional for HobbyCAD's OpenGL 3.3 minimum requirement.
+  Minimum version: macOS 11 (Big Sur) or later, 64-bit Intel or
+  Apple Silicon (arm64). 11.0 is the deployment target a build uses
+  unless one is set explicitly (an explicit or Homebrew-set target
+  still wins), and Info.plist takes its minimum from the build; the
+  test suites are run on Big Sur. OpenGL on macOS is deprecated by
+  Apple and capped at version 4.1, but remains functional for the
+  3D viewport; without an accelerated renderer (a virtual machine),
+  Apple's software renderer is used, allowed by default on macOS.
 
   macOS includes a free C/C++ compiler (Apple Clang) as part of
   the Xcode Command Line Tools. No Xcode IDE installation is
@@ -2751,7 +2809,7 @@
   provided by the HobbyCAD Homebrew tap:
 
     brew tap ayourk/hobbycad
-    brew install ayourk/hobbycad/libslvs
+    brew install ayourk/hobbycad/libslvshc
     brew install ayourk/hobbycad/openmesh
     brew install ayourk/hobbycad/lib3mf
     brew install ayourk/hobbycad/meshfix
@@ -2764,11 +2822,11 @@
   (Section 15.2). Source tarballs are shared across all three
   packaging systems.
 
-  libslvs 3.2 (SolveSpace constraint solver):
+  libslvshc 3.3hc.2026.12.01 (SolveSpace constraint solver, HobbyCAD fork):
 
-    Upstream:       https://github.com/solvespace/solvespace
-    Release:        https://github.com/solvespace/solvespace/releases/tag/v3.2-rc1
-    License:        GPL 3.0
+    Upstream:       https://github.com/ayourk/solvespace (fork of solvespace/solvespace)
+    Release:        https://github.com/ayourk/solvespace/releases/tag/v3.3hc.2026.12.01
+    License:        GPL 3.0 or later
     Used by:        HobbyCAD Phase 1+ (2D sketch constraint solver)
 
   OpenMesh 11.0.0 (half-edge mesh data structure):
@@ -2836,16 +2894,25 @@
   23.2  MACOS SDK AND DEPLOYMENT TARGET
   ----------------------------------------
 
-  CMake automatically detects the macOS SDK. To target a specific
-  minimum macOS version:
+  CMake automatically detects the macOS SDK. The minimum macOS
+  version defaults to 11.0 (Big Sur), the oldest release HobbyCAD
+  supports: the top-level CMakeLists.txt sets it, the app's
+  Info.plist declares the same value, and the vcpkg triplets build
+  the dependencies for it. Without a deployment target, clang would
+  target the build machine's own macOS and the app would not launch
+  on anything older.
+
+  To override it (for example, for a build only for the local Mac):
 
     cmake -B build -G Ninja \
-      -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 \
+      -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
       -DCMAKE_BUILD_TYPE=Debug
 
-  macOS 13 (Ventura) is a reasonable minimum target as it is the
-  oldest version Apple actively supports with security updates.
-  Adjust as needed.
+  A MACOSX_DEPLOYMENT_TARGET environment variable also overrides the
+  default. Homebrew sets it to the local macOS, so the tap's builds
+  target the Mac they are built on. Dependencies must be built for
+  the same or an older version, or the linker warns and the app
+  inherits their newer minimum.
 
   23.3  OPENGL ON MACOS
   -----------------------

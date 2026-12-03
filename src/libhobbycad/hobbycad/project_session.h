@@ -128,7 +128,8 @@ public:
 
     // ---- Identity and lookup ---------------------------------------
 
-    /// A feature id no feature or sketch uses. Sketches and features share
+    /// A feature id no feature or sketch uses, now or ever: the project's
+    /// own allocator (Project::nextFeatureId). Sketches and features share
     /// one id space: a sketch's id is its feature record's id.
     int nextFeatureId() const;
     const SketchData* sketchById(int id) const;
@@ -176,6 +177,13 @@ public:
     bool save(const std::string& path, std::string* errorMsg = nullptr,
               const SketchDraft* openDraft = nullptr);
 
+    /// Save where the person chose (Save, Save As, `save <dir>`), as save()
+    /// does, except that a project saved into a different folder is a copy
+    /// and gets a new identity (Project::saveAs). Recovery copies and other
+    /// saves the person did not ask for go through save().
+    bool saveAs(const std::string& path, std::string* errorMsg = nullptr,
+                const SketchDraft* openDraft = nullptr);
+
     // ---- Features ---------------------------------------------------
 
     /// Append a feature, assigning an id when it has none free, and record it.
@@ -218,6 +226,10 @@ public:
                               const std::string& description = {});
 
 private:
+    /// save() and saveAs(), which differ only in how the project is written.
+    bool saveWith(bool asCopy, const std::string& path, std::string* errorMsg,
+                  const SketchDraft* openDraft);
+
     Project& m_project;
     DocumentUndoStack m_history;
 };

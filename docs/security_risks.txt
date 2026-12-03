@@ -27,10 +27,13 @@
 ================================================================================
 
   HobbyCAD is a desktop application with no server component, no
-  listening ports, and no multi-user access model. The primary
-  security concerns are:
+  listening network ports, and no multi-user access model. Its one
+  listener is the opt-in local command endpoint (Section 5.5), a
+  per-user socket or pipe, off by default. The primary security
+  concerns are:
 
     - Processing untrusted files (BREP, STEP, STL, OBJ, ZIP, JSON)
+    - Commands sent by other local programs, when allowed (5.5)
     - Executing user-provided or project-bundled scripts (Python)
     - Network operations via git integration and GitHub API
     - Supply chain integrity of dependencies
@@ -423,6 +426,62 @@
       project file; they are stored in the system keyring
     - Display the token's scope and expiration in the UI
 
+  5.5  LOCAL COMMAND ACCESS (MCP BRIDGE)
+  ----------------------------------------
+
+  With "Allow other programs to run commands" on (View >
+  Preferences > General, off by default), the open window accepts
+  command lines from other programs: the MCP bridge in tools/mcp,
+  a script, a test. Each runs exactly as if typed at the command
+  prompt, so whatever can connect can do whatever the person can
+  do there: change, save, export or open files. docs/command_access.txt
+  has the design; this section is the threat model.
+
+  Who can connect: only programs running as the same user on the
+  same machine. Not other users, not the network.
+    - Unix: a socket in a directory HobbyCAD creates with mode 0700
+      and refuses to use if it is not owned by the user or is open
+      to others (/tmp squatting); the socket itself is 0600; each
+      connection's peer credentials (SO_PEERCRED, getpeereid) must
+      name the same user.
+    - Windows: a named pipe whose DACL grants only the current user,
+      created with PIPE_REJECT_REMOTE_CLIENTS and
+      FILE_FLAG_FIRST_PIPE_INSTANCE, so a pipe pre-created under the
+      same name makes HobbyCAD refuse to start the endpoint rather
+      than share it.
+
+  Every input is treated as hostile, in both directions:
+    - Server: a request line is capped at 64 KiB and a command at
+      16 KiB; JSON nested past depth 4 is refused before parsing;
+      control characters in a command (NUL, escape, line breaks) are
+      refused; at most 8 clients; at most 8 requests per client per
+      poll, so a flood cannot freeze the window; a client that does
+      not read its replies stops being served past 8 MiB queued. A
+      write to a client that hung up cannot raise SIGPIPE. exit and
+      quit are refused, and "viewport software on" asks the person
+      before a program can switch on the software renderer.
+    - Bridge: it will not connect to a socket or directory that is
+      not the user's own and private, or (Linux) to a peer running
+      as another user; on Windows it checks that the process serving
+      the pipe runs as the same user, since pipe names are not
+      private. A reply over 16 MiB, nested too deep, with the wrong
+      id or the wrong shape drops the connection: it fails closed,
+      never passing a forged or desynchronized reply on.
+
+  Races: owning the endpoint is an flock() on a lock file beside the
+  socket (Windows: the first pipe instance), so two HobbyCADs starting
+  together cannot both take it, and a socket left by a crash is known
+  stale without a probe. Tests start six processes at once, 20 times.
+
+  Visibility: the status bar shows "Command access on" while it is,
+  and the last remote command for a few seconds after each; every
+  remote command is echoed in the Terminal panel, marked (remote).
+
+  Residual risk: any program the user runs can act as the user once
+  this is on. That is the same trust the user already extends to
+  programs they run, which is why it is opt-in and visible rather
+  than authenticated with a secret a same-user program could read.
+
 ================================================================================
   6. SUPPLY CHAIN
 ================================================================================
@@ -621,6 +680,7 @@
   | Symlink following                | Disabled for foreign files|
   | Credential storage               | System keyring            |
   | Telemetry / crash reporting      | None (not implemented)    |
+  | Local command access (MCP)       | Off (opt-in, same user)   |
   +----------------------------------+---------------------------+
 
 ================================================================================

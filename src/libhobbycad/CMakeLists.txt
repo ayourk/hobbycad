@@ -45,63 +45,38 @@ if(NOT HOBBYCAD_LIB_HAS_QT)
     endif()
 endif()
 
-# Required: libslvs for constraint solving (Phase 1)
-# Try pkg-config first, then CMake config, then manual detection.
-include(FindPkgConfig OPTIONAL)
-set(HAVE_SLVS FALSE)
-set(SLVS_TARGET "")
-
-# Method 1: pkg-config (try libslvs first, then slvs). Both probes are QUIET:
-# a miss on the first name is expected, and pkgconf would otherwise print
-# "required by 'virtual:world', not found" for it.
-if(PKG_CONFIG_FOUND)
-    pkg_check_modules(SLVS QUIET IMPORTED_TARGET libslvs)
-    if(NOT SLVS_FOUND)
-        pkg_check_modules(SLVS QUIET IMPORTED_TARGET slvs)
+# The update check's fetch (update_check.cpp): libcurl, which brings each
+# platform's own TLS (Schannel, the macOS system library, OpenSSL or GnuTLS)
+# and no Qt. Optional unless HOBBYCAD_UPDATE_CHECK is ON; without it the
+# check's logic is still built and a check says it isn't available.
+set(HOBBYCAD_HAS_CURL FALSE)
+if(NOT HOBBYCAD_UPDATE_CHECK STREQUAL "OFF" AND NOT HOBBYCAD_UPDATE_FEED_URL STREQUAL "")
+    if(HOBBYCAD_UPDATE_CHECK STREQUAL "ON")
+        find_package(CURL REQUIRED)
+    else()
+        find_package(CURL QUIET)
     endif()
-    if(SLVS_FOUND)
-        set(HAVE_SLVS TRUE)
-        set(SLVS_TARGET PkgConfig::SLVS)
-        message(STATUS "libhobbycad: Found libslvs via pkg-config")
+    if(CURL_FOUND)
+        set(HOBBYCAD_HAS_CURL TRUE)
+        message(STATUS "libhobbycad: libcurl ${CURL_VERSION_STRING} found, update check enabled")
+    else()
+        message(STATUS "libhobbycad: libcurl not found, update check disabled")
+        message(STATUS "  Install: sudo apt install libcurl4-openssl-dev")
     endif()
+else()
+    message(STATUS "libhobbycad: update check off (HOBBYCAD_UPDATE_CHECK or an empty feed URL)")
 endif()
 
-# Method 2: CMake config
-if(NOT HAVE_SLVS)
-    find_package(slvs CONFIG QUIET)
-    if(slvs_FOUND)
-        set(HAVE_SLVS TRUE)
-        if(TARGET slvs::slvs)
-            set(SLVS_TARGET slvs::slvs)
-        endif()
-        message(STATUS "libhobbycad: Found libslvs via CMake config")
-    endif()
-endif()
-
-# Method 3: Manual detection (header + library)
-if(NOT HAVE_SLVS)
-    find_path(SLVS_INCLUDE_DIR slvs.h
-        HINTS /usr/include /usr/local/include)
-    find_library(SLVS_LIBRARY slvs
-        HINTS /usr/lib /usr/lib/x86_64-linux-gnu /usr/local/lib)
-    if(SLVS_INCLUDE_DIR AND SLVS_LIBRARY)
-        set(HAVE_SLVS TRUE)
-        add_library(slvs_manual UNKNOWN IMPORTED)
-        set_target_properties(slvs_manual PROPERTIES
-            IMPORTED_LOCATION "${SLVS_LIBRARY}"
-            INTERFACE_INCLUDE_DIRECTORIES "${SLVS_INCLUDE_DIR}")
-        set(SLVS_TARGET slvs_manual)
-        message(STATUS "libhobbycad: Found libslvs: ${SLVS_LIBRARY}")
-    endif()
-endif()
-
-if(NOT HAVE_SLVS)
-    message(FATAL_ERROR
-        "libslvs not found (required for Phase 1 constraint solving).\n"
-        "  Linux:   sudo add-apt-repository ppa:ayourk/hobbycad && sudo apt install libslvs-dev\n"
-        "  Windows: pacman -S mingw-w64-ucrt-x86_64-solvespace\n"
-        "  macOS:   build from source: https://github.com/solvespace/solvespace")
-endif()
+# Required: HobbyCAD's fork of the SolveSpace solver, libslvshc (or, until
+# 3.3hc, the fork's libslvs). cmake/FindSlvs.cmake refuses stock libslvs,
+# whose Slvs_System layout differs, and says why.
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/../../cmake")
+find_package(Slvs REQUIRED)
+set(HAVE_SLVS TRUE)
+string(REPLACE ";" " " _slvs_features "${Slvs_FEATURES}")
+message(STATUS "libhobbycad: solver lib${Slvs_LIBRARY_NAME} ${Slvs_VERSION} (${Slvs_HEADER})")
+message(STATUS "libhobbycad: solver features: ${_slvs_features}")
+unset(_slvs_features)
 
 # Export HAVE_SLVS to parent scope so GUI knows solver is available
 set(LIBHOBBYCAD_HAVE_SLVS TRUE PARENT_SCOPE)
@@ -121,6 +96,13 @@ set(LIBHOBBYCAD_SOURCES
     gl_diagnostics.cpp
     occt_viewer_probe.cpp
     project.cpp
+    # Is there a newer HobbyCAD (the release feed, cmake/HobbyCADUpdates.cmake)
+    update_check.cpp
+    # Command access (another program sending command lines)
+    remote/command_protocol.cpp
+    remote/local_command_server.cpp
+    # View commands (camera, viewport) and the front end's side of them
+    view/camera.cpp
     plane_frame.cpp
     file_format.cpp
     # Geometry module
@@ -133,6 +115,10 @@ set(LIBHOBBYCAD_SOURCES
     sketch/constraint.cpp
     sketch/operations.cpp
     sketch/slotpath.cpp
+    sketch/pattern.cpp
+    sketch/pathwalk.cpp
+    sketch/deform.cpp
+    sketch/pattern_regen.cpp
     sketch/patterns.cpp
     sketch/transform.cpp
     sketch/profiles.cpp
@@ -181,6 +167,7 @@ set(LIBHOBBYCAD_SOURCES
     sketch/transform_form.cpp
     project_files.cpp
     locale.cpp
+    working_dir.cpp
     # BREP module
     brep/operations.cpp
     brep/fit.cpp
@@ -200,6 +187,10 @@ set(LIBHOBBYCAD_HEADERS
     hobbycad/opengl_info.h
     hobbycad/gl_diagnostics.h
     hobbycad/occt_failure.h
+    hobbycad/remote/command_protocol.h
+    hobbycad/remote/local_command_server.h
+    hobbycad/view/camera.h
+    hobbycad/occt_gl_info.h
     hobbycad/project.h
     hobbycad/project_undo.h
     hobbycad/project_session.h
@@ -220,6 +211,10 @@ set(LIBHOBBYCAD_HEADERS
     hobbycad/sketch/slotpath.h
     hobbycad/sketch/constraint.h
     hobbycad/sketch/operations.h
+    hobbycad/sketch/pattern.h
+    hobbycad/sketch/pathwalk.h
+    hobbycad/sketch/deform.h
+    hobbycad/sketch/pattern_regen.h
     hobbycad/sketch/patterns.h
     hobbycad/sketch/transform.h
     hobbycad/sketch/profiles.h
@@ -244,6 +239,7 @@ set(LIBHOBBYCAD_HEADERS
     hobbycad/sketch/transform_form.h
     hobbycad/project_files.h
     hobbycad/locale.h
+    hobbycad/working_dir.h
     # BREP module
     hobbycad/brep/operations.h
     hobbycad/brep/fit.h
@@ -282,6 +278,13 @@ target_include_directories(hobbycad-lib
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
         $<INSTALL_INTERFACE:include>
 )
+
+# The version strings version() and displayVersion() return, written by
+# CMake into a header only core.cpp includes (private, never installed).
+configure_file(version_info.h.in
+    "${CMAKE_CURRENT_BINARY_DIR}/generated/hobbycad_version_info.h" @ONLY)
+target_include_directories(hobbycad-lib PRIVATE
+    "${CMAKE_CURRENT_BINARY_DIR}/generated")
 
 # SYSTEM has to come before the first visibility keyword. Written after
 # one, CMake took it for a directory name and every compile line carried
@@ -477,36 +480,32 @@ else()
     endif()
 endif()
 
-# Link libslvs (required for Phase 1)
-if(SLVS_TARGET)
-    target_link_libraries(hobbycad-lib PRIVATE ${SLVS_TARGET})
+if(HOBBYCAD_HAS_CURL)
+    target_link_libraries(hobbycad-lib PRIVATE CURL::libcurl)
+    target_compile_definitions(hobbycad-lib PRIVATE HOBBYCAD_HAS_CURL=1)
 endif()
+# What the test suites, which link the static archive by hand, must add
+# (tests/hc-flags.sh): empty when the update check has no fetch.
+if(HOBBYCAD_HAS_CURL)
+    set(HOBBYCAD_CURL_LINK "${CURL_LIBRARIES}" CACHE INTERNAL "libcurl as the library linked it")
+else()
+    set(HOBBYCAD_CURL_LINK "" CACHE INTERNAL "libcurl as the library linked it")
+endif()
+
+# Link the solver (required for Phase 1)
+target_link_libraries(hobbycad-lib PRIVATE Slvs::Slvs)
 target_compile_definitions(hobbycad-lib PRIVATE HAVE_SLVS)
-# The libslvs fatal-error extension advertises itself in slvs.h
-# (SLVS_HAS_FATAL_ERROR_HANDLER, SLVS_RESULT_INTERNAL_ERROR), so no
-# build-time probe is needed; see sketch/solver.cpp.  Report what we got:
-if(EXISTS "${SLVS_INCLUDE_DIR}/slvs.h")
-    file(READ "${SLVS_INCLUDE_DIR}/slvs.h" _slvs_hdr)
-elseif(SLVS_INCLUDE_DIRS)
-    file(READ "${SLVS_INCLUDE_DIRS}/slvs.h" _slvs_hdr)
-else()
-    set(_slvs_hdr "")
+# Which solver library this build links, for sketch::solverLibraryName():
+# libslvshc, or libslvs for the fork's builds before 3.3hc.
+target_compile_definitions(hobbycad-lib PRIVATE "HOBBYCAD_SLVS_LIBRARY=\"lib${Slvs_LIBRARY_NAME}\"")
+# FindSlvs requires the fork's fault handoff and drag weights. solver.cpp sees
+# every feature macro through slvs.h; the GUI's translation units never
+# include it, so the drag-weight macro is propagated PUBLIC for their weight
+# paths.
+target_compile_definitions(hobbycad-lib PUBLIC SLVS_HAS_DRAG_WEIGHTS=1)
+if(Slvs_HAS_ABI_CHECK)
+    message(STATUS "libhobbycad: the solver library's ABI is checked at startup")
 endif()
-if(_slvs_hdr MATCHES "SLVS_RESULT_INTERNAL_ERROR")
-    message(STATUS "libhobbycad: libslvs can recover from solver faults")
-elseif(_slvs_hdr MATCHES "SLVS_HAS_FATAL_ERROR_HANDLER")
-    message(STATUS "libhobbycad: libslvs reports faults but cannot recover")
-else()
-    message(STATUS "libhobbycad: stock libslvs; a solver fault ends the process")
-endif()
-if(_slvs_hdr MATCHES "SLVS_HAS_DRAG_WEIGHTS")
-    # The fork's per-point drag-weight extension advertises itself in slvs.h.
-    # solver.cpp already sees it via the header; propagate the macro PUBLIC so the
-    # GUI TUs (which never include slvs.h) also compile their weight paths.
-    target_compile_definitions(hobbycad-lib PUBLIC SLVS_HAS_DRAG_WEIGHTS=1)
-    message(STATUS "libhobbycad: libslvs supports per-point drag weights")
-endif()
-unset(_slvs_hdr)
 
 # Shared library: export symbols
 if(HOBBYCAD_CORE_LINKAGE STREQUAL "SHARED")

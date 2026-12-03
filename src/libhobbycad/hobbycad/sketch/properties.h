@@ -15,6 +15,8 @@
 #include "../core.h"
 #include "../types.h"
 #include "entity.h"
+#include "group.h"
+#include "pattern.h"
 
 #include <string>
 
@@ -55,6 +57,104 @@ HOBBYCAD_EXPORT PropertyEdit setEntityPoint(Entity& e, int index, const Point2D&
 
 /// Set a text entity's caption (the rotation handle follows).
 HOBBYCAD_EXPORT PropertyEdit setEntityText(Entity& e, const std::string& text);
+
+/// Set the font family. Empty means "the default", which is what an unset
+/// family has always meant to the renderer.
+HOBBYCAD_EXPORT PropertyEdit setEntityFontFamily(Entity& e, const std::string& family);
+
+/// Set any `FieldKind::Text` field by its key.
+///
+/// The dispatch lives here rather than in each front end because an entity
+/// now has more than one text field (its words and its font) so "the text
+/// field" is no longer a single thing. A caller that hardcoded
+/// `setEntityText` would write the font into the words.
+HOBBYCAD_EXPORT PropertyEdit setEntityFieldText(Entity& e, const std::string& key,
+                                                const std::string& value);
+
+/// Set one of a pattern's numbers by name: "countX", "countY", "distanceX",
+/// "distanceY", "angle", "instanceAngle".
+///
+/// The ranges live here, as they do for an entity's own properties: a count
+/// must be at least 1. A DISTANCE is deliberately unbounded: it may be
+/// zero or negative, because overlapping instances are a person's choice to
+/// make. That choice is advisory for rigid instances and refused only once
+/// deformation is on, which is not this function's business.
+/// How far one scroll-wheel notch moves a pattern spacing: a fixed share of
+/// the spacing the gesture STARTED from, 5 percent coarse or 1 percent fine,
+/// and never less than a share of 1 mm.
+///
+/// Additive rather than multiplicative, unlike the Scale tool, and on
+/// purpose. A spacing may be zero or negative (overlap is a person's call)
+/// and a multiplied zero never moves while a multiplied negative runs the
+/// wrong way. A step fixed at the gesture's start crosses zero cleanly,
+/// always means "further apart" for a notch up, and still returns exactly
+/// to where it began after the same number of notches down.
+HOBBYCAD_EXPORT double patternSpacingStep(double spacingAtStart, bool fine);
+
+/// Step a rectangular pattern's spacing along the chosen axes.
+///
+/// Goes through setPatternNumber so the spacing LOCK is honored the same way
+/// the panel honors it. That matters: with the spacings linked, stepping
+/// both axes one after the other would apply the change twice, so a linked
+/// grid is stepped along ONE axis and the lock carries the other. Either key
+/// then moves the whole grid, which is what the lock is for.
+HOBBYCAD_EXPORT PropertyEdit stepPatternSpacing(RectPatternDef& def, bool alongX, bool alongY,
+                                                double deltaX, double deltaY);
+
+HOBBYCAD_EXPORT PropertyEdit setPatternNumber(RectPatternDef& def, const std::string& property,
+                                              double value);
+
+/// Set one of a circular pattern's numbers by name: "count", "radius",
+/// "totalAngle", "startAngle", "instanceAngle".
+///
+/// A radius must be positive (a circle of zero radius has no places to
+/// put anything) and a count at least one. The angles are unbounded: a
+/// negative sweep runs the other way round, which is a choice, not a
+/// mistake.
+HOBBYCAD_EXPORT PropertyEdit setCircPatternNumber(CircPatternDef& def,
+                                                  const std::string& property, double value);
+
+/// True for the names setCircPatternNumber understands.
+HOBBYCAD_EXPORT bool isNumericCircPatternProperty(const std::string& property);
+
+/// Edit one number of a path definition, with the range checks in one place.
+///
+/// There is no count to set: the path's extent decides how many instances
+/// exist, so the only length here is the spacing.
+HOBBYCAD_EXPORT PropertyEdit setPathPatternNumber(PathPatternDef& def,
+                                                  const std::string& property, double value);
+
+/// True for the names setPathPatternNumber understands.
+HOBBYCAD_EXPORT bool isNumericPathPatternProperty(const std::string& property);
+
+/// Edit one number of a mirror definition. Only the line's angle: the line's
+/// POSITION is edited by moving the construction line the pattern owns.
+HOBBYCAD_EXPORT PropertyEdit setMirrorPatternNumber(MirrorPatternDef& def,
+                                                    const std::string& property, double value);
+
+/// True for the names setMirrorPatternNumber understands.
+HOBBYCAD_EXPORT bool isNumericMirrorPatternProperty(const std::string& property);
+
+/// Edit one number of a radial mirror: the center ("centerX", "centerY"),
+/// the radii ("innerRadius", "outerRadius") or the wedge ("startAngle",
+/// "sweep"). Unlike the plain mirror these are the cell itself, since an arc
+/// and a ray are not dragged into place the way a line is. The inner radius
+/// must stay above zero and below the outer one, and the sweep within one
+/// turn.
+HOBBYCAD_EXPORT PropertyEdit setRadialMirrorPatternNumber(RadialMirrorPatternDef& def,
+                                                          const std::string& property,
+                                                          double value);
+
+/// True for the names setRadialMirrorPatternNumber understands.
+HOBBYCAD_EXPORT bool isNumericRadialMirrorPatternProperty(const std::string& property);
+
+/// Edit one number of a pattern group's definition, whichever kind it
+/// holds. The one dispatch every front end calls.
+HOBBYCAD_EXPORT PropertyEdit setGroupPatternNumber(Group& group, const std::string& property,
+                                                   double value);
+
+/// True for the names setPatternNumber understands.
+HOBBYCAD_EXPORT bool isNumericPatternProperty(const std::string& property);
 
 /// True for the names setEntityNumber understands.
 HOBBYCAD_EXPORT bool isNumericEntityProperty(const std::string& property);

@@ -706,7 +706,7 @@
 ================================================================================
 
   Access via View > Preferences (or platform-specific shortcut).
-  The dialog has three pages: Navigation, Bindings, and General.
+  The dialog has four pages: Navigation, Bindings, General, and Updates.
 
   5.1  Navigation Page
   ---------------------
@@ -787,6 +787,25 @@
           the oldest. Set to 0 for Unlimited, which grows without
           bound and is offered as a deliberate choice.
           Default: 10000 lines
+
+  5.4  Updates Page
+  ------------------
+
+    Whether a newer HobbyCAD is published. The check reads the project's release list (the feed cmake/HobbyCADUpdates.cmake names) and compares it with this build; nothing is downloaded or installed. The server sees this computer's address and HobbyCAD's version, nothing else, which is why automatic checks are off until chosen.
+
+    Channel:
+      Releases                    Releases only. Default for a release build.
+      Releases and pre-releases   Also release candidates (v0.1.0-rc1).
+      Nightly (everything)        Also the nightly build, compared by its date and commit. Default for a nightly build.
+
+    Check:
+      Only when asked             Default.
+      At start                    Once when HobbyCAD starts, never twice within an hour.
+      Daily                       Once a day; after a failed attempt, again an hour later.
+
+    Check Now asks at once (not twice within 30 seconds). The result line says what was found; for an update it names this computer's file in that release, or says to install it with the package manager for a .deb, .rpm or Arch install. The link opens the release's page, or all releases. The note below gives this build's version and commit and when it last checked.
+
+    Help > Check for Updates does the same from the menu and shows the answer in a dialog. When an automatic check finds an update, "Update available" appears at the right of the status bar, linked to the release page, once per version. The Terminal's update command uses the same checker.
 
 ================================================================================
   6. SKETCH MODE

@@ -1,5 +1,5 @@
 // =====================================================================
-//  src/hobbycad/gui/full/fullmodewindow.h — Full Mode window (OpenGL 3.3+)
+//  src/hobbycad/gui/full/fullmodewindow.h — Full Mode window (3D viewport)
 // =====================================================================
 
 #ifndef HOBBYCAD_FULLMODEWINDOW_H
@@ -48,6 +48,10 @@ public:
     explicit FullModeWindow(const OpenGLInfo& glInfo,
                             QWidget* parent = nullptr);
 
+    bool viewportAvailable() const override { return m_viewport != nullptr; }
+
+    view::ViewResult retryViewport() override;
+
 public slots:
     void beginStartupSketch(SketchPlane plane) override;
     void exitSketchMode() override;
@@ -75,6 +79,10 @@ protected:
     void showSketchPlaneHighlight(SketchPlane plane, double offset,
                                   PlaneRotationAxis axis, double angle) override;
     void applyPreferences() override;
+    bool runningOnSoftwareGL() const override;
+    void applySoftwareGLPreference(bool allowed) override;
+    view::ViewResult applyViewportCamera(const view::CameraCommand& command) override;
+    QString viewportOffReason() const override;
     SketchCanvas* activeSketchCanvas() const override;
 
 private slots:
@@ -95,11 +103,27 @@ private:
     void orientViewToSketchPlane(const Handle(V3d_View)& v);
     // Constructor wiring, one function per concern.
     void connectViewportSignals();
+    /// Put a fresh 3D viewport in its slot (it initializes on first paint
+    /// and then redisplays the model). No-op while one exists.
+    void createViewport();
+    /// Take the 3D viewport down, forgetting everything displayed in it, and
+    /// show `notice` in its place; `offerSoftware` adds a button that allows
+    /// the software renderer and brings the viewport straight back.
+    void teardownViewport(const QString& notice, bool offerSoftware);
+    void removeViewportNotice();
+    /// The viewport is off because only a software renderer exists and it is
+    /// not allowed: show that, in the viewport's slot and the status bar.
+    void showSoftwareRendererDeclined();
+    /// Windows, software OpenGL allowed but not loaded at startup: offer to
+    /// start again with it (softwaregl.h).
+    void offerRestartForSoftwareGL();
+    /// View > Reset View and the nav Home button.
+    void goHome();
     void connectSketchModeToggle();
     void connectSketchToolbarValidation();
     void connectSketchCanvasSignals();
     void connectViewActions();
-    void connectCliViewportCommands();
+    void connectViewportActions();
     void connectConstructionSignals();
     /// Show the project's bodies, index-aligned with m_solidAisShapes.
     void displayShapes();
@@ -150,6 +174,7 @@ private:
     Handle(Graphic3d_Camera) m_preSketch3DCam;  ///< model camera before the sketch
     Handle(Graphic3d_Camera) m_inSketch3DCam;   ///< the in-sketch 3D orientation
     bool m_sketch3DSeeded = false;              ///< first 3D view of this sketch done
+    bool m_redisplayOnInit = false;             ///< a viewport created later: redisplay the model once it is up
     bool m_pendingSketchSeed = false;           ///< 3D toggled before the view was ready; seed on viewInitialized
     std::optional<SketchPlane> m_pendingStartupSketch;  ///< --exec sketch waiting for full viewport init
 };

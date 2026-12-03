@@ -70,6 +70,7 @@ const char* groupKindToken(GroupKind kind)
     switch (kind) {
     case GroupKind::SweepAngle: return "sweep_angle";
     case GroupKind::Slot:       return "slot";
+    case GroupKind::Pattern:    return "pattern";
     case GroupKind::User: break;
     }
     return "";
@@ -82,6 +83,7 @@ bool parseGroupKindToken(const std::string& token, GroupKind& out)
         return true;
     }
     if (equalsIgnoreCase(token, "slot")) { out = GroupKind::Slot; return true; }
+    if (equalsIgnoreCase(token, "pattern")) { out = GroupKind::Pattern; return true; }
     if (equalsIgnoreCase(token, "user")) { out = GroupKind::User; return true; }
     return false;
 }
@@ -118,6 +120,11 @@ std::string sweepAngleGroupName(int ordinal)
     return std::string(kSweepAngleGroupPrefix) + " " + std::to_string(ordinal);
 }
 
+std::string patternGroupName(int ordinal)
+{
+    return "Pattern " + std::to_string(ordinal);
+}
+
 std::string slotGroupName(int slotId)
 {
     return "Slot " + std::to_string(slotId);
@@ -134,6 +141,7 @@ Group makeSlotGroup(int groupId, int slotId, const std::vector<int>& pathIds)
     g.locked = false;
     return g;
 }
+
 
 }  // namespace sketch
 }  // namespace hobbycad

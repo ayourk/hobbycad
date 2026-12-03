@@ -97,8 +97,17 @@ check(len(without_dis) < len(full_keys),
       "and dropping the disambiguation would merge messages, so the key keeps all three")
 groups = len({(c, s) for c, d, s in de
                if len({dd for cc, dd, ss in de if (cc, ss) == (c, s)}) > 1})
-check(groups == 24 and len(full_keys) - len(without_dis) == 30,
-      "the 24 known groups merge, costing 30 keys (edit.copy vs sketch.transform.copy, ...)")
+# 24 and 30 since the sketch Pattern button's tooltip gained its wheel keys:
+# it used to share "Pattern the selected geometry" with the 3D design.pattern,
+# which has no wheel gesture, so the two no longer read alike. They still
+# share the label "Pattern", hence the example below stays true.
+# 23 and 29 since the sketch toolbar's old pattern group went (2026-09-21):
+# its label "Rect Pattern" repeated sketch.rectPattern's, in two forms. The
+# Constrain group now repeats Constraint's texts instead of Dimension's, which
+# leaves the count unchanged.
+check(groups == 23 and len(full_keys) - len(without_dis) == 29,
+      "the 23 known groups merge, costing 29 keys (edit.copy vs sketch.transform.copy,"
+      " design.pattern vs sketch.pattern, ...)")
 
 counts = {}
 for name in sorted(os.listdir(CATALOGS)):
@@ -112,7 +121,9 @@ plural = subprocess.run(["grep", "-rn", "%n",
                          os.path.join(ROOT, "src", "libhobbycad"),
                          os.path.join(ROOT, "src", "hobbycad", "cli")],
                         capture_output=True, text=True)
-check(plural.returncode != 0 and not plural.stdout.strip(),
+# grep exits 1 for "no match" and 2 for an error such as a missing path;
+# only the first means the sources were searched and are clean.
+check(plural.returncode == 1 and not plural.stdout.strip(),
       "no %n plural is reachable from the library or the command layer")
 
 # ---- the command line shows translated names ------------------------

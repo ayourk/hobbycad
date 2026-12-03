@@ -25,7 +25,6 @@
 #include <TopExp_Explorer.hxx>
 #include <TopoDS.hxx>
 #include <Poly_Triangulation.hxx>
-#include <TColStd_IndexedDataMapOfStringString.hxx>
 #include <Message_ProgressRange.hxx>
 #include <XCAFDoc_DocumentTool.hxx>
 #include <TDocStd_Document.hxx>

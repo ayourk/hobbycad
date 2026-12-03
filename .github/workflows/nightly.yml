@@ -1,0 +1,250 @@
+# .github/workflows/nightly.yml
+#
+# Build the nightly set of packages from main and publish them as the
+# "nightly" pre-release, replacing the previous one.
+#
+# Runs every night, and builds only when main has a commit the last
+# nightly was not built from (or when dispatched with "force"). The
+# version is the project's base plus the UTC date it was built,
+# 0.0.1.2026.10.07, with .1, .2 ... for a second or third build that date;
+# every package format's spelling of that comes from
+# cmake/HobbyCADVersion.cmake, which the packaging workflows run with the
+# stamp this workflow computes once. Nightly versions sort above their
+# base, so the release after nightlies of 0.0.1 is 0.0.2.
+#
+# What a nightly carries is a deliberate subset of a release, the widest
+# reach for the fewest builds:
+#   Windows  the Inno Setup installer (x64 and arm64 in one), and the
+#            portable zips its two builds make anyway
+#   macOS    the universal DMG
+#   Linux    the AppImage (x86_64, aarch64), and .debs for Ubuntu 24.04 and
+#            22.04 (amd64), published here only, never to the PPA
+# Left to releases: the MSI, RPMs, Arch packages, Flatpak, the per-arch
+# DMGs and the other .deb legs.
+#
+# A nightly installs beside a release rather than over it: "HobbyCAD
+# Nightly" on Windows (its own AppId) and macOS (its own bundle id), and
+# neither claims the .hcad file association, which the release owns.
+#
+# Where it goes:
+#   - the "nightly" tag and pre-release are deleted and created again on
+#     the new commit, so https://github.com/<repo>/releases/tag/nightly
+#     always shows the newest one (releases/latest skips pre-releases);
+#   - a lightweight tag znightly-<stamp> records every nightly's commit,
+#     sorting after the v* release tags. Only the newest nightly can be
+#     downloaded; any older one can be rebuilt from its tag.
+
+name: Nightly
+
+on:
+  schedule:
+    # 09:17 UTC is 03:17 in Mountain Time: off the hour, when GitHub's
+    # scheduler is busiest and delays or drops runs.
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Build even if main has not changed since the last nightly
+        type: boolean
+        default: false
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+
+  # ---- is there anything new, and what is tonight's stamp --------------
+  stamp:
+    name: Anything new?
+    if: github.repository == 'ayourk/hobbycad'
+    runs-on: ubuntu-24.04
+    outputs:
+      build: ${{ steps.s.outputs.build }}
+      stamp: ${{ steps.s.outputs.stamp }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Every tag: the last nightly's commit and the znightly-* names.
+          fetch-depth: 0
+
+      - id: s
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          last=$(git rev-parse -q --verify 'refs/tags/nightly^{commit}' || true)
+          if [ "$sha" = "$last" ] && [ "${{ inputs.force }}" != "true" ]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::the nightly is already built from $sha; nothing to do"
+            exit 0
+          fi
+          # Taken once, here, so no package can disagree about the date.
+          day=$(date -u +%Y.%m.%d)
+          stamp=$day; n=0
+          while git rev-parse -q --verify "refs/tags/znightly-$stamp" >/dev/null; do
+            n=$((n + 1)); stamp="$day.$n"
+          done
+          # The module refuses a malformed stamp; better here than in ten jobs.
+          full=$(HOBBYCAD_NIGHTLY="$stamp" cmake -DFIELD=full -P cmake/HobbyCADVersion.cmake)
+          echo "stamp=$stamp" >> "$GITHUB_OUTPUT"
+          echo "build=true" >> "$GITHUB_OUTPUT"
+          echo "::notice::nightly $stamp ($full) from $sha"
+
+  # ---- the nightly set, through the packaging workflows ----------------
+  windows:
+    needs: stamp
+    if: needs.stamp.outputs.build == 'true'
+    uses: ./.github/workflows/windows-inno.yml
+    with:
+      nightly: ${{ needs.stamp.outputs.stamp }}
+  macos:
+    needs: stamp
+    if: needs.stamp.outputs.build == 'true'
+    uses: ./.github/workflows/macos-universal.yml
+    with:
+      nightly: ${{ needs.stamp.outputs.stamp }}
+  appimage:
+    needs: stamp
+    if: needs.stamp.outputs.build == 'true'
+    uses: ./.github/workflows/linux-appimage.yml
+    with:
+      nightly: ${{ needs.stamp.outputs.stamp }}
+  deb:
+    needs: stamp
+    if: needs.stamp.outputs.build == 'true'
+    uses: ./.github/workflows/linux-deb.yml
+    with:
+      nightly: ${{ needs.stamp.outputs.stamp }}
+      legs: ubuntu2404-amd64 ubuntu2204-amd64
+
+  # ---- gather, tag, replace the nightly pre-release ---------------------
+  publish:
+    name: Publish the nightly
+    needs: [stamp, windows, macos, appimage, deb]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      STAMP: ${{ needs.stamp.outputs.stamp }}
+      SHA: ${{ github.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Download every artifact
+        uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Collect the nightly assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          # Installers, packages and the portable zips; no install trees and
+          # no debug symbols.
+          find artifacts -type f \( -name '*-Setup.exe' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' \) \
+               -not -name '*-dbgsym*' -not -name '*.ddeb' > files.txt
+          find artifacts -path 'artifacts/hobbycad-*-binary-zip/*' -name '*.zip' >> files.txt
+          # The two Ubuntu legs build .debs of the same name; each is
+          # prefixed with its leg (hobbycad-ubuntu2404-amd64-deb -> ubuntu2404-amd64).
+          while read -r f; do
+            base=$(basename "$f"); art=$(echo "$f" | cut -d/ -f2)
+            n=$(grep -c "/$base\$" files.txt || true)
+            if [ "$n" -gt 1 ]; then
+              tag=${art#hobbycad-}; tag=${tag%-deb}
+              cp "$f" "release/${tag}-${base}"
+            else
+              cp "$f" "release/$base"
+            fi
+          done < files.txt
+          (cd release && sha256sum -- * > SHA256SUMS.txt)
+          echo "Assets:"; ls -la release
+          # Every kind the nightly promises, or nothing is published.
+          missing=0
+          for kind in '*-Setup.exe' '*.zip' '*.dmg' '*.AppImage' '*.deb'; do
+            if ! ls release/$kind >/dev/null 2>&1; then
+              echo "::error::no $kind among the assets; a packaging call produced nothing"; missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ]
+
+      - name: Write the notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          full=$(HOBBYCAD_NIGHTLY="$STAMP" cmake -DFIELD=full -P cmake/HobbyCADVersion.cmake)
+          base=$(HOBBYCAD_NIGHTLY="$STAMP" cmake -DFIELD=base -P cmake/HobbyCADVersion.cmake)
+          prev=$(git rev-parse -q --verify 'refs/tags/nightly^{commit}' || true)
+          repo="https://github.com/${{ github.repository }}"
+          {
+            echo "**HobbyCAD Nightly $STAMP**, version $full, built from [\`${SHA:0:12}\`]($repo/commit/$SHA)."
+            echo
+            echo "> A nightly is built automatically from the newest code and is not tested the way a release is. Expect rough edges, keep backups of your projects, and please report what you find in the [issues]($repo/issues)."
+            echo
+            echo "A nightly installs beside a release, as **HobbyCAD Nightly**, and does not take over opening .hcad files."
+            echo
+            if [ -n "$prev" ] && [ "$prev" != "$SHA" ]; then
+              echo "### Changes since the previous nightly"
+              echo
+              git log --format='- %s ([`%h`]('"$repo"'/commit/%H))' "$prev..$SHA" | head -50
+              echo
+              echo "[Full comparison]($repo/compare/$prev...$SHA)"
+              echo
+            fi
+            echo "### Installing"
+            echo
+            echo "- **Windows:** run \`HobbyCAD-nightly-$STAMP-Setup.exe\`, or unzip a portable zip and run \`bin\\hobbycad.exe\`. The installer is not code-signed yet, so Windows SmartScreen may say it protected your PC: choose **More info**, then **Run anyway**."
+            echo "- **macOS:** open the DMG and drag **HobbyCAD Nightly** to Applications. It is not notarized yet, so the first time, right-click it and choose **Open** (or run \`xattr -d com.apple.quarantine \"/Applications/HobbyCAD Nightly.app\"\`)."
+            echo "- **Linux:** make the AppImage executable (\`chmod +x\`) and run it; on Ubuntu 24.04 or 22.04, \`sudo apt install ./<file>.deb\`. These .debs are published here only; the PPA carries releases."
+            echo
+            echo "### Files"
+            echo
+            echo "| File | Size | SHA-256 |"
+            echo "|---|---|---|"
+            while read -r sum name; do
+              [ "$name" = "SHA256SUMS.txt" ] && continue
+              size=$(du -h "release/$name" | cut -f1)
+              echo "| [$name]($repo/releases/download/nightly/$name) | $size | \`${sum:0:16}\` |"
+            done < release/SHA256SUMS.txt
+            echo
+            echo "Nightly versions sort above their base ($base), so the next release is a newer version than every nightly before it."
+          } > notes.md
+          cat notes.md
+
+      # The history tag first: it records this nightly's commit even if the
+      # release step below fails, and the next run's stamp counts it.
+      - name: Tag the commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/${{ github.repository }}/git/refs" \
+            -f ref="refs/tags/znightly-$STAMP" -f sha="$SHA" >/dev/null
+          echo "znightly-$STAMP -> $SHA"
+
+      # Replaced rather than edited, so the "nightly" tag moves to the new
+      # commit and the release's date is the build's.
+      - name: Replace the nightly pre-release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view nightly >/dev/null 2>&1; then
+            gh release delete nightly --cleanup-tag --yes
+          fi
+          git push --delete origin nightly 2>/dev/null || true
+          gh release create nightly --target "$SHA" --prerelease \
+            --title "HobbyCAD Nightly $STAMP" --notes-file notes.md release/*
+          echo "nightly -> $SHA with $(ls release | wc -l) assets"
+
+      # The update check's feed (cmake/HobbyCADUpdates.cmake) names the new
+      # nightly. Done here, not by update-feed.yml: a release this workflow's
+      # token creates starts no other workflow.
+      - name: Rewrite the update feed
+        shell: bash
+        run: scripts/ci/publish-update-feed.sh

@@ -13,6 +13,13 @@
 # .github/RELEASE_TEMPLATE.md, and creates a DRAFT release, a pre-release
 # while the major version is 0. Publishing is a manual click after the
 # install checklist in docs/dev_environment_setup.txt has been run.
+#
+# Promotion: when CI has already built the tagged commit (a successful push
+# or manual run on main of every packaging workflow below, artifacts not yet
+# expired), those packages are published unchanged and nothing is built
+# again, so a release is exactly what was tried on main.
+# scripts/ci/find-release-builds.py decides; the packaging calls run only
+# when it finds builds missing, and the dispatch input "rebuild" forces them.
 
 name: Release
 
@@ -29,6 +36,10 @@ on:
         description: Create the release as a draft
         type: boolean
         default: true
+      rebuild:
+        description: Build every package again instead of promoting CI's builds of the commit
+        type: boolean
+        default: false
 
 concurrency:
   group: release-${{ github.ref_name }}
@@ -39,20 +50,30 @@ jobs:
   # ---- the tag and the project version must agree ----------------------
   version:
     name: Version check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     outputs:
       version: ${{ steps.v.outputs.version }}
       tag: ${{ steps.v.outputs.tag }}
       prerelease: ${{ steps.v.outputs.prerelease }}
+      mode: ${{ steps.p.outputs.mode }}
+      runs: ${{ steps.p.outputs.runs }}
+      built: ${{ steps.p.outputs.built }}
+      reason: ${{ steps.p.outputs.reason }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
+          # find-release-builds.py walks first-parent history.
+          fetch-depth: 0
       - id: v
         shell: bash
         run: |
           tag="${{ inputs.tag || github.ref_name }}"
-          version=$(sed -nE 's/^[[:space:]]*VERSION[[:space:]]+([0-9.]+).*/\1/p' CMakeLists.txt | head -1)
+          # A release has no nightly stamp, whatever this runner's environment says.
+          version=$(env -u HOBBYCAD_NIGHTLY cmake -DFIELD=full -P cmake/HobbyCADVersion.cmake)
           if [ -z "$version" ]; then echo "::error::VERSION not found in CMakeLists.txt"; exit 1; fi
           if [ "v$version" != "$tag" ]; then
             echo "::error::tag $tag does not match CMakeLists.txt VERSION $version"; exit 1
@@ -62,42 +83,81 @@ jobs:
           case "$version" in 0.*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;; *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;; esac
           echo "Releasing $tag (prerelease while 0.x: $(case $version in 0.*) echo yes;; *) echo no;; esac))"
 
+      - id: p
+        name: Promote CI's builds of the commit, or build?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.rebuild }}" = "true" ]; then
+            { echo "mode=build"; echo "reason=rebuild requested"; } >> "$GITHUB_OUTPUT"
+          else
+            python3 scripts/ci/find-release-builds.py HEAD
+          fi
+          mode=$(sed -n 's/^mode=//p' "$GITHUB_OUTPUT" | tail -1)
+          reason=$(sed -n 's/^reason=//p' "$GITHUB_OUTPUT" | tail -1)
+          if [ "$mode" = promote ]; then
+            echo "::notice::promoting CI's builds${reason:+ ($reason)}; nothing is rebuilt"
+          else
+            echo "::notice::building every package: ${reason}"
+          fi
+
   # ---- packages, one call per packaging workflow ------------------------
+  # Only when the version job found CI's builds of the commit incomplete
+  # (or a rebuild was asked for); otherwise publish promotes those builds.
   windows-installer:
     needs: version
+    if: needs.version.outputs.mode == 'build'
     uses: ./.github/workflows/windows-inno.yml
   windows-msi:
     needs: version
+    if: needs.version.outputs.mode == 'build'
     uses: ./.github/workflows/windows-msi.yml
   linux-rpm:
     needs: version
+    if: needs.version.outputs.mode == 'build'
     uses: ./.github/workflows/linux-rpm.yml
   linux-arch:
     needs: version
+    if: needs.version.outputs.mode == 'build'
     uses: ./.github/workflows/linux-arch.yml
   linux-appimage:
     needs: version
+    if: needs.version.outputs.mode == 'build'
     uses: ./.github/workflows/linux-appimage.yml
   linux-flatpak:
     needs: version
+    if: needs.version.outputs.mode == 'build'
     uses: ./.github/workflows/linux-flatpak.yml
   macos-x64:
     needs: version
+    if: needs.version.outputs.mode == 'build'
     uses: ./.github/workflows/macos-build-x64.yml
   macos-arm64:
     needs: version
+    if: needs.version.outputs.mode == 'build'
     uses: ./.github/workflows/macos-build.yml
   macos-universal:
     needs: version
+    if: needs.version.outputs.mode == 'build'
     uses: ./.github/workflows/macos-universal.yml
 
   # ---- gather, checksum, render notes, draft the release ----------------
   publish:
     name: Draft the release
     needs: [version, windows-installer, windows-msi, linux-rpm, linux-arch, linux-appimage, linux-flatpak, macos-x64, macos-arm64, macos-universal]
-    runs-on: ubuntu-latest
+    # Promoting, the packaging calls are skipped on purpose; building, every
+    # one of them must have succeeded.
+    if: >-
+      !cancelled() && needs.version.result == 'success' &&
+      (needs.version.outputs.mode == 'promote' ||
+       (!contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') &&
+        !contains(needs.*.result, 'skipped')))
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
+      actions: read
     env:
       VERSION: ${{ needs.version.outputs.version }}
       TAG: ${{ needs.version.outputs.tag }}
@@ -107,9 +167,28 @@ jobs:
           ref: ${{ needs.version.outputs.tag }}
 
       - name: Download every artifact
+        if: needs.version.outputs.mode == 'build'
         uses: actions/download-artifact@v8
         with:
           path: artifacts
+
+      # The same layout as above, artifacts/<artifact name>/..., from the
+      # runs that already built the commit, so the steps below are the same.
+      - name: Download CI's builds of the commit (promotion)
+        if: needs.version.outputs.mode == 'promote'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: ${{ needs.version.outputs.runs }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          for id in $RUNS; do
+            for name in $(gh api "repos/${{ github.repository }}/actions/runs/$id/artifacts?per_page=100" --jq '.artifacts[].name'); do
+              gh run download "$id" -R "${{ github.repository }}" -n "$name" -D "artifacts/$name"
+            done
+          done
+          echo "Promoted from runs: $RUNS"; ls artifacts
 
       - name: Collect the release assets
         shell: bash
@@ -199,6 +278,13 @@ jobs:
                 .replace("{{PREVIEW_NOTICE}}", "This is a **preview** release for testing; expect rough edges and report them." if pre else ""))
           open("notes.md", "w", encoding="utf-8").write(t)
           PY
+          if [ "${{ needs.version.outputs.mode }}" = promote ]; then
+            built="${{ needs.version.outputs.built }}"
+            {
+              echo
+              echo "These are the packages CI built from \`${built:0:12}\` on main, published unchanged."
+            } >> notes.md
+          fi
           cat notes.md
 
       - name: Create the draft release

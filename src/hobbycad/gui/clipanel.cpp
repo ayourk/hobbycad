@@ -70,7 +70,7 @@ CliPanel::CliPanel(QWidget* parent)
     cur.movePosition(QTextCursor::End);
     cur.insertText(
         QStringLiteral("HobbyCAD ") +
-        QString::fromLatin1(hobbycad::version()) +
+        QString::fromLatin1(hobbycad::displayVersion()) +
         QStringLiteral(": Embedded Terminal\n"
             "Type 'help' for available commands.\n\n"));
     setTextCursor(cur);
@@ -116,7 +116,7 @@ void CliPanel::keyPressEvent(QKeyEvent* event)
         revealMore(true);      // one flush, not a page at a time
     }
 
-    // "(END)" is acknowledgement, not output. Once a key is pressed it has
+    // "(END)" is acknowledgment, not output. Once a key is pressed it has
     // been read, so it goes and the prompt takes its line; leaving it
     // behind would litter the scrollback with markers between commands.
     if (m_endMarkerStart >= 0 && !event->text().isEmpty()) {
@@ -322,59 +322,66 @@ void CliPanel::executeCurrentLine()
     m_historyIndex = -1;
 
     CliResult result = m_engine->execute(input.toStdString());
-
-    if (!result.output.empty()) {
-        // result.paginate is the command saying "this is for reading".
-        // The terminal REPL pages it; here it means start at the top.
-        appendOutput(QString::fromStdString(result.output), result.paginate);
-    }
-    if (!result.error.empty()) {
-        appendError(QString::fromStdString(result.error));
-    }
-
+    presentResult(result, true);
     if (result.requestExit) {
         emit exitRequested();
         return;
     }
+    showPrompt();
+}
 
-    // Handle viewport actions (emit signals for full mode to connect)
-    if (result.viewportAction != ViewportAction::None) {
-        if (m_sketchModeActive) {
-            // In sketch mode, 3D viewport is not visible
-            appendError(tr("Warning: 3D viewport commands are not available in Sketch Mode. "
-                           "Finish or discard the sketch first."));
-        } else if (!m_viewportConnected && m_guiMode) {
-            // Only warn in GUI mode (Reduced Mode) - in pure CLI mode, silently ignore
-            appendError(tr("Warning: No 3D viewport available. "
-                           "3D viewport commands only work in Full Mode."));
-        } else if (m_viewportConnected) {
-            switch (result.viewportAction) {
-                case ViewportAction::ZoomPercent:
-                    emit zoomRequested(result.vpArg1);
-                    break;
-                case ViewportAction::ZoomHome:
-                    emit zoomHomeRequested();
-                    break;
-                case ViewportAction::PanTo:
-                    emit panToRequested(result.vpArg1, result.vpArg2, result.vpArg3);
-                    break;
-                case ViewportAction::PanHome:
-                    emit panHomeRequested();
-                    break;
-                case ViewportAction::RotateAxis:
-                    emit rotateRequested(result.vpAxis, result.vpArg1);
-                    break;
-                case ViewportAction::RotateHome:
-                    emit rotateHomeRequested();
-                    break;
-                case ViewportAction::None:
-                default:
-                    break;
-            }
-        }
+void CliPanel::presentResult(const CliResult& result, bool allowPaging)
+{
+    // A view command's outcome comes from the window (the engine's
+    // ViewHost), true either way; only its reason is kept here, for hints.
+    m_lastViewBlock = result.viewBlock;
+    if (!result.output.empty()) {
+        // result.paginate is the command saying "this is for reading".
+        // The terminal REPL pages it; here it means start at the top.
+        appendOutput(QString::fromStdString(result.output), allowPaging && result.paginate);
+    }
+    if (!result.error.empty()) {
+        appendError(QString::fromStdString(result.error));
+    }
+}
+
+remote::CommandReply CliPanel::runRemoteCommand(const QString& command)
+{
+    // Finish any page the person was reading, so the output lands below it.
+    if (paging())
+        revealMore(true, true);
+
+    // The command takes the prompt line, as if typed there; what the person
+    // had typed so far comes back afterwards.
+    const QString typed = currentInput();
+    QTextCursor cur = textCursor();
+    cur.setPosition(m_promptEnd);
+    cur.movePosition(QTextCursor::End, QTextCursor::KeepAnchor);
+    cur.removeSelectedText();
+    cur.insertText(command + QStringLiteral("    ") + tr("(remote)") + QStringLiteral("\n"));
+    setTextCursor(cur);
+
+    remote::CommandReply reply;
+    m_lastViewBlock = view::Block::None;
+    m_runningRemote = true;
+    const CliResult result = m_engine->execute(command.toStdString());
+    m_runningRemote = false;
+    if (result.requestExit) {
+        reply.ok = false;
+        reply.error = tr("Exit and quit are not available to other programs; "
+                         "HobbyCAD stays open.").toStdString();
+        appendError(QString::fromStdString(reply.error));
+    } else {
+        // Never paged: nobody is at the panel to press a key for the rest.
+        presentResult(result, false);
+        reply.output = result.output;
+        reply.error = result.error;
+        reply.ok = result.exitCode == 0 && result.error.empty();
     }
 
     showPrompt();
+    setCurrentInput(typed);
+    return reply;
 }
 
 // ---- History navigation ---------------------------------------------
@@ -564,21 +571,6 @@ void CliPanel::setCurrentInput(const QString& text)
     cur.insertText(text);
     setTextCursor(cur);
     ensureCursorVisible();
-}
-
-void CliPanel::setViewportConnected(bool connected)
-{
-    m_viewportConnected = connected;
-}
-
-void CliPanel::setGuiMode(bool guiMode)
-{
-    m_guiMode = guiMode;
-}
-
-void CliPanel::setSketchModeActive(bool active)
-{
-    m_sketchModeActive = active;
 }
 
 }  // namespace hobbycad

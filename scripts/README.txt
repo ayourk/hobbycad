@@ -25,10 +25,10 @@
         leaves out packages a job builds from source instead; --extra adds
         what a job needs beyond the packaging.
 
-    build-opencascade.sh, build-libslvs.sh, build-nlohmann-json.sh,
+    build-opencascade.sh, build-libslvshc.sh, build-nlohmann-json.sh,
     build-libwebp.sh
         Build one pinned dependency each from its source archive, into
-        /usr/local by default. OpenCASCADE and libslvs build static for
+        /usr/local by default. OpenCASCADE and libslvshc build static for
         distributions that ship neither at the pinned version.
 
     fetch.sh <dependency> <directory>

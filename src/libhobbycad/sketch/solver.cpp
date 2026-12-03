@@ -12,7 +12,13 @@
 #include <hobbycad/units.h>
 
 #ifdef HAVE_SLVS
+// By path, from cmake/FindSlvs.cmake, so another slvs.h earlier in the
+// compiler's search order (Homebrew's, on macOS) cannot stand in for it.
+#ifdef HOBBYCAD_SLVS_HEADER
+#include HOBBYCAD_SLVS_HEADER
+#else
 #include <slvs.h>
+#endif
 #endif
 
 #include <hobbycad/crashhandler.h>
@@ -923,7 +929,13 @@ void Solver::Impl::buildSolverSystem(
         // source in another sketch, re-derived after the solve. They are never
         // registered with the solver, so they add ZERO degrees of freedom and
         // cannot be moved by it; they are fixed from the source.
-        if (entity.projectionSourceId >= 0) continue;
+        //
+        // A pattern instance is the same kind of thing on the same plane
+        // (driven by its source, re-derived after the solve) so it is skipped
+        // for the same reason. This is also why an instance needs no
+        // constraints of its own: its shape follows the source's SOLVED shape,
+        // and registering it would add the degrees of freedom we are avoiding.
+        if (entity.projectionSourceId >= 0 || entity.patternSourceId >= 0) continue;
         switch (entity.type) {
         case EntityType::Point:
             if (!entity.points.empty()) {
@@ -2838,6 +2850,8 @@ const char* solverVersionString()
 {
 #if !defined(HAVE_SLVS)
     return "not built";
+#elif defined(SLVS_HAS_ABI_CHECK)
+    return Slvs_GetVersion();            // the library loaded, e.g. "3.3hc.2026.10.15"
 #elif defined(SLVS_VERSION_STRING)
     return SLVS_VERSION_STRING;          // HobbyCAD-patched, e.g. "3.2p3"
 #else
@@ -2845,6 +2859,32 @@ const char* solverVersionString()
     // here would be inventing one. Say what is actually known.
     return "stock (unversioned)";
 #endif
+}
+
+const char* solverLibraryName()
+{
+#if defined(HOBBYCAD_SLVS_LIBRARY)
+    return HOBBYCAD_SLVS_LIBRARY;        // what cmake/FindSlvs.cmake linked
+#elif defined(SLVS_HAS_ABI_CHECK)
+    return "libslvshc";                  // only libslvshc's header has the ABI check
+#else
+    return "libslvs";
+#endif
+}
+
+std::string solverLibraryMismatch()
+{
+#if defined(HAVE_SLVS) && defined(SLVS_HAS_ABI_CHECK)
+    if (!SLVS_CHECK_ABI())
+        return std::string("the solver library loaded (libslvshc ") +
+               Slvs_GetVersion() + ") does not match the one HobbyCAD was "
+               "built against (" SLVS_VERSION_STRING ", ABI " +
+               std::to_string(SLVS_ABI_VERSION) + "): every structure "
+               "handed to it would be misread";
+#endif
+    // A fork build from before the check (libslvs 3.2p*) cannot be asked;
+    // FindSlvs vouched for its header at configure time.
+    return {};
 }
 
 }  // namespace sketch

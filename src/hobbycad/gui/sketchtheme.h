@@ -32,6 +32,8 @@ struct SketchTheme {
     QColor projectedGeometry;   // driven by a source sketch (reference)
     QColor constructionNormal;
     QColor constructionSelected;
+    QColor suppressedNormal;    ///< a suppressed pattern instance
+    QColor suppressedSelected;
     QColor centerlineNormal;
     QColor centerlineSelected;
 
@@ -109,6 +111,8 @@ inline SketchTheme SketchTheme::light()
     t.projectedGeometry   = QColor(148, 90, 200);
     t.constructionNormal  = QColor(180, 100, 50);
     t.constructionSelected= QColor(255, 140, 0);
+    t.suppressedNormal    = QColor(130, 130, 140);   // grayed: present, not real
+    t.suppressedSelected  = QColor(180, 180, 195);
     t.centerlineNormal    = QColor(70, 150, 160);
     t.centerlineSelected  = QColor(60, 200, 200);
 
@@ -179,6 +183,8 @@ inline SketchTheme SketchTheme::dark()
     t.projectedGeometry   = QColor(255, 0, 255);     // ACI 6 magenta (reference)
     t.constructionNormal  = QColor(255, 255, 0);     // ACI 2 yellow (dashed construction)
     t.constructionSelected= QColor(255, 255, 160);
+    t.suppressedNormal    = QColor(120, 120, 120);
+    t.suppressedSelected  = QColor(190, 190, 190);
     t.centerlineNormal    = QColor(0, 255, 0);       // ACI 3 green (dash-dot centerline)
     t.centerlineSelected  = QColor(160, 255, 160);
 

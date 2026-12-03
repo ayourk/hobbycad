@@ -17,6 +17,9 @@
 #ifndef HOBBYCAD_CLIPANEL_H
 #define HOBBYCAD_CLIPANEL_H
 
+#include <hobbycad/remote/command_protocol.h>
+#include <hobbycad/view/camera.h>
+
 #include <QPlainTextEdit>
 #include <QStringList>
 
@@ -24,6 +27,7 @@ namespace hobbycad {
 
 class CliEngine;
 class CliHistory;
+struct CliResult;
 
 class CliPanel : public QPlainTextEdit {
     Q_OBJECT
@@ -41,39 +45,25 @@ public:
     /// at the end of the current prompt line.
     void focusInput();
 
+    /// Run a command line another program sent (command access). It goes
+    /// through the same engine as a typed one and is shown the same way,
+    /// marked as remote, and whatever the person was typing is put back
+    /// at the prompt afterwards. Exit and quit are refused: another
+    /// program does not get to close the window.
+    remote::CommandReply runRemoteCommand(const QString& command);
+
+    /// Why the last view command run here could not do what it asked
+    /// (the engine's view::Block), so a verbose reply can explain without
+    /// reading the words.
+    view::Block lastViewBlock() const { return m_lastViewBlock; }
+
+    /// True while runRemoteCommand() is running a command, so a ViewHost
+    /// can ask the person before doing what another program asked.
+    bool isRunningRemote() const { return m_runningRemote; }
+
 signals:
     /// Emitted when the user types "exit" or "quit".
     void exitRequested();
-
-    // ---- Viewport command signals (full mode only) ----
-
-    /// Emitted for "zoom <percent>" command.
-    void zoomRequested(double percent);
-
-    /// Emitted for "zoom home" command (reset to fit all).
-    void zoomHomeRequested();
-
-    /// Emitted for "panto <x>,<y>,<z>" command.
-    void panToRequested(double x, double y, double z);
-
-    /// Emitted for "panto home" command (pan to origin).
-    void panHomeRequested();
-
-    /// Emitted for "rotate on <axis> <degrees>" command.
-    void rotateRequested(char axis, double degrees);
-
-    /// Emitted for "rotate home" command (reset to isometric).
-    void rotateHomeRequested();
-
-public slots:
-    /// Call this to indicate that a viewport is connected and commands will work.
-    void setViewportConnected(bool connected);
-
-    /// Call this to indicate we're running in GUI mode (show warnings for missing viewport).
-    void setGuiMode(bool guiMode);
-
-    /// Call this to indicate we're in sketch mode (viewport commands unavailable).
-    void setSketchModeActive(bool active);
 
 public:
     /// Feed paginated output directly, for tests.
@@ -119,6 +109,11 @@ private:
     /// True while output is being held back a page at a time.
     bool paging() const { return !m_pending.isEmpty(); }
     void appendError(const QString& text);
+    /// Show a command's output and error and carry out its viewport
+    /// action; returns the warning shown when that action cannot run.
+    void presentResult(const CliResult& result, bool allowPaging);
+    view::Block m_lastViewBlock = view::Block::None;
+    bool m_runningRemote = false;
     void showPrompt();
     void executeCurrentLine();
     void moveCursorToEnd();
@@ -144,7 +139,7 @@ private:
     /// Where the "-- more --" marker was written, so it can be replaced.
     int         m_moreMarkerStart = -1;
 
-    /// Where "(END)" was written, or -1. Transient: it is acknowledgement,
+    /// Where "(END)" was written, or -1. Transient: it is acknowledgment,
     /// not content, so the next keypress clears it and the prompt takes
     /// its line.
     int         m_endMarkerStart = -1;
@@ -152,9 +147,6 @@ private:
     int         m_historyIndex = -1;
     QString     m_savedInput;
 
-    bool        m_viewportConnected = false;
-    bool        m_guiMode = false;
-    bool        m_sketchModeActive = false;
 };
 
 }  // namespace hobbycad

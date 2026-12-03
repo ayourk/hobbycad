@@ -50,6 +50,12 @@ struct HOBBYCAD_EXPORT OpenGLInfo {
     /// proxy for this.
     bool    occtViewerWorks = false;
 
+    /// True when the viewport could run, but only on a software renderer,
+    /// and the settings::keys::AllowSoftwareGL preference does not allow it.
+    /// Full Mode then starts with the viewport off and says why; allowing
+    /// the preference brings the viewport up in place.
+    bool    softwareRendererDeclined = false;
+
     /// Whether the version reported by the probe reaches 3.3.
     ///
     /// **This is not the viewport gate**; see canRunViewport(). It is a
@@ -83,9 +89,24 @@ struct HOBBYCAD_EXPORT OpenGLInfo {
         return occtViewerProbed && occtViewerWorks;
     }
 
+    /// True when `renderer` names a software implementation; see
+    /// isSoftwareRendererName().
+    bool softwareRenderer() const;
+
     /// Human-readable summary for diagnostics.
     std::string summary() const;
 };
+
+/// True when a GL_RENDERER string names a software implementation: Mesa's
+/// llvmpipe, softpipe or swrast, Apple's Software Renderer, or Windows' GDI
+/// Generic. Case-insensitive. Whether the viewport may run on one is the
+/// settings::keys::AllowSoftwareGL preference, not this function.
+HOBBYCAD_EXPORT bool isSoftwareRendererName(const std::string& renderer);
+
+/// True when HOBBYCAD_REDUCED_MODE=1 asks for Reduced Mode whatever OpenGL
+/// could do. Then Reduced Mode is a choice, not a failure, and nothing
+/// should be diagnosed or blamed on the graphics driver.
+HOBBYCAD_EXPORT bool reducedModeRequested();
 
 /// Ask OCCT directly whether it can initialize a GL context, and record the
 /// answer in `info`. This is the authoritative test; probeOpenGL()'s version

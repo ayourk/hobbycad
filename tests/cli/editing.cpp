@@ -74,7 +74,9 @@ int main() {
         Fixture f;
         f.makeSketch("First");
 
-        ck(f.run("select sketch First").exitCode == 0, "a sketch selects");
+        ck(f.run("select sketch First").exitCode == 0 &&
+           contains(f.engine.buildPrompt(), "First"),
+           "a sketch selects, and the prompt moves into it");
 
         // "plane" was absent from select's valid-type list while the lookup
         // below it handled planes, so the branch was unreachable and every

@@ -321,6 +321,16 @@ public:
     /// Created timestamp as ISO 8601 string
     std::string created() const { return m_created; }
 
+    /// The project's stable identity: a UUID (RFC 4122, version 4) kept in
+    /// the manifest, so it survives the folder being moved or renamed, and
+    /// what a reference from another project names. Assigned when a project
+    /// without one is first saved or loaded. A copy is a different project:
+    /// saveAs() to a new folder gives it a new id.
+    std::string projectId() const { return m_projectId; }
+
+    /// Give the project a new identity, as a copy of it needs.
+    void assignNewProjectId();
+
     /// Modified timestamp as ISO 8601 string
     std::string modified() const { return m_modified_time; }
 
@@ -386,8 +396,10 @@ public:
     /// Add a sketch, assigning a feature id if it does not have one.
     void addSketch(const SketchData& sketch);
 
-    /// Lowest unused feature id across the sketches held by this project.
-    int nextSketchFeatureId() const;
+    /// The id the next feature or sketch takes. Sketches and features share
+    /// one id space, and an id once used is never handed out again, even
+    /// after its owner is deleted: another project may still name it.
+    int nextFeatureId() const;
 
     /// Designs in this project. Never empty: a project always has at least
     /// one, synthesized on load when the manifest does not list any.
@@ -483,6 +495,18 @@ public:
     /// Returns true on success
     bool save(const std::string& path = {}, std::string* errorMsg = nullptr);
 
+    /// Save where the person chose. Saved anywhere but the folder it
+    /// already lives in, the project is a copy and gets a new projectId(),
+    /// or references to the original would reach the copy too; saved over
+    /// itself, or for the first time, it keeps its id. A failed save leaves
+    /// the id as it was.
+    bool saveAs(const std::string& path, std::string* errorMsg = nullptr);
+
+    /// Forget the folder the project was loaded from, so the next Save asks
+    /// where to put it and keeps the project's identity. For a recovery
+    /// copy, whose real home is not the recovery folder.
+    void forgetLocation();
+
     /// Create a new empty project
     void createNew(const std::string& name = {});
 
@@ -557,6 +581,12 @@ private:
     std::string m_description;
     std::string m_units = "mm";
     std::string m_created;         ///< ISO 8601 timestamp string
+    std::string m_projectId;       ///< UUID; see projectId()
+    /// No feature or sketch id below this is handed out again. Saved as
+    /// "next_feature_id"; it only ever rises.
+    int m_featureIdFloor = 1;
+    /// Retire every id the project now holds: raise the floor past them.
+    void retireFeatureIds();
     std::string m_modified_time;   ///< ISO 8601 timestamp string
 
     // Project state

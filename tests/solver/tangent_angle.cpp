@@ -80,6 +80,12 @@ int main(){
         std::printf("    handle leg length = %.4f (target 1.5)\n", len);
         ck(std::fabs(len-1.5) < 1e-4, "handle leg dimensioned to 1.5");
     }
+#if !defined(SLVS_HAS_TANGENT_ANGLE)
+    // A skip is not a pass: say which it was. The TangentAngle results were
+    // not checked (only the solves ran, plus the handle-leg Distance, which
+    // needs no cut). Exit 0 keeps a build against an older libslvs green.
+    if (!fails) { std::printf("\nSKIPPED (TangentAngle not checked, only the solves and the handle-leg Distance)\n"); return 0; }
+#endif
     std::printf("%s\n", fails ? "FAILED" : "OK");
     return fails ? 1 : 0;
 }

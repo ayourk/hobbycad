@@ -6,6 +6,7 @@
 #include "aboutdialog.h"
 
 #include <hobbycad/core.h>
+#include <hobbycad/update_check.h>
 
 #include <QFormLayout>
 #include <QGroupBox>
@@ -41,7 +42,7 @@ AboutDialog::AboutDialog(const OpenGLInfo& glInfo, QWidget* parent)
     // Title
     auto* titleLabel = new QLabel(
         QStringLiteral("<h2>HobbyCAD %1</h2>")
-            .arg(QString::fromLatin1(hobbycad::version())));
+            .arg(QString::fromLatin1(hobbycad::displayVersion())));
     titleLabel->setAlignment(Qt::AlignCenter);
     layout->addWidget(titleLabel);
 
@@ -101,6 +102,19 @@ AboutDialog::AboutDialog(const OpenGLInfo& glInfo, QWidget* parent)
     auto* depGroup = new QGroupBox(tr("Dependencies and Platform"));
     auto* depForm = new QFormLayout(depGroup);
 
+    // The commit this build is from (cmake/HobbyCADGit.cmake): what a bug
+    // report needs and what the update check compares a nightly by.
+    {
+        const QString commit = QString::fromLatin1(hobbycad::gitCommit());
+        QString text = commit.isEmpty() ? tr("(unknown)") : commit;
+        const QString date = QString::fromLatin1(hobbycad::gitCommitDate());
+        if (!date.isEmpty())
+            text += QStringLiteral(" (%1)").arg(date.left(10));
+        if (hobbycad::gitModified())
+            text += QStringLiteral(", ") + tr("modified");
+        depForm->addRow(tr("Commit:"), valueLabel(text));
+    }
+
     depForm->addRow(tr("Qt:"),
         valueLabel(QStringLiteral("%1 (runtime %2)")
             .arg(QStringLiteral(QT_VERSION_STR),
@@ -130,13 +144,20 @@ AboutDialog::AboutDialog(const OpenGLInfo& glInfo, QWidget* parent)
         } else {
             solver += tr("  (stock: a solver fault ends the process)");
         }
-        depForm->addRow(tr("Solver (libslvs):"), valueLabel(solver));
+        // %1: the library this build links, libslvshc (or the fork's earlier libslvs).
+        depForm->addRow(tr("Solver (%1):").arg(QString::fromLatin1(sketch::solverLibraryName())),
+                        valueLabel(solver));
     }
 
 #ifdef HOBBYCAD_JSON_VERSION
     depForm->addRow(tr("nlohmann/json:"),
         valueLabel(QStringLiteral(HOBBYCAD_JSON_VERSION)));
 #endif
+
+    // The libcurl loaded now and its TLS, which decide whether the update
+    // check's https works; absent from a build without the update check.
+    if (const std::string curl = hobbycad::updates::fetchLibrary(); !curl.empty())
+        depForm->addRow(tr("libcurl:"), valueLabel(QString::fromStdString(curl)));
 
 #ifdef HOBBYCAD_WEBP_VERSION
     depForm->addRow(tr("libwebp:"),

@@ -197,7 +197,19 @@
     #include <hobbycad/core.h>
 
     const char* hobbycad::version()
-        Returns the library version string (e.g., "0.0.1").
+        The version, for programs: "0.0.1", or for a nightly build the
+        base followed by its stamp, "0.0.1.2026.10.07".
+
+    const char* hobbycad::displayVersion()
+        The version, for people, written after the name ("HobbyCAD "
+        + displayVersion()): "0.0.1", or "Nightly 2026.10.07 (0.0.1)".
+
+    const char* hobbycad::nightlyStamp()
+        A nightly build's stamp, "2026.10.07" or "2026.10.07.1" for a
+        second build that day; empty for a release build.
+
+        All three come from cmake/HobbyCADVersion.cmake, which reads the
+        stamp from HOBBYCAD_NIGHTLY (-D or the environment) at configure.
 
     bool hobbycad::initialize()
         Initialize the OCCT kernel and library-wide state.

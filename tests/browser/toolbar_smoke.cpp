@@ -84,12 +84,12 @@ int main(int argc, char** argv)
         ToolbarButton* create = b[0];
         ToolbarButton* constrain = b[1];
         ToolbarButton* modify = b[2];
-        ToolbarButton* pattern = b[3];
+        ToolbarButton* tools = b[3];
 
         ck(face(create)->text() == QStringLiteral("Create")
-               && face(constrain)->text() == QStringLiteral("Dimension")
+               && face(constrain)->text() == QStringLiteral("Constraint")
                && face(modify)->text() == QStringLiteral("Trim")
-               && face(pattern)->text() == QStringLiteral("Rect\nPattern")
+               && face(tools)->text() == QStringLiteral("Tools")
                && face(b[4])->text() == QStringLiteral("3D")
                && face(b[5])->text() == QStringLiteral("Flip")
                && face(b[6])->text() == QStringLiteral("Finish Sketch"),
@@ -111,9 +111,12 @@ int main(int argc, char** argv)
         face(create)->click();
         ck(selections == 0, "Create opens its list first and selects nothing");
 
+        face(tools)->click();
+        ck(selections == 0, "Tools opens its list first too");
+
         face(constrain)->click();
-        ck(selections == 1 && gotTool == SketchTool::Dimension && face(constrain)->isChecked(),
-           "Constrain runs Dimension at once and is checked");
+        ck(selections == 1 && gotTool == SketchTool::Constraint && face(constrain)->isChecked(),
+           "Constrain runs Constraint at once and is checked");
 
         QToolButton* line = row(create, QStringLiteral("Line"));
         ck(line != nullptr, "the Create list has a Line row");
@@ -182,7 +185,7 @@ int main(int argc, char** argv)
         const QToolButton* lineRow = row(create, QStringLiteral("Line"));
         ck(lineRow && lineRow->toolTip() == QStringLiteral("Draw line (L)"),
            "a tooltip names the bound key");
-        const QToolButton* textRow = row(constrain, QStringLiteral("Text"));
+        const QToolButton* textRow = row(tools, QStringLiteral("Text"));
         ck(textRow && textRow->toolTip() == QStringLiteral("Add text"),
            "and names none when none is bound");
     }

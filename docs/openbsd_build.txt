@@ -75,7 +75,7 @@
 ================================================================================
 
     pkg_add cmake ninja eigen3 qt6-qtbase qt6-qtsvg qt6-qttools \
-            nlohmann-json freetype
+            nlohmann-json freetype curl
 
   Note the package names: "freetype", not freetype2; "eigen3", not eigen.
 
@@ -147,6 +147,18 @@
   7. libslvs 3.2p1
 ================================================================================
 
+  NOT YET RERUN WITH LIBSLVSHC (2026-10-24). HobbyCAD's solver is now
+  libslvshc 3.3hc.2026.12.01, its own fork's release tarball
+  (solvespace-3.3hc.2026.12.01.tar.xz,
+  https://github.com/ayourk/solvespace/releases/tag/v3.3hc.2026.12.01).
+  The fork's
+  libslvs 3.2p1 built below is still accepted (stock libslvs is not), but
+  new setups should use libslvshc: the tarball carries every submodule,
+  Eigen included; build the library target alone (GUI, CLI, OpenMP and
+  tests off), which installs libslvshc, slvshc/slvs.h and slvshc.pc. What
+  follows is the libslvs 3.2p1 procedure as verified here, kept until it
+  is rerun with libslvshc.
+
   Builds unpatched, given eigen3:
 
   WHAT "3.2p1" MEANS
@@ -175,7 +187,8 @@
 
     cmake -S <src> -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
       -DENABLE_GUI=OFF -DENABLE_CLI=OFF -DENABLE_TESTS=OFF \
-      -DENABLE_OPENMP=OFF -DEIGEN3_INCLUDE_DIR=/usr/local/include/eigen3
+      -DENABLE_OPENMP=OFF -DMI_NO_OPT_ARCH=ON \
+      -DEIGEN3_INCLUDE_DIR=/usr/local/include/eigen3
 
   The orig tarball does NOT bundle Eigen; extlib/eigen/ is an empty submodule
   placeholder. A missing Eigen fails partway through at Eigen/SparseCore, not

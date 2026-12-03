@@ -10,7 +10,7 @@
 #  checkout) and sets pkgver from CMakeLists.txt. depends and makedepends
 #  are the job's only list of build dependencies: scripts/ci/
 #  install-build-deps.sh installs them before the versions.json pins of
-#  OpenCASCADE, libslvs, nlohmann-json and libwebp are built statically
+#  OpenCASCADE, libslvshc, nlohmann-json and libwebp are built statically
 #  from source, which is why those four are not listed.
 # =====================================================================
 pkgname=hobbycad
@@ -23,6 +23,7 @@ license=('GPL-3.0-only')
 depends=(
   'qt6-base'
   'qt6-svg'
+  'curl'          # the update check's fetch, linked shared
 )
 makedepends=(
   'cmake'

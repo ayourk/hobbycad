@@ -98,6 +98,20 @@ void EntityRenderer::drawEntity(QPainter& painter, const SketchEntity& entity)
         pen.setStyle(Qt::DashLine);
     }
 
+    // A suppressed pattern instance: dashed, so it reads as "not real
+    // geometry" the way construction does, but in its OWN color, because
+    // dash alone already means four things in this sketcher and a path
+    // pattern's guide is construction sitting right beside it.
+    // The flat master of a deformed pattern gets the same treatment, for
+    // the same reason: it is the definition rather than geometry, so it must
+    // read as "not real" and stay out of profiles.
+    if (entity.patternSuppressed || entity.patternFlatMaster) {
+        if (!hasOwnColor)
+            pen.setColor(entity.selected ? m_canvas.m_theme.suppressedSelected
+                                         : m_canvas.m_theme.suppressedNormal);
+        pen.setStyle(Qt::DashLine);
+    }
+
     // Centerline linetype: dash-dot, in a distinct teal so it reads as a
     // reference axis rather than construction. Checked after construction so
     // an entity flagged both draws as a centerline.
@@ -342,25 +356,24 @@ void EntityRenderer::drawEntity(QPainter& painter, const SketchEntity& entity)
                 painter.drawEllipse(QPointF(0, 0), majorR, minorR);
                 painter.restore();
             } else {
-                // Elliptical arc: tessellate the parameter range in world space
-                // (honoring rotation) and map each point through worldToScreenF,
-                // which handles zoom and any view flip.
-                const double th = degreesToRadians(entity.ellipseRotation);
-                const double ct = std::cos(th), st = std::sin(th);
-                const double s0 = degreesToRadians(entity.ellipseStart);
-                const double sw = degreesToRadians(entity.ellipseSweep);
-                const Point2D c = entity.points[0].xy();
-                const int segs = 96;
-                QPolygonF poly;
-                poly.reserve(segs + 1);
-                for (int i = 0; i <= segs; ++i) {
-                    const double pr = s0 + sw * (double(i) / segs);
-                    const double lx = entity.majorRadius * std::cos(pr);
-                    const double ly = entity.minorRadius * std::sin(pr);
-                    poly << m_canvas.worldToScreenF(
-                        Point2D(c.x + lx * ct - ly * st, c.y + lx * st + ly * ct));
+                // Elliptical arc. Curve math lives in the library, as it does
+                // for splines just below: the GUI strokes the tessellated
+                // polyline and works out no ellipse points of its own.
+                //
+                // This used to be a private copy of the same trigonometry with
+                // a fixed 96 segments. The library's own comment records that
+                // ITS loop once failed to honor rotation and a partial sweep
+                // and had to be fixed: a fix a second copy here would not
+                // have received. It also picks a segment count from how much
+                // of the ellipse is actually swept, so a quarter arc is not
+                // given a whole ellipse's worth.
+                const std::vector<Point2D> tess = sketch::tessellate(entity, 0.05);
+                if (tess.size() >= 2) {
+                    QPolygonF poly;
+                    poly.reserve(static_cast<int>(tess.size()));
+                    for (const Point2D& q : tess) poly << m_canvas.worldToScreenF(q);
+                    painter.drawPolyline(poly);
                 }
-                painter.drawPolyline(poly);
             }
         }
         break;

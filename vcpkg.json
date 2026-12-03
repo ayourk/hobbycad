@@ -30,17 +30,23 @@
     "libpng",
     "libjpeg-turbo",
     "libgit2",
-    "libslvs",
+    "libslvshc",
     "lib3mf",
     "openmesh",
     "meshfix",
     "nlohmann-json",
-    "libwebp"
+    "libwebp",
+    {
+      "$comment": "The update check's fetch (cmake/HobbyCADUpdates.cmake). The ssl feature is each platform's own TLS: Schannel on Windows, Secure Transport or OpenSSL on macOS, as the port chooses.",
+      "name": "curl",
+      "default-features": false,
+      "features": ["ssl"]
+    }
   ],
   "$overrides-note": "Pinned versions (see docs/dev_environment_setup.txt §6.4)",
   "overrides": [
     { "name": "opencascade", "version": "8.0.1", "port-version": 0 },
-    { "name": "libslvs",     "version-string": "3.2p1", "port-version": 1 },
+    { "name": "libslvshc",   "version-string": "3.3hc.2026.12.01" },
     { "name": "qtbase",      "version": "6.4.2", "port-version": 25 },
     { "name": "qtsvg",       "version": "6.4.2", "port-version": 1 },
     { "name": "libzip",      "version": "1.7.3" },

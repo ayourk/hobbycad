@@ -7,6 +7,7 @@
 #include "cliengine.h"
 
 #include <hobbycad/strutil.h>
+#include <hobbycad/working_dir.h>
 
 #include <algorithm>
 #include <cctype>
@@ -776,7 +777,7 @@ std::vector<std::string> TerminalInput::completeFilenames(
         dir  = fs::absolute(p, ec).parent_path().string();
         base = p.filename().string();
     } else {
-        dir  = fs::current_path(ec).string();
+        dir  = hobbycad::currentDirectory();
         base = prefix;
     }
 

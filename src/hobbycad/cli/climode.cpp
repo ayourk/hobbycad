@@ -332,7 +332,7 @@ int CliMode::runInteractive()
     // ASCII on purpose: this line goes to whatever console the process
     // inherited, and a Windows console code page renders UTF-8 punctuation
     // as three garbage characters.
-    std::cout << "HobbyCAD " << hobbycad::version()
+    std::cout << "HobbyCAD " << hobbycad::displayVersion()
               << " - Command-Line Mode" << std::endl;
     std::cout << "Type 'help' for available commands, "
                  "or 'exit' to quit." << std::endl;

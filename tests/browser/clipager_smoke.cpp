@@ -76,7 +76,7 @@ int main(int argc, char** argv) {
     ck(!finalText.contains(QStringLiteral("more line")),
        "and the more-marker is gone: paging finished");
 
-    // (END) is acknowledgement, not content: a keypress clears the WORD and
+    // (END) is acknowledgment, not content: a keypress clears the WORD and
     // leaves the LINE, so a blank row separates the output from the prompt.
     {
         CliPanel p2;

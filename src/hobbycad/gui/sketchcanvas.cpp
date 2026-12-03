@@ -39,7 +39,10 @@
 #include <hobbycad/sketch/queries.h>
 #include <hobbycad/sketch/handles.h>
 #include <hobbycad/sketch/patterns.h>
+#include <hobbycad/sketch/deform.h>
 #include <hobbycad/sketch/operations.h>
+#include <hobbycad/sketch/property_schema.h>
+#include <hobbycad/sketch/pathwalk.h>
 #include <hobbycad/sketch/properties.h>
 #include <hobbycad/geometry/utils.h>
 #include <hobbycad/sketch/bezier.h>
@@ -60,6 +63,10 @@
 #include <QDialogButtonBox>
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QComboBox>
+#include <QPlainTextEdit>
 
 #include "colorpicker.h"
 #include <QMessageBox>
@@ -163,7 +170,7 @@ SketchCanvas::SketchCanvas(QWidget* parent)
     applyTheme();
 
     // Initial zoom: 5 pixels per unit (so 10mm = 50 pixels)
-    m_zoom = 5.0;
+    m_zoom = kHomeZoom;
 
     // Expression evaluator for formula input in dimension fields
     m_paramEngine = new ParameterEngine();
@@ -218,7 +225,16 @@ void SketchCanvas::setActiveTool(SketchTool tool)
         if (m_enteredGroupId >= 0)
             m_enteredGroupId = -1;
 
+        // The handler hooks the base class has always declared, and which
+        // nothing called until now: `begin` on the tool becoming active and
+        // `cancel` on the one leaving. ProjectHandler::begin has been dead
+        // for the same reason: its comment says "open the source picker"
+        // and it never ran. Ordered so `cancel` still sees its own handler
+        // and `begin` sees the new one, since activeHandler() reads
+        // m_activeTool.
+        if (SketchToolHandler* leaving = activeHandler()) leaving->cancel(*this);
         m_activeTool = tool;
+        if (SketchToolHandler* entering = activeHandler()) entering->begin(*this);
         m_toolConstraintType = -1;   // a manual tool switch leaves per-type mode
 
         // "Select, then choose the constraint tool": if geometry is already
@@ -266,8 +282,7 @@ void SketchCanvas::setActiveTool(SketchTool tool)
         case SketchTool::Chamfer:
             setCursor(Qt::ArrowCursor);
             break;
-        case SketchTool::RectPattern:
-        case SketchTool::CircPattern:
+        case SketchTool::Pattern:
         case SketchTool::Project:
             setCursor(Qt::PointingHandCursor);
             break;
@@ -966,12 +981,12 @@ void SketchCanvas::solveHandleDragStabilized(int dragEntityId, int dragPointInde
         }
     }
     // Opening a full circle: also pin the arc's OWN end left at the cut.
-    if (m_openingFullArc && dragEnt && dragEnt->type == SketchEntityType::Arc) {
+    if (m_handleDrag.opensFullArc() && dragEnt && dragEnt->type == SketchEntityType::Arc) {
         SketchConstraint fx;
         fx.id = -1000000 - static_cast<int>(tempIds.size());
         fx.type = ConstraintType::FixedPoint;
         fx.entityIds = { dragEntityId };
-        fx.pointIndices = { (m_openArcDraggedIndex == 1) ? 2 : 1 };
+        fx.pointIndices = { (m_handleDrag.openArcDraggedIndex() == 1) ? 2 : 1 };
         fx.isDriving = true; fx.enabled = true; fx.satisfied = true;
         m_constraints.append(fx);
         tempIds.push_back(fx.id);
@@ -1298,7 +1313,21 @@ void SketchCanvas::setSketchContents(const QVector<SketchEntity>& entities,
 void SketchCanvas::resetView()
 {
     m_viewCenter = {0, 0};
-    m_zoom = 5.0;
+    m_zoom = kHomeZoom;
+    update();
+}
+
+double SketchCanvas::setZoomFactor(double pixelsPerUnit)
+{
+    // The same bounds as the wheel and zoomToFit.
+    m_zoom = qBound(0.1, pixelsPerUnit, 100.0);
+    update();
+    return m_zoom;
+}
+
+void SketchCanvas::setViewCenter(const QPointF& center)
+{
+    m_viewCenter = center;
     update();
 }
 
@@ -3302,6 +3331,8 @@ void SketchCanvas::moveDraggedHandle(const QPointF& raw, bool shift, bool ctrl, 
         // otherwise its phantom lags the centerline until release (Aaron).
         // Dirty-checked, so a drag that touches no path pays nothing.
         updateSlotsFromPaths();
+        // Pattern instances follow a dragged source live, likewise.
+        followPatternSources();
 
         update();
     }
@@ -3912,7 +3943,7 @@ void SketchCanvas::handleEscapeKey()
 {
     if (m_transformPick != TransformPick::None || m_transformPivotDragging
         || m_freeMoveHandle != FreeMoveHandle::None || !m_transformPreview.isEmpty()) {
-        // Step 0 of the cascade: cancelling a transform gesture must not
+        // Step 0 of the cascade: canceling a transform gesture must not
         // also drop the selection the transform was about.
         cancelTransformPick();
         clearTransformPreview();
@@ -4135,7 +4166,10 @@ void SketchCanvas::keyPressEvent(QKeyEvent* event)
     // Modifier keys that mean something to the tool being drawn: Shift
     // flips an arc or arc slot, Ctrl refreshes the Start+End+Radius preview.
     // Each tool answers for itself in gui/tools/.
-    if (m_isDrawing && activeHandler()
+    // A wheel gesture (scale, pattern spacing) is not drawing, but its
+    // Enter and Escape belong to the tool just the same.
+    if (activeHandler()
+        && (m_isDrawing || activeHandler()->gestureInProgress(*this))
         && activeHandler()->keyPress(*this, event)) {
         return;
     }
@@ -4302,6 +4336,31 @@ void SketchCanvas::addGroupInfoLabel(QMenu& menu, const QSet<int>& entityIds)
             tr("Member of Group(s): %1").arg(allNames.join(QStringLiteral(", "))));
     }
     infoAction->setEnabled(false);  // always grayed, informational only
+    menu.addSeparator();
+}
+
+    // Adds the pattern's own actions when what was clicked belongs to one:
+    // right there, since a pattern is otherwise only reachable by selecting
+    // every member for the panel.
+void SketchCanvas::addPatternMenu(QMenu& menu, const QSet<int>& entityIds)
+{
+    const SketchGroup* pattern = nullptr;
+    for (int id : entityIds) {
+        for (const SketchGroup& g : m_groups) {
+            if (g.kind == sketch::GroupKind::Pattern && g.hasPattern && g.containsEntity(id)) {
+                pattern = &g;
+                break;
+            }
+        }
+        if (pattern) break;
+    }
+    if (!pattern) return;
+    const int gid = pattern->id;
+    QAction* restore = menu.addAction(tr("Restore All Instances"));
+    restore->setEnabled(!pattern->patternSuppressed.empty());
+    connect(restore, &QAction::triggered, this, [this, gid]() { restoreAllPatternInstances(gid); });
+    QAction* explode = menu.addAction(tr("Explode Pattern..."));
+    connect(explode, &QAction::triggered, this, [this, gid]() { requestExplodePattern(gid); });
     menu.addSeparator();
 }
 
@@ -4565,6 +4624,7 @@ void SketchCanvas::showMultiSelectionContextMenu(const QPoint& globalPos)
 
     // --- Group info label ---
     addGroupInfoLabel(menu, m_selectedIds);
+    addPatternMenu(menu, m_selectedIds);
 
     // Check if all selected are construction or all normal
     bool allConstruction = true;
@@ -4762,6 +4822,7 @@ bool SketchCanvas::showEntityContextMenu(int entityId, const QPointF& worldPos, 
 
         // --- Group info label ---
         addGroupInfoLabel(menu, {entityId});
+        addPatternMenu(menu, {entityId});
 
         // Construction geometry toggle
         QAction* constructionAction = menu.addAction(
@@ -5222,28 +5283,27 @@ void SketchCanvas::deleteSelectedEntities()
     }
     toDelete = expanded;
 
-    // Record everything the delete removes as ONE compound, so a single
+    // Record everything the delete changes as ONE compound, so a single
     // Ctrl+Z restores it all (a whole group came back one entity at a time
-    // before). Constraints first, then entities, then any emptied group.
-    std::vector<sketch::UndoCommand> subs;
-    for (const SketchConstraint& c : m_constraints) {
-        for (int id : c.entityIds)
-            if (toDelete.contains(id)) { subs.push_back(sketch::UndoCommand::deleteConstraint(c, "Delete")); break; }
-    }
-    for (const SketchEntity& e : m_entities)
-        if (toDelete.contains(e.id)) subs.push_back(sketch::UndoCommand::deleteEntity(e, "Delete"));
-    for (const SketchGroup& g : m_groups) {
-        bool emptied = !g.entityIds.empty();
-        for (int id : g.entityIds) if (!toDelete.contains(id)) { emptied = false; break; }
-        if (emptied) subs.push_back(sketch::UndoCommand::deleteGroup(g, "Delete"));
-    }
-    if (subs.size() == 1) pushUndoCommand(subs.front());
-    else if (!subs.empty()) pushUndoCommand(sketch::UndoCommand::compound(subs, "Delete"));
-
-    // The cascade (constraints naming them, slot links, group membership,
-    // emptied groups) is the library's, shared with the CLI.
+    // before). Taken as the difference between before and after, because
+    // the cascade is the library's and reaches past the selection: the
+    // constraints naming what goes, a slot's path link, a text's owned frame
+    // and the frame reference of a text that stays.
+    const QVector<SketchEntity> entitiesBefore = m_entities;
+    const QVector<SketchConstraint> constraintsBefore = m_constraints;
+    const QVector<SketchGroup> groupsBefore = m_groups;
     sketch::deleteEntities(m_entities, m_constraints, m_groups,
                            std::vector<int>(toDelete.begin(), toDelete.end()));
+    const sketch::UndoCommand change = sketch::diffCommand(
+        entitiesBefore, constraintsBefore, groupsBefore, m_entities, m_constraints, m_groups,
+        "Delete");
+    if (change.subCommands.size() == 1) {
+        sketch::UndoCommand one = change.subCommands.front();
+        one.description = "Delete";
+        pushUndoCommand(one);
+    } else if (!change.subCommands.empty()) {
+        pushUndoCommand(change);
+    }
 
     m_selectedId = -1;
     selectClear();
@@ -7340,14 +7400,12 @@ void SketchCanvas::reestablishTangency(SketchEntity& arc)
 
 void SketchCanvas::ensureTextRotationHandle(SketchEntity& entity)
 {
-    if (entity.type != SketchEntityType::Text || entity.points.size() >= 2)
+    if (entity.type != SketchEntityType::Text || entity.points.empty()
+        || entity.points.size() >= 2)
         return;
-    double dist = std::max(entity.fontSize * 2.0,
-                           entity.fontSize * static_cast<double>(entity.text.length()) * 0.6);
-    double rad = qDegreesToRadians(entity.textRotation);
-    QPointF anchor(entity.points[0]);
-    entity.points.push_back({anchor.x() + dist * std::cos(rad),
-                             anchor.y() + dist * std::sin(rad)});
+    // Where the handle goes is the library's rule, measured.
+    entity.points.push_back(entity.points.front());
+    sketch::resyncTextHandle(entity);
 }
 
 void SketchCanvas::recomputeTextRotationHandle(SketchEntity& entity)
@@ -7588,7 +7646,9 @@ int SketchCanvas::hitTestConstraintLabel(const QPointF& worldPos) const
                 const QPointF labelScr = worldToScreen(c.labelPosition).toPointF();
                 const double al = std::atan2(-(labelScr.y() - originScr.y()),
                                               labelScr.x() - originScr.x());
-                auto normPi = [](double a){ while (a > M_PI) a -= 2.0*M_PI; while (a < -M_PI) a += 2.0*M_PI; return a; };
+                // The library's wrap, not a copy of it: this file already calls
+    // geometry::wrapSweepRad elsewhere.
+    auto normPi = [](double a) { return geometry::wrapSweepRad(a); };
                 const double rays[4] = { a1, a1 + M_PI, a2, a2 + M_PI };
                 double cw = -2.0*M_PI, ccw = 2.0*M_PI;
                 for (double r : rays) {
@@ -8149,6 +8209,7 @@ void SketchCanvas::solveConstraints()
         updateAssociativeOffsets();
         updateSlotsFromPaths();
         updateProjectedEntities();
+        followPatternSources();
 
         // Update Driven dimension values to reflect actual geometry
         updateDrivenDimensions();
@@ -9509,8 +9570,14 @@ int SketchCanvas::rejoinCollinearSegments()
 
 QVector<SketchProfile> SketchCanvas::detectProfiles() const
 {
-    // Convert GUI entities to library entities
-    std::vector<sketch::Entity> libEntities = toLibraryEntities(m_entities);
+    // Convert GUI entities to library entities. A SUPPRESSED pattern
+    // instance is still present (it stays as a placeholder to be clicked)
+    // but it is not real geometry, so it must not close a profile or it
+    // would extrude into a solid nobody asked for.
+    std::vector<sketch::Entity> libEntities;
+    for (const SketchEntity& e : m_entities)
+        if (!e.patternSuppressed && !e.patternFlatMaster)
+            libEntities.push_back(toLibraryEntity(e));
 
     // Use library profile detection
     sketch::ProfileDetectionOptions options;
@@ -9856,6 +9923,939 @@ void SketchCanvas::chamferCorner(int lineId1, int lineId2, double distance)
     update();
 }
 
+
+// =====================================================================
+//  Driven patterns
+// =====================================================================
+//
+//  A pattern instance is the same animal as a projected entity: driven by
+//  its source, re-derived at every solve, contributing no degrees of
+//  freedom, and refusing a direct edit. So an instance carries no
+//  constraints of its own: its shape follows the source's SOLVED shape.
+
+sketch::PatternRegenOptions SketchCanvas::patternRegenOptions() const
+{
+    sketch::PatternRegenOptions options;
+    options.deformTolerance = m_deformTolerance;
+    return options;
+}
+
+void SketchCanvas::applyPatternChanges(const std::vector<sketch::UndoCommand>& changes)
+{
+    // The library worked on a copy of the entities and reports what it did
+    // as undo steps; replaying them forward brings this sketch to the same
+    // state, and keeps what the canvas adds to an entity (its selection).
+    for (const sketch::UndoCommand& change : changes)
+        sketch::applyUndoCommand(change, sketch::EditDirection::Redo, m_entities, m_constraints,
+                                 m_groups);
+    if (!changes.empty()) m_profilesCacheDirty = true;
+}
+
+void SketchCanvas::showPatternRegeneration(const sketch::PatternRegeneration& made)
+{
+    if (!made.ok) {
+        if (!made.problem.empty()) emit toolHintChanged(QString::fromStdString(made.problem));
+        return;
+    }
+    for (const std::string& note : made.notes) emit toolHintChanged(QString::fromStdString(note));
+}
+
+bool SketchCanvas::createPatternFromSelection(SketchGroup group,
+                                              sketch::PatternGuideShape guideShape,
+                                              const char* description, bool selectAfter)
+{
+    const std::vector<sketch::Group> groupsNow(m_groups.begin(), m_groups.end());
+    group.id = sketch::nextFreeGroupId(groupsNow);
+
+    std::vector<sketch::Entity> entities = hobbycad::toLibraryEntities(m_entities);
+    std::vector<sketch::UndoCommand> changes;
+    const sketch::PatternRegeneration made = sketch::createPatternGroup(
+        entities, group, m_nextId, changes, patternRegenOptions(), guideShape);
+    showPatternRegeneration(made);
+    if (!made.ok) return false;
+
+    applyPatternChanges(changes);
+    pushUndoCommand(sketch::UndoCommand::compound(changes, description));
+    m_profilesCacheDirty = true;
+    update();
+    if (selectAfter) {
+        if (const SketchGroup* added = groupById(group.id)) selectGroupMembers(*added);
+    } else if (!group.entityIds.empty()) {
+        emit entityModified(group.entityIds.front());
+    }
+    return true;
+}
+
+sketch::RectPatternDef SketchCanvas::defaultRectPattern() const
+{
+    std::vector<int> sourceIds;
+    std::vector<sketch::Entity> sources;
+    gatherPatternSources(sourceIds, sources);
+    return sketch::defaultRectPattern(sources);
+}
+
+bool SketchCanvas::createRectPattern(const sketch::RectPatternDef& def)
+{
+    if (m_selectedIds.isEmpty()) return false;
+    std::vector<int> sourceIds;
+    std::vector<sketch::Entity> sources;
+    gatherPatternSources(sourceIds, sources);
+    if (sourceIds.empty()) return false;
+
+    SketchGroup group;
+    group.patternKind = sketch::PatternKind::Rectangular;
+    group.pattern = def;
+    group.entityIds = sourceIds;
+    return createPatternFromSelection(group, sketch::PatternGuideShape::Circle, "Pattern", false);
+}
+
+bool SketchCanvas::selectionIsPatternable() const
+{
+    if (m_selectedIds.isEmpty()) return false;
+    for (int id : m_selectedIds) {
+        const SketchEntity* e = entityById(id);
+        if (!e) continue;
+        if (e->patternSourceId >= 0) return false;
+        const SketchGroup* g = groupById(e->groupId);
+        if (g && g->kind == sketch::GroupKind::Pattern) return false;
+    }
+    return true;
+}
+
+
+void SketchCanvas::gatherPatternSources(std::vector<int>& ids,
+                                        std::vector<sketch::Entity>& sources) const
+{
+    const auto take = [&](int id) {
+        if (std::find(ids.begin(), ids.end(), id) != ids.end()) return;
+        if (const SketchEntity* e = entityById(id)) {
+            ids.push_back(id);
+            sources.push_back(toLibraryEntity(*e));
+        }
+    };
+    // In the order it was selected, then anything the order list missed.
+    for (int id : m_selectionOrder)
+        if (m_selectedIds.contains(id)) take(id);
+    for (int id : m_selectedIds) take(id);
+}
+
+
+bool SketchCanvas::createMirrorPattern(const sketch::MirrorPatternDef& def)
+{
+    if (m_selectedIds.isEmpty()) return false;
+
+    std::vector<int> sourceIds;
+    std::vector<sketch::Entity> sources;
+    gatherPatternSources(sourceIds, sources);
+    if (sourceIds.empty()) return false;
+
+    sketch::MirrorPatternDef wanted = def;
+    if (wanted.neighbors == sketch::MirrorNone) wanted.neighbors = sketch::MirrorE;
+
+    // The cell, fitted by the library so this and the command line cannot
+    // disagree about where a mirror axis goes.
+    sketch::fitMirrorCell(wanted, sources);
+    // An adopted line puts the east edge on itself.
+    if (wanted.axisLineId >= 0) {
+        const SketchEntity* line = entityById(wanted.axisLineId);
+        if (!line || !sketch::mirrorAxisFromLine(wanted, toLibraryEntity(*line))) {
+            emit toolHintChanged(tr("Mirror: only a straight line of some length can be the "
+                                    "mirror axis."));
+            return false;
+        }
+    }
+
+    // The library adds one owned construction line per cell edge in use,
+    // except an east edge whose axis is an adopted line, then the instances.
+    SketchGroup group;
+    group.patternKind = sketch::PatternKind::Mirror;
+    group.mirrorPattern = wanted;
+    group.entityIds = sourceIds;
+    return createPatternFromSelection(group, sketch::PatternGuideShape::Circle, "Mirror", true);
+}
+
+bool SketchCanvas::createRadialMirrorPattern(const Point2D& center, int arcId, int pointId)
+{
+    if (m_selectedIds.isEmpty()) return false;
+    std::vector<int> sourceIds;
+    std::vector<sketch::Entity> sources;
+    gatherPatternSources(sourceIds, sources);
+    if (sourceIds.empty()) return false;
+
+    // The cell, fitted by the library so this and the command line cannot
+    // disagree about where the arcs and rays go.
+    sketch::RadialMirrorPatternDef wanted;
+    if (const SketchEntity* arc = entityById(arcId)) {
+        if (!sketch::radialMirrorFromArc(wanted, toLibraryEntity(*arc), sources)) {
+            emit toolHintChanged(tr("Radial mirror: that arc passes through the selected "
+                                    "geometry, so it cannot be an edge. Pick one clear of it."));
+            return false;
+        }
+    } else {
+        wanted.center = center;
+        if (const SketchEntity* point = entityById(pointId)) {
+            wanted.center = point->points.empty() ? center : point->points.front().xy();
+            wanted.centerPointId = pointId;
+        }
+        if (!sketch::fitRadialMirrorCell(wanted, sources)) {
+            emit toolHintChanged(tr("Radial mirror: the center must lie outside the selected "
+                                    "geometry. Click a point clear of it."));
+            return false;
+        }
+    }
+
+    SketchGroup group;
+    group.patternKind = sketch::PatternKind::RadialMirror;
+    group.radialMirrorPattern = wanted;
+    group.entityIds = sourceIds;
+    return createPatternFromSelection(group, sketch::PatternGuideShape::Circle, "Radial mirror",
+                                      true);
+}
+
+bool SketchCanvas::createMirrorPatternOnLine(int lineId)
+{
+    const SketchEntity* line = entityById(lineId);
+    if (!line || line->type != SketchEntityType::Line || m_selectedIds.contains(lineId))
+        return false;
+    sketch::MirrorPatternDef def;
+    def.axisLineId = lineId;
+    createMirrorPattern(def);
+    return true;
+}
+
+void SketchCanvas::createRadialMirrorFromClick(int hitId, const Point2D& snapped)
+{
+    const SketchEntity* hit = m_selectedIds.contains(hitId) ? nullptr : entityById(hitId);
+    if (hit && (hit->type == SketchEntityType::Arc || hit->type == SketchEntityType::Circle)) {
+        createRadialMirrorPattern(snapped, hitId, -1);
+        return;
+    }
+    if (hit && hit->type == SketchEntityType::Point && !hit->points.empty()) {
+        // A point on an arc (its center or its curve) means that arc; any
+        // other point is the center itself.
+        std::vector<sketch::Entity> others;
+        for (const SketchEntity& e : m_entities) {
+            if (!m_selectedIds.contains(e.id) && e.id != hitId)
+                others.push_back(toLibraryEntity(e));
+        }
+        const int arcId =
+            sketch::arcCoincidentWithPoint(hit->points.front().xy(), others, 1e-6);
+        if (arcId >= 0) createRadialMirrorPattern(snapped, arcId, -1);
+        else            createRadialMirrorPattern(snapped, -1, hitId);
+        return;
+    }
+    createRadialMirrorPattern(snapped);
+}
+
+bool SketchCanvas::createPathPattern(int guideClickId, const Point2D& seed)
+{
+    if (m_selectedIds.isEmpty()) {
+        emit toolHintChanged(tr("Select the geometry to repeat first, then click the "
+                                "construction path to follow."));
+        return false;
+    }
+
+    // The sources are whatever is selected, in the order it was selected:
+    // the same rule every other pattern kind uses.
+    std::vector<int> sourceIds;
+    std::vector<sketch::Entity> sources;
+    gatherPatternSources(sourceIds, sources);
+    if (sourceIds.empty()) return false;
+
+    const SketchEntity* clicked = entityById(guideClickId);
+    if (!clicked) return false;
+    if (!clicked->isConstruction) {
+        // Here the intent is unambiguous (they picked a guide on purpose)
+        // so an explanation is owed, unlike the incidental-drawing case where
+        // silence is right.
+        emit toolHintChanged(tr("A path pattern follows CONSTRUCTION geometry. Convert "
+                                "this to construction first, or pick a different path."));
+        return false;
+    }
+    if (std::find(sourceIds.begin(), sourceIds.end(), guideClickId) != sourceIds.end()) {
+        emit toolHintChanged(tr("That is one of the entities being repeated, so it cannot "
+                                "also be the path to follow."));
+        return false;
+    }
+
+    sketch::PathPatternDef def;
+    def.seed = seed;
+
+    // One click picks the whole guide: follow coincident endpoints out from
+    // what was clicked. Connectivity is by coincident endpoints rather than
+    // intersection, so a construction line that merely CROSSES the guide is
+    // not swept in.
+    const std::vector<sketch::Entity> libAll = hobbycad::toLibraryEntities(m_entities);
+    for (int id : sketch::findConnectedChain(guideClickId, libAll, def.tolerance)) {
+        const SketchEntity* e = entityById(id);
+        // Only construction geometry, and never a source: an entity being
+        // repeated must not also be the thing it is repeated along.
+        if (!e || !e->isConstruction) continue;
+        if (std::find(sourceIds.begin(), sourceIds.end(), id) != sourceIds.end()) continue;
+        def.pathEntityIds.push_back(id);
+    }
+    if (def.pathEntityIds.empty()) return false;
+
+    // A spacing that does not start out overlapping, measured the same way
+    // the other kinds measure it.
+    const double along = sketch::patternTouchSpacing(sources, 0.0);
+    if (along > 0.0) def.spacing = along;
+
+    // The guide is deliberately NOT a member and NOT patternGuideId: it is
+    // referenced, so it belongs to the person rather than to the pattern.
+    SketchGroup group;
+    group.patternKind = sketch::PatternKind::Path;
+    group.pathPattern = def;
+    group.entityIds = sourceIds;
+    return createPatternFromSelection(group, sketch::PatternGuideShape::Circle, "Pattern", true);
+}
+
+bool SketchCanvas::createCircPattern(const sketch::CircPatternDef& def, bool arcGuide)
+{
+    if (m_selectedIds.isEmpty()) return false;
+
+    std::vector<int> sourceIds;
+    std::vector<sketch::Entity> sources;
+    gatherPatternSources(sourceIds, sources);
+    if (sourceIds.empty()) return false;
+
+    // Open with values that make the first pattern look right rather than
+    // broken: instances turn with the guide, and the count is cut to what
+    // fits at this radius so nothing starts out overlapping.
+    sketch::CircPatternDef wanted = def;
+    if (arcGuide && wanted.totalAngle >= 360.0) wanted.totalAngle = 90.0;
+    const double along = sketch::patternTouchSpacing(sources, wanted.startAngle + 90.0);
+    wanted.count = sketch::circPatternNonOverlappingCount(wanted, along, wanted.count);
+
+    // The guide is real construction geometry the pattern owns, so it can be
+    // dimensioned and snapped to, and stays out of profiles.
+    SketchGroup group;
+    group.patternKind = sketch::PatternKind::Circular;
+    group.circPattern = wanted;
+    group.entityIds = sourceIds;
+    return createPatternFromSelection(
+        group, arcGuide ? sketch::PatternGuideShape::Arc : sketch::PatternGuideShape::Circle,
+        "Pattern", true);
+}
+
+void SketchCanvas::followPatternSources()
+{
+    // Instances follow their source, and a mirror its referenced axis, the
+    // way offsets, slots and projections follow theirs: re-derived after the
+    // solve, with no undo record of their own. Undoing the edit that moved
+    // the source moves it back, and the next pass re-derives from there.
+    // Quiet, because a hint repeated on every solve is noise.
+    std::vector<sketch::Entity> entities = hobbycad::toLibraryEntities(m_entities);
+    std::vector<sketch::UndoCommand> changes;
+    const sketch::PatternRegenOptions options = patternRegenOptions();
+    for (SketchGroup& g : m_groups) {
+        if (g.kind != sketch::GroupKind::Pattern || !g.hasPattern) continue;
+        sketch::regeneratePatternGroup(entities, g, m_nextId, changes, options);
+    }
+    applyPatternChanges(changes);
+}
+
+bool SketchCanvas::regeneratePatternGroup(int groupId, std::vector<sketch::UndoCommand>& subs)
+{
+    SketchGroup* group = nullptr;
+    for (SketchGroup& g : m_groups) if (g.id == groupId) { group = &g; break; }
+    if (!group || group->kind != sketch::GroupKind::Pattern || !group->hasPattern) return false;
+
+    // The work is the library's, shared with the command line; the canvas
+    // replays what changed and says what it was told to.
+    std::vector<sketch::Entity> entities = hobbycad::toLibraryEntities(m_entities);
+    std::vector<sketch::UndoCommand> changes;
+    const sketch::PatternRegeneration made = sketch::regeneratePatternGroup(
+        entities, *group, m_nextId, changes, patternRegenOptions());
+    showPatternRegeneration(made);
+    if (!made.ok) return false;
+    applyPatternChanges(changes);
+    subs.insert(subs.end(), changes.begin(), changes.end());
+    m_profilesCacheDirty = true;
+    return true;
+}
+
+/// Select exactly the members of `group`, so a regeneration leaves the
+/// selection still covering the whole pattern.
+///
+/// Without this, adding an instance makes the selection a PARTIAL group,
+/// selectedWholeGroupId() returns -1, and the Pattern section vanishes from
+/// under the person editing it.
+void SketchCanvas::selectGroupMembers(const SketchGroup& group)
+{
+    m_selectedIds.clear();
+    m_selectionOrder.clear();
+    for (int id : group.entityIds) {
+        if (!entityById(id)) continue;
+        m_selectedIds.insert(id);
+        m_selectionOrder.append(id);
+    }
+    for (SketchEntity& e : m_entities) e.selected = m_selectedIds.contains(e.id);
+    m_selectedId = m_selectionOrder.isEmpty() ? -1 : m_selectionOrder.front();
+    emit selectionChanged(m_selectedId);
+}
+
+bool SketchCanvas::deformationOption(sketch::PatternKind kind, const std::string& option,
+                                     int value, std::string& key) const
+{
+    // The older on-or-off form: on is the kind's built-in method.
+    if (option == "allowDeformation") {
+        key = value ? sketch::builtInDeformMethod(kind) : std::string();
+        return true;
+    }
+    // Otherwise an entry of the Deformation choice: rigid, then each method
+    // registered for the kind, in the order the panel lists them.
+    const std::vector<std::string> keys = sketch::choiceKeys("deformation", kind);
+    if (value < 0 || value >= static_cast<int>(keys.size())) return false;
+    key = keys[static_cast<std::size_t>(value)];
+    return true;
+}
+
+bool SketchCanvas::applyPatternOption(int groupId, const std::string& option, int value)
+{
+    SketchGroup* group = nullptr;
+    for (SketchGroup& g : m_groups) if (g.id == groupId) { group = &g; break; }
+    if (!group || group->kind != sketch::GroupKind::Pattern || !group->hasPattern) return false;
+    const std::vector<sketch::Group> groupsNow(m_groups.begin(), m_groups.end());
+    if (isGroupChainLocked(groupId, groupsNow)) {
+        emit toolHintChanged(tr("This pattern is in a locked group; unlock the group to edit it."));
+        return false;
+    }
+
+    const SketchGroup before = *group;
+    if (group->patternKind == sketch::PatternKind::Circular) {
+        sketch::CircPatternDef& cd = group->circPattern;
+        if (option == "direction") {
+            if (value < 0 || value > 2) return false;
+            cd.direction = static_cast<sketch::PatternDirection>(value);
+        } else if (option == "orientation") {
+            if (value < 0 || value > 2) return false;
+            cd.orientation = static_cast<sketch::PatternInstanceOrientation>(value);
+            // Leaving Tangent cannot leave the contradiction standing. Turning
+            // deformation off is the kinder half of the pair: refusing the
+            // orientation change would trap a person who simply wants the
+            // ferris wheel back.
+            if (cd.deforms() && cd.orientation != sketch::PatternInstanceOrientation::Tangent) {
+                cd.deformation.clear();
+                emit toolHintChanged(
+                    tr("Deformation switched off: it bends each copy to follow the guide, "
+                       "which only means something with Tangent orientation."));
+            }
+        } else if (option == "fit") {
+            if (value < 0 || value > 2) return false;
+            cd.fit = static_cast<sketch::CircPatternFit>(value);
+        } else if (option == "deformation" || option == "allowDeformation") {
+            std::string key;
+            if (!deformationOption(sketch::PatternKind::Circular, option, value, key)) return false;
+            // Deforming to the guide IS following the guide, so it only
+            // means something alongside Tangent. With Normal or Parallel the
+            // two instructions contradict each other, and saying so beats
+            // accepting the setting and quietly ignoring it.
+            if (!key.empty() && cd.orientation != sketch::PatternInstanceOrientation::Tangent) {
+                emit toolHintChanged(
+                    tr("Deformation bends each copy to follow the guide, so it needs "
+                       "Tangent orientation. Set orientation to Tangent first."));
+                return false;
+            }
+            cd.deformation = key;
+        } else {
+            return false;
+        }
+        if (sketch::sameCircPattern(before.circPattern, cd)) return true;
+
+        std::vector<sketch::UndoCommand> circSubs;
+        if (!regeneratePatternGroup(groupId, circSubs)) {
+            *group = before;
+            return false;
+        }
+        circSubs.push_back(sketch::UndoCommand::modifyGroup(before, *group, "Pattern"));
+        pushUndoCommand(sketch::UndoCommand::compound(circSubs, "Pattern"));
+        update();
+        selectGroupMembers(*group);
+        return true;
+    }
+
+    if (group->patternKind == sketch::PatternKind::Mirror) {
+        sketch::MirrorPatternDef& md = group->mirrorPattern;
+        const unsigned bit = sketch::mirrorBitForKey(option);
+        if (bit == sketch::MirrorNone) return false;
+        if (value != 0) md.neighbors |= bit;
+        else            md.neighbors &= ~bit;
+        // Leaving no direction ticked would be a pattern with nothing in it.
+        // Falling back to the single mirror east is kinder than refusing the
+        // click, and matches what "mirror" means with nothing else said.
+        if (md.neighbors == sketch::MirrorNone) md.neighbors = sketch::MirrorE;
+        if (sketch::sameMirrorPattern(before.mirrorPattern, md)) return true;
+
+        // Regeneration settles the axis lines the neighbors now need.
+        std::vector<sketch::UndoCommand> mirrorSubs;
+        if (!regeneratePatternGroup(groupId, mirrorSubs)) {
+            *group = before;
+            return false;
+        }
+        mirrorSubs.push_back(sketch::UndoCommand::modifyGroup(before, *group, "Mirror"));
+        pushUndoCommand(sketch::UndoCommand::compound(mirrorSubs, "Mirror"));
+        update();
+        selectGroupMembers(*group);
+        return true;
+    }
+
+    if (group->patternKind == sketch::PatternKind::RadialMirror) {
+        sketch::RadialMirrorPatternDef& rd = group->radialMirrorPattern;
+        if (option == "deformation" || option == "allowDeformation") {
+            std::string key;
+            if (!deformationOption(sketch::PatternKind::RadialMirror, option, value, key))
+                return false;
+            rd.deformation = key;
+        } else {
+            const unsigned bit = sketch::radialMirrorBitForKey(option);
+            if (bit == sketch::MirrorNone) return false;
+            if (value != 0) rd.neighbors |= bit;
+            else            rd.neighbors &= ~bit;
+            // As with the plain mirror: no direction ticked falls back to
+            // the default neighbor rather than refusing the click.
+            if (rd.neighbors == sketch::MirrorNone)
+                rd.neighbors = sketch::RadialMirrorPatternDef{}.neighbors;
+        }
+        if (sketch::sameRadialMirrorPattern(before.radialMirrorPattern, rd)) return true;
+
+        // Regeneration settles the arcs and rays the neighbors now need.
+        std::vector<sketch::UndoCommand> radialSubs;
+        if (!regeneratePatternGroup(groupId, radialSubs)) {
+            *group = before;
+            return false;
+        }
+        radialSubs.push_back(sketch::UndoCommand::modifyGroup(before, *group, "Radial mirror"));
+        pushUndoCommand(sketch::UndoCommand::compound(radialSubs, "Radial mirror"));
+        update();
+        selectGroupMembers(*group);
+        return true;
+    }
+
+    if (group->patternKind == sketch::PatternKind::Path) {
+        sketch::PathPatternDef& pd = group->pathPattern;
+        if (option == "direction") {
+            if (value < 0 || value > 2) return false;
+            pd.direction = static_cast<sketch::PatternDirection>(value);
+        } else if (option == "orientation") {
+            if (value < 0 || value > 2) return false;
+            pd.orientation = static_cast<sketch::PatternInstanceOrientation>(value);
+            // Same pairing as the circular kind: leaving Tangent cannot leave
+            // the contradiction standing, and turning deformation off is the
+            // kinder half of the pair.
+            if (pd.deforms() && pd.orientation != sketch::PatternInstanceOrientation::Tangent) {
+                pd.deformation.clear();
+                emit toolHintChanged(
+                    tr("Deformation switched off: it bends each copy to follow the guide, "
+                       "which only means something with Tangent orientation."));
+            }
+        } else if (option == "deformation" || option == "allowDeformation") {
+            std::string key;
+            if (!deformationOption(sketch::PatternKind::Path, option, value, key)) return false;
+            if (!key.empty() && pd.orientation != sketch::PatternInstanceOrientation::Tangent) {
+                emit toolHintChanged(
+                    tr("Deformation bends each copy to follow the guide, so it needs "
+                       "Tangent orientation. Set orientation to Tangent first."));
+                return false;
+            }
+            pd.deformation = key;
+        } else if (option == "instancesAreReal") {
+            pd.instancesAreReal = (value != 0);
+        } else {
+            return false;
+        }
+        if (sketch::samePathPattern(before.pathPattern, pd)) return true;
+
+        std::vector<sketch::UndoCommand> pathSubs;
+        if (!regeneratePatternGroup(groupId, pathSubs)) {
+            *group = before;
+            return false;
+        }
+        pathSubs.push_back(sketch::UndoCommand::modifyGroup(before, *group, "Pattern"));
+        pushUndoCommand(sketch::UndoCommand::compound(pathSubs, "Pattern"));
+        update();
+        selectGroupMembers(*group);
+        return true;
+    }
+
+    sketch::RectPatternDef& def = group->pattern;
+    if (option == "linkSpacing" || option == "keepSpacingOnResize") {
+        // One rule for the flags, in the library: the lock's ratio capture
+        // lived here as a second copy of it.
+        if (sketch::setPatternNumber(def, option, value ? 1.0 : 0.0).problem
+            != sketch::PropertyProblem::None)
+            return false;
+    } else if (option == "distanceTypeX" || option == "distanceTypeY"
+               || option == "directionX" || option == "directionY") {
+        // The library checks the range, as it does for the command line.
+        if (sketch::setPatternNumber(def, option, value).problem != sketch::PropertyProblem::None)
+            return false;
+    } else {
+        return false;
+    }
+    if (sketch::samePattern(before.pattern, def)) return true;
+
+    std::vector<sketch::UndoCommand> subs;
+    if (!regeneratePatternGroup(groupId, subs)) {
+        *group = before;      // refused (an extent axis with one instance)
+        return false;
+    }
+    subs.push_back(sketch::UndoCommand::modifyGroup(before, *group, "Pattern"));
+    pushUndoCommand(sketch::UndoCommand::compound(subs, "Pattern"));
+    update();
+    selectGroupMembers(*group);
+    return true;
+}
+
+SketchGroup* SketchCanvas::patternGroupOfInstance(int entityId)
+{
+    const SketchEntity* instance = entityById(entityId);
+    if (!instance || instance->patternSourceId < 0) return nullptr;
+    for (SketchGroup& g : m_groups) {
+        if (g.id == instance->groupId && g.kind == sketch::GroupKind::Pattern && g.hasPattern)
+            return &g;
+    }
+    return nullptr;
+}
+
+unsigned SketchCanvas::patternInstanceFlip(int entityId) const
+{
+    const SketchEntity* instance = entityById(entityId);
+    if (!instance || instance->patternSourceId < 0) return sketch::PatternFlipNone;
+    const SketchGroup* group = groupById(instance->groupId);
+    return group ? group->instanceFlip(instance->patternIx, instance->patternIy)
+                 : sketch::PatternFlipNone;
+}
+
+bool SketchCanvas::setPatternInstanceFlip(int entityId, unsigned flip)
+{
+    SketchGroup* group = patternGroupOfInstance(entityId);
+    if (!group || flip > sketch::PatternFlipBoth) return false;
+    const std::vector<sketch::Group> groupsNow(m_groups.begin(), m_groups.end());
+    if (isGroupChainLocked(group->id, groupsNow)) {
+        emit toolHintChanged(tr("This pattern is in a locked group; unlock the group to edit it."));
+        return false;
+    }
+    const SketchEntity* instance = entityById(entityId);
+    const SketchGroup before = *group;
+    group->setInstanceFlip(instance->patternIx, instance->patternIy, flip);
+    if (sketch::sameGroup(before, *group)) return true;
+
+    std::vector<sketch::UndoCommand> subs;
+    if (!regeneratePatternGroup(group->id, subs)) {
+        *group = before;
+        return false;
+    }
+    subs.push_back(sketch::UndoCommand::modifyGroup(before, *group, "Flip instance"));
+    pushUndoCommand(sketch::UndoCommand::compound(subs, "Flip instance"));
+    update();
+    return true;
+}
+
+bool SketchCanvas::setPatternInstanceSuppressed(int entityId, bool suppressed)
+{
+    const SketchEntity* instance = entityById(entityId);
+    SketchGroup* group = patternGroupOfInstance(entityId);
+    if (!group) return false;
+
+    const int ix = instance->patternIx;
+    const int iy = instance->patternIy;
+    const SketchGroup before = *group;
+
+    if (suppressed) {
+        if (group->isInstanceSuppressed(ix, iy)) return true;
+        group->patternSuppressed.push_back({ix, iy});
+    } else {
+        std::vector<std::pair<int, int>> kept;
+        for (const std::pair<int, int>& e : group->patternSuppressed)
+            if (e.first != ix || e.second != iy) kept.push_back(e);
+        if (kept.size() == group->patternSuppressed.size()) return true;
+        group->patternSuppressed = kept;
+    }
+
+    std::vector<sketch::UndoCommand> subs;
+    if (!regeneratePatternGroup(group->id, subs)) {
+        *group = before;
+        return false;
+    }
+    subs.push_back(sketch::UndoCommand::modifyGroup(before, *group, "Suppress instance"));
+    pushUndoCommand(sketch::UndoCommand::compound(subs, "Suppress instance"));
+    update();
+    return true;
+}
+
+bool SketchCanvas::restoreAllPatternInstances(int groupId)
+{
+    SketchGroup* group = nullptr;
+    for (SketchGroup& g : m_groups) if (g.id == groupId) { group = &g; break; }
+    if (!group || group->kind != sketch::GroupKind::Pattern || !group->hasPattern) return false;
+    if (group->patternSuppressed.empty()) return true;
+
+    // The library's, so the command line restores exactly the same way.
+    std::vector<sketch::Entity> entities = hobbycad::toLibraryEntities(m_entities);
+    sketch::Group working = *group;
+    std::vector<sketch::UndoCommand> changes;
+    const sketch::PatternRegeneration made = sketch::restorePatternInstances(
+        entities, working, m_nextId, changes, patternRegenOptions());
+    showPatternRegeneration(made);
+    if (!made.ok) return false;
+    applyPatternChanges(changes);
+    pushUndoCommand(sketch::UndoCommand::compound(changes, "Restore instances"));
+    m_profilesCacheDirty = true;
+    update();
+    emit selectionChanged(m_selectedId);
+    return true;
+}
+
+bool SketchCanvas::scalePattern(int groupId, double factor)
+{
+    if (!std::isfinite(factor) || factor <= 0.0) return false;
+
+    SketchGroup* group = nullptr;
+    for (SketchGroup& g : m_groups) if (g.id == groupId) { group = &g; break; }
+    if (!group || group->kind != sketch::GroupKind::Pattern || !group->hasPattern) return false;
+    const std::vector<sketch::Group> groupsNow(m_groups.begin(), m_groups.end());
+    if (isGroupChainLocked(groupId, groupsNow)) {
+        emit toolHintChanged(tr("This pattern is in a locked group; unlock the group to edit it."));
+        return false;
+    }
+
+    // The sources, and the pivot everything scales about. The shared helper
+    // skips the pattern's own scaffolding; the copy of this loop that used to
+    // stand here skipped only a guide circle, so it scaled a mirror's axis
+    // lines as though they were geometry being mirrored.
+    const std::vector<int> sourceIds =
+        sketch::patternSourceIds(*group, hobbycad::toLibraryEntities(m_entities));
+    if (sourceIds.empty()) return false;
+
+    std::vector<sketch::Entity> sources;
+    for (int id : sourceIds)
+        if (const SketchEntity* e = entityById(id)) sources.push_back(toLibraryEntity(*e));
+    const Point2D pivot = group->hasPivot ? group->pivot : sketch::patternSourceCenter(sources);
+
+    const SketchGroup before = *group;
+    std::vector<sketch::UndoCommand> subs;
+
+    // The master itself: points move away from the pivot, sizes grow.
+    for (int id : sourceIds) {
+        SketchEntity* e = entityById(id);
+        if (!e) continue;
+        const SketchEntity was = *e;
+        for (Point3& p : e->points) {
+            p = Point3(pivot.x + (p.x - pivot.x) * factor,
+                       pivot.y + (p.y - pivot.y) * factor, p.z);
+        }
+        e->radius *= factor;
+        e->majorRadius *= factor;
+        e->minorRadius *= factor;
+        if (e->type == sketch::EntityType::Text) e->fontSize *= factor;
+        subs.push_back(sketch::UndoCommand::modifyEntity(was, *e, "Scale pattern"));
+    }
+
+    // And the layout, by the same factor, so the pattern keeps its shape,
+    // but only what the pattern OWNS. Each kind owns something different,
+    // and the version of this that had one branch for circular and one for
+    // everything else scaled the RECTANGULAR numbers for a mirror and a path,
+    // which use neither: the mirror's cell and the path's spacing stayed put.
+    switch (group->patternKind) {
+    case sketch::PatternKind::Circular:
+        // It made its guide, so the radius scales, and a pinned center moves
+        // about the same pivot as the geometry. An unpinned one is derived
+        // from where the source ends up, so it needs nothing here.
+        group->circPattern.radius *= factor;
+        if (group->circPattern.hasCenter) {
+            sketch::CircPatternDef& c = group->circPattern;
+            c.center = Point2D(pivot.x + (c.center.x - pivot.x) * factor,
+                               pivot.y + (c.center.y - pivot.y) * factor);
+        }
+        break;
+    case sketch::PatternKind::Mirror: {
+        // It made its axis lines, so the cell they bound scales about the
+        // same pivot as the geometry; regeneration then moves the lines.
+        sketch::MirrorPatternDef& m = group->mirrorPattern;
+        m.center = Point2D(pivot.x + (m.center.x - pivot.x) * factor,
+                           pivot.y + (m.center.y - pivot.y) * factor);
+        m.halfWidth *= factor;
+        m.halfHeight *= factor;
+        break;
+    }
+    case sketch::PatternKind::RadialMirror: {
+        // The whole cell is scaled about the same pivot as the geometry, so
+        // the geometry keeps its place in the cell: center, both radii. The
+        // wedge's angles are unchanged by a uniform scale.
+        sketch::RadialMirrorPatternDef& r = group->radialMirrorPattern;
+        r.center = Point2D(pivot.x + (r.center.x - pivot.x) * factor,
+                           pivot.y + (r.center.y - pivot.y) * factor);
+        r.innerRadius *= factor;
+        r.outerRadius *= factor;
+        break;
+    }
+    case sketch::PatternKind::Path:
+        // It only REFERENCES a path the person drew. Aaron, 2026-09-18:
+        // "geometry scales and the spacing too", and scaling "does not
+        // stretch the path". So the spacing along it scales and the path, and
+        // the seed sitting on it, stay exactly where they are.
+        group->pathPattern.spacing *= factor;
+        break;
+    case sketch::PatternKind::Rectangular: {
+        sketch::RectPatternDef& d = group->pattern;
+        d.distanceX *= factor;
+        d.distanceY *= factor;
+        d.marginX *= factor;
+        d.marginY *= factor;
+        d.pivot = Point2D(d.pivot.x * factor, d.pivot.y * factor);
+        // The layout has just been scaled WITH the geometry, so the spacing
+        // already suits the new size: the size it was measured against
+        // scales too, or the follow pass would add the growth a second time.
+        if (d.sizedExtentX > 0.0) d.sizedExtentX *= factor;
+        if (d.sizedExtentY > 0.0) d.sizedExtentY *= factor;
+        break;
+    }
+    }
+    if (!regeneratePatternGroup(groupId, subs)) {
+        *group = before;
+        return false;
+    }
+    subs.push_back(sketch::UndoCommand::modifyGroup(before, *group, "Scale pattern"));
+    pushUndoCommand(sketch::UndoCommand::compound(subs, "Scale pattern"));
+    update();
+    selectGroupMembers(*group);
+    return true;
+}
+
+bool SketchCanvas::explodePattern(int groupId)
+{
+    // The library's, so the command line explodes exactly the same way and
+    // the constraints it leaves are the same ones.
+    std::vector<sketch::Entity> entities = hobbycad::toLibraryEntities(m_entities);
+    std::vector<sketch::Constraint> constraints = hobbycad::toLibraryConstraints(m_constraints);
+    std::vector<sketch::Group> groups(m_groups.begin(), m_groups.end());
+    std::vector<sketch::UndoCommand> changes;
+    const sketch::PatternExplosion done = sketch::explodePatternGroup(
+        entities, constraints, groups, groupId, m_nextConstraintId, changes);
+    if (!done.ok) {
+        if (!done.problem.empty()) emit toolHintChanged(QString::fromStdString(done.problem));
+        return false;
+    }
+    applyPatternChanges(changes);
+    pushUndoCommand(sketch::UndoCommand::compound(changes, "Explode pattern"));
+    m_profilesCacheDirty = true;
+    solveConstraints();
+    update();
+    emit toolHintChanged(tr("Exploded: %1 copies are now ordinary geometry, held by %2 "
+                            "constraint(s). They are no longer a pattern.")
+                             .arg(done.freed).arg(done.constraints));
+    emit selectionChanged(m_selectedId);
+    return true;
+}
+
+bool SketchCanvas::requestExplodePattern(int groupId)
+{
+    // One way, though one undo brings it back: said before it happens, as
+    // the plan asks, because afterwards the copies are no longer a pattern.
+    const QMessageBox::StandardButton answer = QMessageBox::question(
+        this, tr("Explode Pattern"),
+        tr("Turn this pattern into ordinary geometry? The copies stop following "
+           "their source and are held by distance constraints instead. Suppressed "
+           "copies are deleted. Undo brings the pattern back."),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+    if (answer != QMessageBox::Yes) return false;
+    return explodePattern(groupId);
+}
+
+bool SketchCanvas::previewPatternDefinition(int groupId, const SketchGroup& shown)
+{
+    SketchGroup* group = nullptr;
+    for (SketchGroup& g : m_groups) if (g.id == groupId) { group = &g; break; }
+    if (!group || !group->hasPattern) return false;
+
+    const SketchGroup was = *group;
+    group->pattern = shown.pattern;
+    group->pathPattern = shown.pathPattern;
+    // The undo records regeneration produces are thrown away: a preview is
+    // not an edit. commitPatternDefinition records the one that counts.
+    std::vector<sketch::UndoCommand> discarded;
+    if (!regeneratePatternGroup(groupId, discarded)) {
+        *group = was;
+        return false;
+    }
+    update();
+    return true;
+}
+
+bool SketchCanvas::commitPatternDefinition(int groupId, const SketchGroup& original,
+                                           const SketchGroup& final)
+{
+    // Back to where the gesture started, unrecorded, so the one undo step
+    // below runs from the true "before" rather than from the last preview.
+    if (!previewPatternDefinition(groupId, original)) return false;
+
+    SketchGroup* group = nullptr;
+    for (SketchGroup& g : m_groups) if (g.id == groupId) { group = &g; break; }
+    if (!group) return false;
+
+    const SketchGroup before = *group;
+    group->pattern = final.pattern;
+    group->pathPattern = final.pathPattern;
+    std::vector<sketch::UndoCommand> subs;
+    if (!regeneratePatternGroup(groupId, subs)) {
+        *group = before;
+        return false;
+    }
+    subs.push_back(sketch::UndoCommand::modifyGroup(before, *group, "Pattern spacing"));
+    pushUndoCommand(sketch::UndoCommand::compound(subs, "Pattern spacing"));
+    update();
+    selectGroupMembers(*group);
+    return true;
+}
+
+bool SketchCanvas::applyPatternEdit(int groupId, const std::string& property, double value)
+{
+    SketchGroup* group = nullptr;
+    for (SketchGroup& g : m_groups) if (g.id == groupId) { group = &g; break; }
+    if (!group || group->kind != sketch::GroupKind::Pattern || !group->hasPattern) return false;
+    if (isGroupChainLocked(groupId, std::vector<sketch::Group>(m_groups.begin(), m_groups.end()))) {
+        emit toolHintChanged(tr("This pattern is in a locked group; unlock the group to edit it."));
+        return false;
+    }
+
+    const SketchGroup before = *group;
+    // One entry point for every kind: the panel and the tree name a field,
+    // and which definition it belongs to follows from the group.
+    const sketch::PropertyEdit edit = sketch::setGroupPatternNumber(*group, property, value);
+    if (edit.problem != sketch::PropertyProblem::None) {
+        emit toolHintChanged(tr("That value cannot be used here."));
+        *group = before;
+        return false;
+    }
+    const bool unchanged = sketch::sameGroup(before, *group);
+    if (!edit.changed && unchanged) return true;
+
+    std::vector<sketch::UndoCommand> subs;
+    if (!regeneratePatternGroup(groupId, subs)) {
+        *group = before;                        // refused: leave the pattern as it was
+        return false;
+    }
+    subs.push_back(sketch::UndoCommand::modifyGroup(before, *group, "Pattern"));
+    pushUndoCommand(sketch::UndoCommand::compound(subs, "Pattern"));
+    update();
+    selectGroupMembers(*group);
+    return true;
+}
+
+// DEAD, and kept rather than ripped out per the house rule. This and
+// createCircularPattern() below are the OLD one-shot pattern dialogs: they
+// prompt with QInputDialog and call the superseded sketch::createRectangular
+// Pattern / createCircularPattern in patterns.h, which stamp independent
+// copies that do not follow their source.
+//
+// Nothing reaches them: no menu, no action, no signal. The live feature is
+// PatternHandler -> createRectPattern / createCircPattern -> pattern.h, which
+// the command line's `pattern rect` and `pattern circ` share. Reconnecting
+// these would give the GUI a second, geometrically different "rectangular
+// pattern" from the one the command line makes, with no pivot, direction,
+// margin or driven re-derivation. Flagged for Aaron alongside the other
+// superseded pattern functions rather than deleted.
 void SketchCanvas::createRectangularPattern()
 {
     if (m_selectedIds.isEmpty()) return;
@@ -10375,6 +11375,15 @@ double SketchCanvas::lockedRadiusFor(int entityId) const
 // piece, the case Aaron asked for; the drag limit was lifted on purpose to
 // match the tool). Past it the START end is moved back onto the circle of
 // `radius`.
+// DEAD, and kept rather than ripped out per the house rule. Nothing calls
+// this: it is declared, defined, and never reached.
+//
+// It also DUPLICATES decision logic the library already owns: the anonymous
+// clampSlotSweep in sketch/handles.cpp, reached publicly through dragSlot.
+// Wiring this up again would give the canvas a second, independently
+// maintained copy of the same clamp. If an interactive arc-slot clamp is ever
+// wanted, route it through the library's handle-drag entry instead of
+// reviving this. Flagged for Aaron rather than deleted.
 void SketchCanvas::clampArcSlotSweep(SketchEntity* sel, const QPointF& center, double radius)
 {
     const double maxSweep =

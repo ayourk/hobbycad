@@ -3,6 +3,7 @@
 // =====================================================================
 
 #include "reducedmodewindow.h"
+#include "../updateservice.h"
 #include "../propertyrow.h"
 #include "gui/sketchutils.h"
 #include "reducedviewport.h"
@@ -84,8 +85,9 @@ ReducedModeWindow::ReducedModeWindow(const OpenGLInfo& glInfo,
     if (m_centralCli->engine()) {
         m_centralCli->engine()->setUndoHost(this);
         m_centralCli->engine()->setDocumentHost(this);
+        m_centralCli->engine()->setViewHost(this);
+        m_centralCli->engine()->setUpdateHost(updateService());
     }
-    m_centralCli->setGuiMode(true);
 
     // Exit command in the central CLI panel closes the app
     connect(m_centralCli, &CliPanel::exitRequested,

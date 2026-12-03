@@ -37,6 +37,11 @@
 #  <arch> names the slice for the file name (arm64, x86_64, universal).
 #  The version comes from the bundle's Info.plist.
 #  Output: <output-dir>/HobbyCAD-<version>-<arch>.dmg   (default: .)
+#
+#  A nightly bundle (HobbyCADNightly in its Info.plist, written by the
+#  build from cmake/HobbyCADVersion.cmake) gives HobbyCAD-nightly-<stamp>-
+#  <arch>.dmg, a "HobbyCAD Nightly <stamp>" volume, and the bundle staged
+#  as "HobbyCAD Nightly.app", so it sits beside a release in Applications.
 # =====================================================================
 set -eu
 
@@ -51,8 +56,16 @@ APP=$(cd "$APP" && pwd)
 PLIST=$APP/Contents/Info.plist
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$PLIST" 2>/dev/null) \
     || die "no CFBundleShortVersionString in $PLIST"
-NAME=HobbyCAD-$VERSION-$ARCH
-VOLNAME="HobbyCAD $VERSION"
+NIGHTLY=$(/usr/libexec/PlistBuddy -c 'Print HobbyCADNightly' "$PLIST" 2>/dev/null || true)
+if [ -n "$NIGHTLY" ]; then
+    NAME=HobbyCAD-nightly-$NIGHTLY-$ARCH
+    VOLNAME="HobbyCAD Nightly $NIGHTLY"
+    APPNAME="HobbyCAD Nightly.app"
+else
+    NAME=HobbyCAD-$VERSION-$ARCH
+    VOLNAME="HobbyCAD $VERSION"
+    APPNAME=$(basename "$APP")
+fi
 mkdir -p "$OUTDIR"
 OUTDIR=$(cd "$OUTDIR" && pwd)
 DMG=$OUTDIR/$NAME.dmg
@@ -62,10 +75,9 @@ trap 'rm -rf "$WORK"' EXIT
 STAGE=$WORK/stage
 mkdir -p "$STAGE"
 
-echo "== staging $(basename "$APP") ($VERSION, $ARCH)"
-cp -R "$APP" "$STAGE/"
+echo "== staging $APPNAME (${NIGHTLY:-$VERSION}, $ARCH)"
+cp -R "$APP" "$STAGE/$APPNAME"
 ln -s /Applications "$STAGE/Applications"
-APPNAME=$(basename "$APP")
 # No hidden-extension flag on the bundle: Finder information on a signed
 # bundle is "detritus" to codesign, the signature fails strict verification
 # and Gatekeeper rejects the app. Finder hides ".app" by default anyway.

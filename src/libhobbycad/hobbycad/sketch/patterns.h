@@ -4,6 +4,23 @@
 //
 //  Functions for creating rectangular and circular patterns of entities.
 //
+//  SUPERSEDED, and kept rather than ripped out. These produce ONE-SHOT
+//  copies: independent geometry that does not follow its source and cannot
+//  be re-edited once made. The pattern feature a person reaches today is the
+//  DRIVEN one in `pattern.h` and `pathwalk.h`, where an instance is
+//  re-derived from its source at every solve, adds no degrees of freedom,
+//  and stays selectable and editable afterwards.
+//
+//  Two of these never had a caller at all: `createLinearPattern` and
+//  `createMirrorPattern` have no command, no menu entry and no command line,
+//  so the root README used to promise two features that could not be
+//  reached. The README no longer does, and mirror is now a driven pattern of
+//  one instance (PatternKind::Mirror). `createLinearPattern` remains without
+//  a caller; flagged for Aaron rather than deleted.
+//
+//  Note also that `includeOriginal` in the params below is DEAD: the
+//  implementation always skips the (0, 0) cell regardless of it.
+//
 //  Part of libhobbycad.
 //  SPDX-License-Identifier: GPL-3.0-only
 //

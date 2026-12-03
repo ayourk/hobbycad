@@ -933,9 +933,12 @@ std::vector<std::vector<Point2D>> offsetPolygon(
         Point2D dir1 = normalize(curr - prev);
         Point2D dir2 = normalize(next - curr);
 
-        // Normals (perpendicular, pointing outward for CCW polygon)
-        Point2D n1 = perpendicular(dir1);
-        Point2D n2 = perpendicular(dir2);
+        // Outward normals of a counter-clockwise polygon: the clockwise
+        // perpendicular, since its interior lies to the LEFT of each edge.
+        // (The counter-clockwise one pointed inward, so a positive distance
+        // shrank the polygon, the opposite of this function's contract.)
+        Point2D n1 = perpendicularCW(dir1);
+        Point2D n2 = perpendicularCW(dir2);
 
         // Offset points along normals
         Point2D p1 = curr + n1 * distance;
@@ -957,9 +960,11 @@ std::vector<std::vector<Point2D>> offsetPolygon(
                 result.push_back(p2);
             }
         } else if (joinType == 1) {
-            // Round join
-            double angle1 = vectorAngle(n1);
-            double angle2 = vectorAngle(n2);
+            // Round join, about the corner on the side actually offset.
+            const Point2D side1 = distance >= 0.0 ? n1 : n1 * -1.0;
+            const Point2D side2 = distance >= 0.0 ? n2 : n2 * -1.0;
+            double angle1 = vectorAngle(side1);
+            double angle2 = vectorAngle(side2);
             double sweep = angle2 - angle1;
             if (sweep > 180) sweep -= 360;
             if (sweep < -180) sweep += 360;

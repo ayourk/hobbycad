@@ -209,76 +209,15 @@ endif()
 
 # ---- Phase 1: Basic Modeling (required) ------------------------------
 
-# libslvs: PPA package on Linux, MSYS2 package on Windows, build from
-# source on macOS.  Try pkg-config first, then CMake config, then manual.
-set(HAVE_SLVS FALSE)
-set(SLVS_TARGET "")
-
-# Method 1: pkg-config (try libslvs first, then slvs). Both probes are QUIET:
-# a miss on the first name is expected, and pkgconf would otherwise print
-# "required by 'virtual:world', not found" for it.
-if(PkgConfig_FOUND)
-    pkg_check_modules(SLVS QUIET IMPORTED_TARGET libslvs)
-    if(NOT SLVS_FOUND)
-        pkg_check_modules(SLVS QUIET IMPORTED_TARGET slvs)
-    endif()
-    if(SLVS_FOUND)
-        set(HAVE_SLVS TRUE)
-        set(SLVS_TARGET PkgConfig::SLVS)
-        depcheck_log("Found libslvs via pkg-config (Phase 1)")
-    endif()
-endif()
-
-# Method 2: CMake config
-if(NOT HAVE_SLVS)
-    find_package(slvs QUIET)
-    if(slvs_FOUND)
-        set(HAVE_SLVS TRUE)
-        if(TARGET slvs::slvs)
-            set(SLVS_TARGET slvs::slvs)
-        endif()
-        depcheck_log("Found libslvs via CMake config (Phase 1)")
-    endif()
-endif()
-
-# Method 3: Manual detection (header + library)
-if(NOT HAVE_SLVS)
-    find_path(SLVS_INCLUDE_DIR slvs.h
-        HINTS /usr/include /usr/local/include)
-    find_library(SLVS_LIBRARY slvs
-        HINTS /usr/lib /usr/lib/x86_64-linux-gnu /usr/local/lib)
-    if(SLVS_INCLUDE_DIR AND SLVS_LIBRARY)
-        set(HAVE_SLVS TRUE)
-        # Create imported target for manual detection
-        add_library(slvs_manual UNKNOWN IMPORTED)
-        set_target_properties(slvs_manual PROPERTIES
-            IMPORTED_LOCATION "${SLVS_LIBRARY}"
-            INTERFACE_INCLUDE_DIRECTORIES "${SLVS_INCLUDE_DIR}")
-        set(SLVS_TARGET slvs_manual)
-        depcheck_log("Found libslvs: ${SLVS_LIBRARY} (Phase 1)")
-    endif()
-endif()
-
-if(HAVE_SLVS)
-    add_compile_definitions(HAVE_SLVS)
-else()
-    if(HOBBYCAD_PLATFORM STREQUAL "linux")
-        message(FATAL_ERROR
-            "libslvs not found (Phase 1 required).  "
-            "Install libslvs-dev from ppa:ayourk/hobbycad:\n"
-            "  sudo add-apt-repository ppa:ayourk/hobbycad\n"
-            "  sudo apt update && sudo apt install libslvs-dev")
-    elseif(HOBBYCAD_PLATFORM STREQUAL "windows")
-        message(FATAL_ERROR
-            "libslvs not found (Phase 1 required).  "
-            "Install via MSYS2:\n"
-            "  pacman -S mingw-w64-ucrt-x86_64-solvespace")
-    else()
-        message(FATAL_ERROR
-            "libslvs not found (Phase 1 required).  "
-            "Build from source: https://github.com/solvespace/solvespace")
-    endif()
-endif()
+# The solver: HobbyCAD's fork, libslvshc (or, until 3.3hc, the fork's
+# libslvs). The same cmake/FindSlvs.cmake the library uses, so this check
+# refuses exactly what the build refuses: stock libslvs, whose Slvs_System
+# layout differs, or a fork build too old for HobbyCAD.
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../cmake")
+find_package(Slvs REQUIRED)
+set(HAVE_SLVS TRUE)
+add_compile_definitions(HAVE_SLVS)
+depcheck_log("Found lib${Slvs_LIBRARY_NAME} ${Slvs_VERSION}: ${Slvs_HEADER} (Phase 1)")
 
 # ---- Phase 3: Python / Plugins / Version Control (optional) ----------
 
@@ -572,9 +511,7 @@ elseif(TARGET PkgConfig::TBB)
 endif()
 
 # Phase 1 (required)
-if(SLVS_TARGET)
-    target_link_libraries(depcheck PRIVATE ${SLVS_TARGET})
-endif()
+target_link_libraries(depcheck PRIVATE Slvs::Slvs)
 
 # Phase 3
 if(HAVE_PYBIND11)

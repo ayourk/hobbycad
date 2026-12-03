@@ -1,0 +1,31 @@
+// =====================================================================
+//  src/libhobbycad/version_info.h.in — the build's version, for core.cpp
+// =====================================================================
+//
+//  Part of libhobbycad.
+//  SPDX-License-Identifier: GPL-3.0-only
+//
+//  Configured by src/libhobbycad/CMakeLists.txt from the values
+//  cmake/HobbyCADVersion.cmake, cmake/HobbyCADGit.cmake and
+//  cmake/HobbyCADUpdates.cmake compute; included by core.cpp and
+//  update_check.cpp only, so a new nightly stamp or commit recompiles two
+//  files.
+//
+// =====================================================================
+
+#pragma once
+
+#define HOBBYCAD_GEN_VERSION_FULL    "@HOBBYCAD_VERSION_FULL@"
+#define HOBBYCAD_GEN_VERSION_DISPLAY "@HOBBYCAD_VERSION_DISPLAY@"
+#define HOBBYCAD_GEN_NIGHTLY         "@HOBBYCAD_VERSION_NIGHTLY@"
+
+// The commit ("unknown" outside a git checkout), its date and whether
+// tracked files differed from it.
+#define HOBBYCAD_GEN_GIT_COMMIT      "@HOBBYCAD_GIT_COMMIT_VALUE@"
+#define HOBBYCAD_GEN_GIT_DATE        "@HOBBYCAD_GIT_DATE_VALUE@"
+#define HOBBYCAD_GEN_GIT_DIRTY       @HOBBYCAD_GIT_DIRTY_VALUE@
+
+// The update check's release feed.
+#define HOBBYCAD_GEN_UPDATE_FEED_URL    "@HOBBYCAD_UPDATE_FEED_URL@"
+#define HOBBYCAD_GEN_UPDATE_PAGE_URL    "@HOBBYCAD_UPDATE_PAGE_URL@"
+#define HOBBYCAD_GEN_UPDATE_FEED_FORMAT "@HOBBYCAD_UPDATE_FEED_FORMAT@"

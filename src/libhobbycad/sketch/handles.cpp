@@ -602,11 +602,7 @@ HandleDragResult dragEntityHandle(Entity& entity, int handleIndex,
             const Point2D anchor = entity.points[0];
             const double angle = radiansToDegrees(angleOf(anchor, target));
             entity.textRotation = angle;
-            const double dist = std::max(
-                entity.fontSize * 2.0,
-                entity.fontSize
-                    * static_cast<double>(entity.text.length()) * 0.6);
-            entity.points[1] = onCircle(anchor, dist, degreesToRadians(angle));
+            resyncTextHandle(entity);   // the measured distance, the library's rule
         }
         break;
 

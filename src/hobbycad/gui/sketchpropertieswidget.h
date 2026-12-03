@@ -112,6 +112,8 @@ private slots:
     void onCoordChanged();  // an editable coordinate spin changed
     // Ellipse editor. Each goes through one compound canvas edit, because a
     // radius or rotation change moves both axis points at once.
+    void onPatternNumberChanged();
+    void onPatternOptionChanged();
     void onEllipseMajorChanged(double v);
     void onEllipseMinorChanged(double v);
     void onEllipseRotationChanged(double deg);
@@ -149,6 +151,7 @@ private:
     void setupEntitySection();
     void setupTransformSection();
     void setupEllipseSection();
+    void setupPatternSection();
     void setupConicSection();
     QString conicKindText(double rho) const;   // elliptical / parabolic / hyperbolic, translated
     void refreshConicReadout(const SketchEntity& conic);   // kind + apex labels
@@ -184,6 +187,37 @@ private:
     QGroupBox* m_bezierLegGroup = nullptr;
     QDoubleSpinBox* m_blLength = nullptr;
     int m_blSplineId = -1; int m_blI0 = -1; int m_blI1 = -1;
+    // ---- Pattern editor: shown when the selection IS a Pattern group ----
+    QGroupBox* m_patternGroup = nullptr;
+    QSpinBox* m_patCountX = nullptr;
+    QSpinBox* m_patCountY = nullptr;
+    QDoubleSpinBox* m_patSpacingX = nullptr;
+    QDoubleSpinBox* m_patSpacingY = nullptr;
+    QDoubleSpinBox* m_patAngle = nullptr;
+    QDoubleSpinBox* m_patInstanceAngle = nullptr;
+    QComboBox* m_patDirX = nullptr;
+    QComboBox* m_patDirY = nullptr;
+    QComboBox* m_patTypeX = nullptr;
+    QComboBox* m_patTypeY = nullptr;
+    // Shown only while their axis measures a span with margins.
+    QDoubleSpinBox* m_patMarginX = nullptr;
+    QDoubleSpinBox* m_patMarginY = nullptr;
+    QFormLayout* m_patRectForm = nullptr;
+    int m_patGroupId = -1;
+    // The typed controls above are a rectangular pattern's; every other kind
+    // gets rows built from the library's field list for it, rebuilt only
+    // when that list changes so an edit never deletes the control it came
+    // from.
+    QWidget* m_patRectPage = nullptr;
+    QWidget* m_patKindPage = nullptr;
+    QFormLayout* m_patKindForm = nullptr;
+    QPushButton* m_patRestoreAll = nullptr;
+    QPushButton* m_patExplode = nullptr;
+    int m_patKindGroupId = -1;
+    std::vector<std::string> m_patKindKeys;
+    void rebuildPatternKindRows(const sketch::Group& group);
+    void fillPatternKindRows(const sketch::Group& group);
+
     // ---- Ellipse editor ----
     QGroupBox* m_ellipseGroup = nullptr;
     QDoubleSpinBox* m_ellMajor = nullptr;
@@ -201,6 +235,7 @@ private:
     QLabel* m_conicApex = nullptr;
     int m_conicId = -1;
     QWidget* m_transformBody = nullptr;
+    QMargins m_transformMargins;   ///< the Transform body's margins while expanded
     QComboBox* m_moveType = nullptr;
     QDoubleSpinBox* m_txDx = nullptr; QDoubleSpinBox* m_txDy = nullptr;
     QDoubleSpinBox* m_rotAngle = nullptr;

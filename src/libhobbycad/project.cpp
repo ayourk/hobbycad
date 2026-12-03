@@ -5,14 +5,18 @@
 #include <algorithm>
 #include "hobbycad/project.h"
 #include "hobbycad/parameters.h"
+#include "hobbycad/sketch/deform.h"
 #include "hobbycad/sketch/parsing.h"
 
 #include <cmath>
+#include <cstdint>
+#include <cstdio>
 #include "hobbycad/brep_io.h"
 #include "hobbycad/format.h"
 
 #include <filesystem>
 #include <fstream>
+#include <random>
 #include <sstream>
 
 #if HOBBYCAD_HAS_QT
@@ -27,7 +31,64 @@
 
 namespace hobbycad {
 
+namespace {
+
+/// A pattern's deformation method as a file states it. "deform_method" wins
+/// when present, empty meaning rigid. A file from before methods existed has
+/// only "allow_deformation", which means the kind's built-in method. With
+/// neither, the kind's default applies (`defaultOn`: deformed with the
+/// built-in, as a radial mirror is).
+std::string readDeformMethod(bool hasMethod, const std::string& method, bool hasLegacy,
+                             bool legacyOn, sketch::PatternKind kind, bool defaultOn)
+{
+    if (hasMethod) return method;
+    const bool on = hasLegacy ? legacyOn : defaultOn;
+    return on ? sketch::builtInDeformMethod(kind) : std::string();
+}
+
+}  // namespace
+
 const char* Project::HOBBYCAD_VERSION = "0.1.0";
+
+namespace {
+
+/// A random UUID (RFC 4122, version 4), lower case with hyphens.
+std::string newUuid()
+{
+    std::random_device rd;
+    std::mt19937_64 gen((static_cast<std::uint64_t>(rd()) << 32) ^ rd());
+    unsigned char b[16];
+    for (int i = 0; i < 16; i += 8) {
+        const std::uint64_t v = gen();
+        for (int k = 0; k < 8; ++k) b[i + k] = static_cast<unsigned char>(v >> (8 * k));
+    }
+    b[6] = static_cast<unsigned char>((b[6] & 0x0F) | 0x40);   // version 4
+    b[8] = static_cast<unsigned char>((b[8] & 0x3F) | 0x80);   // RFC 4122 variant
+    char out[37];
+    std::snprintf(out, sizeof out,
+                  "%02x%02x%02x%02x-%02x%02x-%02x%02x-%02x%02x-%02x%02x%02x%02x%02x%02x",
+                  b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7],
+                  b[8], b[9], b[10], b[11], b[12], b[13], b[14], b[15]);
+    return out;
+}
+
+/// Whether two project folders are the same one, however spelled.
+bool sameFolder(const std::string& a, const std::string& b)
+{
+    namespace fs = std::filesystem;
+    std::error_code ea, eb;
+    const fs::path pa = fs::weakly_canonical(a, ea);
+    const fs::path pb = fs::weakly_canonical(b, eb);
+    if (ea || eb) return a == b;
+    return pa == pb;
+}
+
+}  // namespace
+
+void Project::assignNewProjectId()
+{
+    m_projectId = newUuid();
+}
 
 Project::Project()
 {
@@ -240,15 +301,20 @@ std::string Project::designPathPrefix(int designId) const
     return {};
 }
 
-int Project::nextSketchFeatureId() const
+int Project::nextFeatureId() const
 {
-    int next = 1;
-    for (const SketchData& s : m_sketches) {
-        if (s.id >= next) {
-            next = s.id + 1;
-        }
-    }
+    // Past every id the project holds now, and past every one it ever held:
+    // deleting the newest sketch must not free its id for the next one,
+    // since a reference from another project may still name it.
+    int next = m_featureIdFloor;
+    for (const SketchData& s : m_sketches) next = std::max(next, s.id + 1);
+    for (const FeatureData& f : m_features) next = std::max(next, f.id + 1);
     return next;
+}
+
+void Project::retireFeatureIds()
+{
+    m_featureIdFloor = nextFeatureId();
 }
 
 PlaneBasis planeBasisFor(SketchPlane plane, double offset)
@@ -291,8 +357,9 @@ void Project::addSketch(const SketchData& sketch)
     // still produce a well-formed project rather than a directory of sketches
     // all claiming the same name.
     if (m_sketches.back().id < 0) {
-        m_sketches.back().id = nextSketchFeatureId();
+        m_sketches.back().id = nextFeatureId();
     }
+    retireFeatureIds();
     setModified(true);
 }
 
@@ -300,6 +367,7 @@ void Project::setSketch(int index, const SketchData& sketch)
 {
     if (index >= 0 && index < static_cast<int>(m_sketches.size())) {
         m_sketches[index] = sketch;
+        retireFeatureIds();
         setModified(true);
     }
 }
@@ -315,6 +383,7 @@ void Project::removeSketch(int index)
 void Project::setSketches(const std::vector<SketchData>& sketches)
 {
     m_sketches = sketches;
+    retireFeatureIds();
     setModified(true);
 }
 
@@ -646,12 +715,14 @@ void Project::clearParameters()
 void Project::addFeature(const FeatureData& feature)
 {
     m_features.push_back(feature);
+    retireFeatureIds();
     setModified(true);
 }
 
 void Project::setFeatures(const std::vector<FeatureData>& features)
 {
     m_features = features;
+    retireFeatureIds();
     setModified(true);
 }
 
@@ -750,6 +821,8 @@ void Project::close()
     m_units = "mm";
     m_projectPath.clear();
     m_modified_flag = false;
+    m_projectId.clear();
+    m_featureIdFloor = 1;
 
     m_bodies.clear();
     m_constructionPlanes.clear();
@@ -878,6 +951,11 @@ bool Project::save(const std::string& path, std::string* errorMsg)
         return false;
     }
 
+    // A project without an identity gets one the first time it is written;
+    // every id it holds is retired before the manifest records the floor.
+    if (m_projectId.empty()) assignNewProjectId();
+    retireFeatureIds();
+
     // Save all components
     if (!saveGeometry(savePath, errorMsg)) return false;
     if (!saveConstructionPlanes(savePath, errorMsg)) return false;
@@ -986,9 +1064,32 @@ bool Project::load(const std::string& path, std::string* errorMsg)
     if (!loadParameters(projectDir, errorMsg)) return false;
     if (!loadFeatures(projectDir, errorMsg)) return false;
 
+    // A project saved before ids existed gets one now (written at its next
+    // save), and a hand-edited floor can never sit below an id in use.
+    if (m_projectId.empty()) assignNewProjectId();
+    retireFeatureIds();
+
     m_projectPath = projectDir;
     m_modified_flag = false;
     return true;
+}
+
+bool Project::saveAs(const std::string& path, std::string* errorMsg)
+{
+    const std::string previousId = m_projectId;
+    if (!path.empty() && !m_projectPath.empty()
+        && !sameFolder(projectDirForSavePath(path), m_projectPath)) {
+        assignNewProjectId();
+    }
+    if (save(path, errorMsg)) return true;
+    m_projectId = previousId;
+    return false;
+}
+
+void Project::forgetLocation()
+{
+    m_projectPath.clear();
+    setModified(true);
 }
 
 bool Project::loadGeometry(const std::string& dir, std::string* errorMsg)
@@ -1207,6 +1308,17 @@ QJsonObject Project::sketchToJson(const SketchData& sketch) const
         if (entity.groupId >= 0) {
             ent["group_id"] = entity.groupId;
         }
+        if (entity.patternSourceId >= 0) {
+            ent["pattern_source_id"] = entity.patternSourceId;
+            ent["pattern_ix"] = entity.patternIx;
+            ent["pattern_iy"] = entity.patternIy;
+            if (entity.patternSuppressed) ent["pattern_suppressed"] = true;
+        }
+        // NOT inside the instance guard above: a flat master is the SOURCE
+        // of a deformed pattern, so its patternSourceId is -1 by definition.
+        // Written there, the flag would never be saved for the only kind of
+        // entity that can carry it.
+        if (entity.patternFlatMaster) ent["pattern_flat_master"] = true;
 
         entities.append(ent);
     }
@@ -1274,6 +1386,110 @@ QJsonObject Project::sketchToJson(const SketchData& sketch) const
         if (g.kind != sketch::GroupKind::User)
             go["kind"] = QString::fromLatin1(sketch::groupKindToken(g.kind));
         if (g.hasPivot) go["pivot"] = QJsonArray{g.pivot.x, g.pivot.y};
+        if (g.hasPattern) {
+            const sketch::RectPatternDef& pd = g.pattern;
+            QJsonObject pat;
+            pat["count_x"] = pd.countX;
+            pat["count_y"] = pd.countY;
+            pat["distance_x"] = pd.distanceX;
+            pat["distance_y"] = pd.distanceY;
+            pat["distance_type_x"] = static_cast<int>(pd.distanceTypeX);
+            pat["distance_type_y"] = static_cast<int>(pd.distanceTypeY);
+            pat["direction_x"] = static_cast<int>(pd.directionX);
+            pat["direction_y"] = static_cast<int>(pd.directionY);
+            pat["angle"] = pd.angle;
+            pat["instance_angle"] = pd.instanceAngle;
+            pat["link_spacing"] = pd.linkSpacing;
+            pat["keep_spacing_on_resize"] = pd.keepSpacingOnResize;
+            pat["margin_x"] = pd.marginX;
+            pat["margin_y"] = pd.marginY;
+            pat["spacing_ratio"] = pd.spacingRatio;
+            if (pd.hasPivot) pat["pivot"] = QJsonArray{pd.pivot.x, pd.pivot.y};
+            go["pattern"] = pat;
+            go["pattern_kind"] = static_cast<int>(g.patternKind);
+            if (g.patternGuideId >= 0) go["pattern_guide_id"] = g.patternGuideId;
+            if (!g.patternSuppressed.empty()) {
+                QJsonArray sup;
+                for (const std::pair<int, int>& e : g.patternSuppressed)
+                    sup.append(QJsonArray{e.first, e.second});
+                go["pattern_suppressed"] = sup;
+            }
+            if (!g.patternFlips.empty()) {
+                QJsonArray flips;
+                for (const sketch::PatternInstanceFlip& f : g.patternFlips)
+                    flips.append(QJsonArray{f.ix, f.iy, static_cast<int>(f.flip)});
+                go["pattern_flips"] = flips;
+            }
+            if (g.patternKind == sketch::PatternKind::Circular) {
+                const sketch::CircPatternDef& cd = g.circPattern;
+                QJsonObject cp;
+                cp["count"] = cd.count;
+                cp["total_angle"] = cd.totalAngle;
+                cp["start_angle"] = cd.startAngle;
+                cp["radius"] = cd.radius;
+                cp["fit"] = static_cast<int>(cd.fit);
+                cp["direction"] = static_cast<int>(cd.direction);
+                cp["orientation"] = static_cast<int>(cd.orientation);
+                cp["instance_angle"] = cd.instanceAngle;
+                cp["deform_method"] = QString::fromStdString(cd.deformation);
+                // Only when pinned: unset, the center is derived from where the
+                // source sits, so writing it would freeze a placement that is
+                // meant to follow the source.
+                if (cd.hasCenter) cp["center"] = QJsonArray{cd.center.x, cd.center.y};
+                go["circ_pattern"] = cp;
+            }
+            if (g.patternKind == sketch::PatternKind::Path) {
+                const sketch::PathPatternDef& pd = g.pathPattern;
+                QJsonObject pp;
+                QJsonArray ids;
+                for (int id : pd.pathEntityIds) ids.append(id);
+                pp["path_entity_ids"] = ids;
+                pp["seed"] = QJsonArray{pd.seed.x, pd.seed.y};
+                pp["spacing"] = pd.spacing;
+                pp["direction"] = static_cast<int>(pd.direction);
+                pp["orientation"] = static_cast<int>(pd.orientation);
+                pp["instance_angle"] = pd.instanceAngle;
+                pp["deform_method"] = QString::fromStdString(pd.deformation);
+                pp["instances_are_real"] = pd.instancesAreReal;
+                pp["tessellation"] = pd.tessellation;
+                pp["tolerance"] = pd.tolerance;
+                go["path_pattern"] = pp;
+            }
+            if (g.patternKind == sketch::PatternKind::Mirror) {
+                const sketch::MirrorPatternDef& md = g.mirrorPattern;
+                QJsonObject mp;
+                mp["center"] = QJsonArray{md.center.x, md.center.y};
+                mp["half_width"] = md.halfWidth;
+                mp["half_height"] = md.halfHeight;
+                mp["angle"] = md.angle;
+                mp["neighbors"] = static_cast<int>(md.neighbors);
+                QJsonArray lines;
+                for (int one : md.lineIds) lines.append(one);
+                mp["line_ids"] = lines;
+                if (md.axisLineId >= 0) mp["axis_line_id"] = md.axisLineId;
+                go["mirror_pattern"] = mp;
+            }
+            if (g.patternKind == sketch::PatternKind::RadialMirror) {
+                const sketch::RadialMirrorPatternDef& rd = g.radialMirrorPattern;
+                QJsonObject rp;
+                rp["center"] = QJsonArray{rd.center.x, rd.center.y};
+                rp["inner_radius"] = rd.innerRadius;
+                rp["outer_radius"] = rd.outerRadius;
+                rp["start_angle"] = rd.startAngle;
+                rp["sweep"] = rd.sweep;
+                rp["neighbors"] = static_cast<int>(rd.neighbors);
+                rp["deform_method"] = QString::fromStdString(rd.deformation);
+                QJsonArray edges;
+                for (int one : rd.edgeIds) edges.append(one);
+                rp["edge_ids"] = edges;
+                if (rd.axisArcId >= 0) {
+                    rp["axis_arc_id"] = rd.axisArcId;
+                    rp["axis_edge"] = rd.axisEdge;
+                }
+                if (rd.centerPointId >= 0) rp["center_point_id"] = rd.centerPointId;
+                go["radial_mirror_pattern"] = rp;
+            }
+        }
         groups.append(go);
     }
     obj["groups"] = groups;
@@ -1400,6 +1616,11 @@ SketchData Project::sketchFromJson(const QJsonObject& json) const
         entity.offsetDistance = ent["offset_distance"].toDouble();
         entity.offsetSide = ent["offset_side"].toInt();
         entity.groupId = ent["group_id"].toInt(-1);
+        entity.patternSourceId = ent["pattern_source_id"].toInt(-1);
+        entity.patternIx = ent["pattern_ix"].toInt(0);
+        entity.patternIy = ent["pattern_iy"].toInt(0);
+        entity.patternSuppressed = ent["pattern_suppressed"].toBool(false);
+        entity.patternFlatMaster = ent["pattern_flat_master"].toBool(false);
 
         sketch.entities.push_back(entity);
     }
@@ -1465,6 +1686,149 @@ SketchData Project::sketchFromJson(const QJsonObject& json) const
                 const QJsonArray pv = go["pivot"].toArray();
                 g.hasPivot = true;
                 g.pivot = {pv[0].toDouble(), pv[1].toDouble()};
+            }
+            if (go.contains("pattern") && go["pattern"].isObject()) {
+                const QJsonObject pat = go["pattern"].toObject();
+                sketch::RectPatternDef& pd = g.pattern;
+                g.hasPattern = true;
+                pd.countX = pat["count_x"].toInt(3);
+                pd.countY = pat["count_y"].toInt(1);
+                pd.distanceX = pat["distance_x"].toDouble(20.0);
+                pd.distanceY = pat["distance_y"].toDouble(20.0);
+                pd.distanceTypeX = static_cast<sketch::PatternDistance>(
+                    pat["distance_type_x"].toInt(0));
+                pd.distanceTypeY = static_cast<sketch::PatternDistance>(
+                    pat["distance_type_y"].toInt(0));
+                pd.directionX = static_cast<sketch::PatternDirection>(
+                    pat["direction_x"].toInt(0));
+                pd.directionY = static_cast<sketch::PatternDirection>(
+                    pat["direction_y"].toInt(0));
+                pd.angle = pat["angle"].toDouble();
+                pd.instanceAngle = pat["instance_angle"].toDouble();
+                pd.linkSpacing = pat["link_spacing"].toBool(false);
+                // Older files predate the setting; they were made with the
+                // spacing pinned, so that is what they load as.
+                pd.keepSpacingOnResize = pat["keep_spacing_on_resize"].toBool(false);
+                pd.marginX = pat["margin_x"].toDouble();
+                pd.marginY = pat["margin_y"].toDouble();
+                pd.spacingRatio = pat["spacing_ratio"].toDouble(1.0);
+                if (pat.contains("pivot") && pat["pivot"].isArray()
+                    && pat["pivot"].toArray().size() == 2) {
+                    const QJsonArray pv = pat["pivot"].toArray();
+                    pd.hasPivot = true;
+                    pd.pivot = {pv[0].toDouble(), pv[1].toDouble()};
+                }
+                g.patternKind = static_cast<sketch::PatternKind>(go["pattern_kind"].toInt(0));
+                g.patternGuideId = go["pattern_guide_id"].toInt(-1);
+                if (go.contains("pattern_suppressed") && go["pattern_suppressed"].isArray()) {
+                    for (const QJsonValue& v : go["pattern_suppressed"].toArray()) {
+                        const QJsonArray pair = v.toArray();
+                        if (pair.size() == 2)
+                            g.patternSuppressed.push_back({pair[0].toInt(), pair[1].toInt()});
+                    }
+                }
+                if (go.contains("pattern_flips") && go["pattern_flips"].isArray()) {
+                    for (const QJsonValue& v : go["pattern_flips"].toArray()) {
+                        const QJsonArray f = v.toArray();
+                        if (f.size() == 3)
+                            g.setInstanceFlip(f[0].toInt(), f[1].toInt(),
+                                              static_cast<unsigned>(f[2].toInt()) & 3u);
+                    }
+                }
+                if (go.contains("circ_pattern") && go["circ_pattern"].isObject()) {
+                    const QJsonObject cp = go["circ_pattern"].toObject();
+                    sketch::CircPatternDef& cd = g.circPattern;
+                    cd.count = cp["count"].toInt(6);
+                    cd.totalAngle = cp["total_angle"].toDouble(360.0);
+                    cd.startAngle = cp["start_angle"].toDouble();
+                    cd.radius = cp["radius"].toDouble(50.0);
+                    cd.fit = static_cast<sketch::CircPatternFit>(cp["fit"].toInt(0));
+                    cd.direction = static_cast<sketch::PatternDirection>(cp["direction"].toInt(0));
+                    cd.orientation =
+                        static_cast<sketch::PatternInstanceOrientation>(cp["orientation"].toInt(0));
+                    cd.instanceAngle = cp["instance_angle"].toDouble();
+                    cd.deformation = readDeformMethod(
+                        cp.contains("deform_method"), cp["deform_method"].toString().toStdString(),
+                        cp.contains("allow_deformation"), cp["allow_deformation"].toBool(false),
+                        sketch::PatternKind::Circular, false);
+                    if (cp.contains("center") && cp["center"].isArray()
+                        && cp["center"].toArray().size() == 2) {
+                        const QJsonArray cv = cp["center"].toArray();
+                        cd.hasCenter = true;
+                        cd.center = {cv[0].toDouble(), cv[1].toDouble()};
+                    }
+                }
+                if (go.contains("path_pattern") && go["path_pattern"].isObject()) {
+                    const QJsonObject pp = go["path_pattern"].toObject();
+                    sketch::PathPatternDef& pd = g.pathPattern;
+                    pd.pathEntityIds.clear();
+                    for (const QJsonValue& v : pp["path_entity_ids"].toArray())
+                        pd.pathEntityIds.push_back(v.toInt());
+                    if (pp["seed"].isArray() && pp["seed"].toArray().size() == 2) {
+                        const QJsonArray sv = pp["seed"].toArray();
+                        pd.seed = {sv[0].toDouble(), sv[1].toDouble()};
+                    }
+                    pd.spacing = pp["spacing"].toDouble(20.0);
+                    pd.direction = static_cast<sketch::PatternDirection>(
+                        pp["direction"].toInt(static_cast<int>(sketch::PatternDirection::Symmetric)));
+                    pd.orientation = static_cast<sketch::PatternInstanceOrientation>(
+                        pp["orientation"].toInt(0));
+                    pd.instanceAngle = pp["instance_angle"].toDouble();
+                    pd.deformation = readDeformMethod(
+                        pp.contains("deform_method"), pp["deform_method"].toString().toStdString(),
+                        pp.contains("allow_deformation"), pp["allow_deformation"].toBool(false),
+                        sketch::PatternKind::Path, false);
+                    pd.instancesAreReal = pp["instances_are_real"].toBool(true);
+                    pd.tessellation = pp["tessellation"].toDouble(0.05);
+                    pd.tolerance = pp["tolerance"].toDouble(1e-6);
+                }
+                if (go.contains("mirror_pattern") && go["mirror_pattern"].isObject()) {
+                    const QJsonObject mp = go["mirror_pattern"].toObject();
+                    sketch::MirrorPatternDef& md = g.mirrorPattern;
+                    if (mp["center"].isArray() && mp["center"].toArray().size() == 2) {
+                        const QJsonArray cv = mp["center"].toArray();
+                        md.center = {cv[0].toDouble(), cv[1].toDouble()};
+                    }
+                    md.halfWidth = mp["half_width"].toDouble(0.0);
+                    md.halfHeight = mp["half_height"].toDouble(0.0);
+                    md.angle = mp["angle"].toDouble(0.0);
+                    md.neighbors = static_cast<unsigned>(
+                        mp["neighbors"].toInt(static_cast<int>(sketch::MirrorE)));
+                    if (mp["line_ids"].isArray()) {
+                        const QJsonArray lv = mp["line_ids"].toArray();
+                        for (int i = 0; i < 4 && i < lv.size(); ++i)
+                            md.lineIds[i] = lv[i].toInt(-1);
+                    }
+                    md.axisLineId = mp["axis_line_id"].toInt(-1);
+                }
+                if (go.contains("radial_mirror_pattern")
+                    && go["radial_mirror_pattern"].isObject()) {
+                    const QJsonObject rp = go["radial_mirror_pattern"].toObject();
+                    sketch::RadialMirrorPatternDef& rd = g.radialMirrorPattern;
+                    if (rp["center"].isArray() && rp["center"].toArray().size() == 2) {
+                        const QJsonArray cv = rp["center"].toArray();
+                        rd.center = {cv[0].toDouble(), cv[1].toDouble()};
+                    }
+                    rd.innerRadius = rp["inner_radius"].toDouble(0.0);
+                    rd.outerRadius = rp["outer_radius"].toDouble(0.0);
+                    rd.startAngle = rp["start_angle"].toDouble(0.0);
+                    rd.sweep = rp["sweep"].toDouble(0.0);
+                    rd.neighbors = static_cast<unsigned>(
+                        rp["neighbors"].toInt(static_cast<int>(
+                            sketch::RadialMirrorPatternDef{}.neighbors)));
+                    rd.deformation = readDeformMethod(
+                        rp.contains("deform_method"), rp["deform_method"].toString().toStdString(),
+                        rp.contains("allow_deformation"), rp["allow_deformation"].toBool(true),
+                        sketch::PatternKind::RadialMirror, true);
+                    if (rp["edge_ids"].isArray()) {
+                        const QJsonArray ev = rp["edge_ids"].toArray();
+                        for (int i = 0; i < 4 && i < ev.size(); ++i)
+                            rd.edgeIds[i] = ev[i].toInt(-1);
+                    }
+                    rd.axisArcId = rp["axis_arc_id"].toInt(-1);
+                    rd.axisEdge = rp["axis_edge"].toInt(sketch::MirrorEdgeRight);
+                    rd.centerPointId = rp["center_point_id"].toInt(-1);
+                }
             }
             sketch.groups.push_back(g);
         }
@@ -1661,6 +2025,8 @@ QJsonObject Project::manifestToJson() const
     obj["description"] = QString::fromStdString(m_description);
     obj["units"] = QString::fromStdString(m_units);
     obj["created"] = QString::fromStdString(m_created);
+    obj["project_id"] = QString::fromStdString(m_projectId);
+    obj["next_feature_id"] = nextFeatureId();
     obj["modified"] = QString::fromStdString(m_modified_time);
 
     // File references
@@ -1762,6 +2128,8 @@ bool Project::manifestFromJson(const QJsonObject& json, std::string* errorMsg)
     m_description = json["description"].toString().toStdString();
     m_units = json["units"].toString(QStringLiteral("mm")).toStdString();
     m_created = json["created"].toString().toStdString();
+    m_projectId = json["project_id"].toString().toStdString();
+    m_featureIdFloor = std::max(1, json["next_feature_id"].toInt(1));
 
     // Designs. An absent list is not an old format needing conversion; it
     // IS a project with one design, which is what every project written
@@ -2258,6 +2626,17 @@ nlohmann::json Project::sketchToJson(const SketchData& sketch) const
         if (entity.groupId >= 0) {
             ent["group_id"] = entity.groupId;
         }
+        if (entity.patternSourceId >= 0) {
+            ent["pattern_source_id"] = entity.patternSourceId;
+            ent["pattern_ix"] = entity.patternIx;
+            ent["pattern_iy"] = entity.patternIy;
+            if (entity.patternSuppressed) ent["pattern_suppressed"] = true;
+        }
+        // NOT inside the instance guard above: a flat master is the SOURCE
+        // of a deformed pattern, so its patternSourceId is -1 by definition.
+        // Written there, the flag would never be saved for the only kind of
+        // entity that can carry it.
+        if (entity.patternFlatMaster) ent["pattern_flat_master"] = true;
 
         entities.push_back(ent);
     }
@@ -2318,6 +2697,101 @@ nlohmann::json Project::sketchToJson(const SketchData& sketch) const
         go["expanded"] = g.expanded;
         if (g.kind != sketch::GroupKind::User) go["kind"] = sketch::groupKindToken(g.kind);
         if (g.hasPivot) go["pivot"] = std::vector<double>{g.pivot.x, g.pivot.y};
+        if (g.hasPattern) {
+            const sketch::RectPatternDef& pd = g.pattern;
+            nlohmann::json pat;
+            pat["count_x"] = pd.countX;
+            pat["count_y"] = pd.countY;
+            pat["distance_x"] = pd.distanceX;
+            pat["distance_y"] = pd.distanceY;
+            pat["distance_type_x"] = static_cast<int>(pd.distanceTypeX);
+            pat["distance_type_y"] = static_cast<int>(pd.distanceTypeY);
+            pat["direction_x"] = static_cast<int>(pd.directionX);
+            pat["direction_y"] = static_cast<int>(pd.directionY);
+            pat["angle"] = pd.angle;
+            pat["instance_angle"] = pd.instanceAngle;
+            pat["link_spacing"] = pd.linkSpacing;
+            pat["keep_spacing_on_resize"] = pd.keepSpacingOnResize;
+            pat["margin_x"] = pd.marginX;
+            pat["margin_y"] = pd.marginY;
+            pat["spacing_ratio"] = pd.spacingRatio;
+            if (pd.hasPivot) pat["pivot"] = std::vector<double>{pd.pivot.x, pd.pivot.y};
+            go["pattern"] = pat;
+            go["pattern_kind"] = static_cast<int>(g.patternKind);
+            if (g.patternGuideId >= 0) go["pattern_guide_id"] = g.patternGuideId;
+            if (!g.patternSuppressed.empty()) {
+                nlohmann::json sup = nlohmann::json::array();
+                for (const std::pair<int, int>& e : g.patternSuppressed)
+                    sup.push_back(std::vector<int>{e.first, e.second});
+                go["pattern_suppressed"] = sup;
+            }
+            if (!g.patternFlips.empty()) {
+                nlohmann::json flips = nlohmann::json::array();
+                for (const sketch::PatternInstanceFlip& f : g.patternFlips)
+                    flips.push_back(std::vector<int>{f.ix, f.iy, static_cast<int>(f.flip)});
+                go["pattern_flips"] = flips;
+            }
+            if (g.patternKind == sketch::PatternKind::Circular) {
+                const sketch::CircPatternDef& cd = g.circPattern;
+                nlohmann::json cp;
+                cp["count"] = cd.count;
+                cp["total_angle"] = cd.totalAngle;
+                cp["start_angle"] = cd.startAngle;
+                cp["radius"] = cd.radius;
+                cp["fit"] = static_cast<int>(cd.fit);
+                cp["direction"] = static_cast<int>(cd.direction);
+                cp["orientation"] = static_cast<int>(cd.orientation);
+                cp["instance_angle"] = cd.instanceAngle;
+                cp["deform_method"] = cd.deformation;
+                if (cd.hasCenter) cp["center"] = std::vector<double>{cd.center.x, cd.center.y};
+                go["circ_pattern"] = cp;
+            }
+            if (g.patternKind == sketch::PatternKind::Path) {
+                const sketch::PathPatternDef& pd = g.pathPattern;
+                nlohmann::json pp = nlohmann::json::object();
+                pp["path_entity_ids"] = pd.pathEntityIds;
+                pp["seed"] = std::vector<double>{pd.seed.x, pd.seed.y};
+                pp["spacing"] = pd.spacing;
+                pp["direction"] = static_cast<int>(pd.direction);
+                pp["orientation"] = static_cast<int>(pd.orientation);
+                pp["instance_angle"] = pd.instanceAngle;
+                pp["deform_method"] = pd.deformation;
+                pp["instances_are_real"] = pd.instancesAreReal;
+                pp["tessellation"] = pd.tessellation;
+                pp["tolerance"] = pd.tolerance;
+                go["path_pattern"] = pp;
+            }
+            if (g.patternKind == sketch::PatternKind::Mirror) {
+                const sketch::MirrorPatternDef& md = g.mirrorPattern;
+                nlohmann::json mp = nlohmann::json::object();
+                mp["center"] = std::vector<double>{md.center.x, md.center.y};
+                mp["half_width"] = md.halfWidth;
+                mp["half_height"] = md.halfHeight;
+                mp["angle"] = md.angle;
+                mp["neighbors"] = static_cast<int>(md.neighbors);
+                mp["line_ids"] = std::vector<int>(md.lineIds, md.lineIds + 4);
+                if (md.axisLineId >= 0) mp["axis_line_id"] = md.axisLineId;
+                go["mirror_pattern"] = mp;
+            }
+            if (g.patternKind == sketch::PatternKind::RadialMirror) {
+                const sketch::RadialMirrorPatternDef& rd = g.radialMirrorPattern;
+                nlohmann::json rp = nlohmann::json::object();
+                rp["center"] = std::vector<double>{rd.center.x, rd.center.y};
+                rp["inner_radius"] = rd.innerRadius;
+                rp["outer_radius"] = rd.outerRadius;
+                rp["start_angle"] = rd.startAngle;
+                rp["sweep"] = rd.sweep;
+                rp["neighbors"] = static_cast<int>(rd.neighbors);
+                rp["deform_method"] = rd.deformation;
+                rp["edge_ids"] = std::vector<int>(rd.edgeIds, rd.edgeIds + 4);
+                if (rd.axisArcId >= 0) {
+                    rp["axis_arc_id"] = rd.axisArcId;
+                    rp["axis_edge"] = rd.axisEdge;
+                }
+                if (rd.centerPointId >= 0) rp["center_point_id"] = rd.centerPointId;
+                go["radial_mirror_pattern"] = rp;
+            }
+        }
         groups.push_back(go);
     }
     obj["groups"] = groups;
@@ -2435,6 +2909,11 @@ SketchData Project::sketchFromJson(const nlohmann::json& json) const
             entity.offsetDistance = ent.value("offset_distance", 0.0);
             entity.offsetSide = ent.value("offset_side", 0);
             entity.groupId = ent.value("group_id", -1);
+            entity.patternSourceId = ent.value("pattern_source_id", -1);
+            entity.patternIx = ent.value("pattern_ix", 0);
+            entity.patternIy = ent.value("pattern_iy", 0);
+            entity.patternSuppressed = ent.value("pattern_suppressed", false);
+            entity.patternFlatMaster = ent.value("pattern_flat_master", false);
 
             sketch.entities.push_back(entity);
         }
@@ -2500,6 +2979,142 @@ SketchData Project::sketchFromJson(const nlohmann::json& json) const
             if (go.contains("pivot") && go["pivot"].is_array() && go["pivot"].size() == 2) {
                 g.hasPivot = true;
                 g.pivot = {go["pivot"][0].get<double>(), go["pivot"][1].get<double>()};
+            }
+            if (go.contains("pattern") && go["pattern"].is_object()) {
+                const nlohmann::json& pat = go["pattern"];
+                sketch::RectPatternDef& pd = g.pattern;
+                g.hasPattern = true;
+                pd.countX = pat.value("count_x", 3);
+                pd.countY = pat.value("count_y", 1);
+                pd.distanceX = pat.value("distance_x", 20.0);
+                pd.distanceY = pat.value("distance_y", 20.0);
+                pd.distanceTypeX = static_cast<sketch::PatternDistance>(
+                    pat.value("distance_type_x", 0));
+                pd.distanceTypeY = static_cast<sketch::PatternDistance>(
+                    pat.value("distance_type_y", 0));
+                pd.directionX = static_cast<sketch::PatternDirection>(
+                    pat.value("direction_x", 0));
+                pd.directionY = static_cast<sketch::PatternDirection>(
+                    pat.value("direction_y", 0));
+                pd.angle = pat.value("angle", 0.0);
+                pd.instanceAngle = pat.value("instance_angle", 0.0);
+                pd.linkSpacing = pat.value("link_spacing", false);
+                pd.keepSpacingOnResize = pat.value("keep_spacing_on_resize", false);
+                pd.marginX = pat.value("margin_x", 0.0);
+                pd.marginY = pat.value("margin_y", 0.0);
+                pd.spacingRatio = pat.value("spacing_ratio", 1.0);
+                if (pat.contains("pivot") && pat["pivot"].is_array() && pat["pivot"].size() == 2) {
+                    pd.hasPivot = true;
+                    pd.pivot = {pat["pivot"][0].get<double>(), pat["pivot"][1].get<double>()};
+                }
+                g.patternKind = static_cast<sketch::PatternKind>(go.value("pattern_kind", 0));
+                g.patternGuideId = go.value("pattern_guide_id", -1);
+                if (go.contains("pattern_suppressed") && go["pattern_suppressed"].is_array()) {
+                    for (const auto& v : go["pattern_suppressed"]) {
+                        if (v.is_array() && v.size() == 2)
+                            g.patternSuppressed.push_back({v[0].get<int>(), v[1].get<int>()});
+                    }
+                }
+                if (go.contains("pattern_flips") && go["pattern_flips"].is_array()) {
+                    for (const auto& v : go["pattern_flips"]) {
+                        if (v.is_array() && v.size() == 3)
+                            g.setInstanceFlip(v[0].get<int>(), v[1].get<int>(),
+                                              static_cast<unsigned>(v[2].get<int>()) & 3u);
+                    }
+                }
+                if (go.contains("circ_pattern") && go["circ_pattern"].is_object()) {
+                    const nlohmann::json& cp = go["circ_pattern"];
+                    sketch::CircPatternDef& cd = g.circPattern;
+                    cd.count = cp.value("count", 6);
+                    cd.totalAngle = cp.value("total_angle", 360.0);
+                    cd.startAngle = cp.value("start_angle", 0.0);
+                    cd.radius = cp.value("radius", 50.0);
+                    cd.fit = static_cast<sketch::CircPatternFit>(cp.value("fit", 0));
+                    cd.direction = static_cast<sketch::PatternDirection>(cp.value("direction", 0));
+                    cd.orientation = static_cast<sketch::PatternInstanceOrientation>(
+                        cp.value("orientation", 0));
+                    cd.instanceAngle = cp.value("instance_angle", 0.0);
+                    cd.deformation = readDeformMethod(
+                        cp.contains("deform_method"), cp.value("deform_method", std::string()),
+                        cp.contains("allow_deformation"), cp.value("allow_deformation", false),
+                        sketch::PatternKind::Circular, false);
+                    if (cp.contains("center") && cp["center"].is_array()
+                        && cp["center"].size() == 2) {
+                        cd.hasCenter = true;
+                        cd.center = {cp["center"][0].get<double>(), cp["center"][1].get<double>()};
+                    }
+                }
+                if (go.contains("path_pattern") && go["path_pattern"].is_object()) {
+                    const nlohmann::json& pp = go["path_pattern"];
+                    sketch::PathPatternDef& pd = g.pathPattern;
+                    pd.pathEntityIds =
+                        pp.value("path_entity_ids", std::vector<int>{});
+                    if (pp.contains("seed") && pp["seed"].is_array() && pp["seed"].size() == 2) {
+                        pd.seed = {pp["seed"][0].get<double>(), pp["seed"][1].get<double>()};
+                    }
+                    pd.spacing = pp.value("spacing", 20.0);
+                    pd.direction = static_cast<sketch::PatternDirection>(pp.value(
+                        "direction", static_cast<int>(sketch::PatternDirection::Symmetric)));
+                    pd.orientation = static_cast<sketch::PatternInstanceOrientation>(
+                        pp.value("orientation", 0));
+                    pd.instanceAngle = pp.value("instance_angle", 0.0);
+                    pd.deformation = readDeformMethod(
+                        pp.contains("deform_method"), pp.value("deform_method", std::string()),
+                        pp.contains("allow_deformation"), pp.value("allow_deformation", false),
+                        sketch::PatternKind::Path, false);
+                    pd.instancesAreReal = pp.value("instances_are_real", true);
+                    pd.tessellation = pp.value("tessellation", 0.05);
+                    pd.tolerance = pp.value("tolerance", 1e-6);
+                }
+                if (go.contains("mirror_pattern") && go["mirror_pattern"].is_object()) {
+                    const nlohmann::json& mp = go["mirror_pattern"];
+                    sketch::MirrorPatternDef& md = g.mirrorPattern;
+                    if (mp.contains("center") && mp["center"].is_array()
+                        && mp["center"].size() == 2) {
+                        md.center = {mp["center"][0].get<double>(),
+                                     mp["center"][1].get<double>()};
+                    }
+                    md.halfWidth = mp.value("half_width", 0.0);
+                    md.halfHeight = mp.value("half_height", 0.0);
+                    md.angle = mp.value("angle", 0.0);
+                    md.neighbors = static_cast<unsigned>(
+                        mp.value("neighbors", static_cast<int>(sketch::MirrorE)));
+                    if (mp.contains("line_ids") && mp["line_ids"].is_array()) {
+                        const std::vector<int> lv = mp["line_ids"].get<std::vector<int>>();
+                        for (std::size_t i = 0; i < 4 && i < lv.size(); ++i)
+                            md.lineIds[i] = lv[i];
+                    }
+                    md.axisLineId = mp.value("axis_line_id", -1);
+                }
+                if (go.contains("radial_mirror_pattern")
+                    && go["radial_mirror_pattern"].is_object()) {
+                    const nlohmann::json& rp = go["radial_mirror_pattern"];
+                    sketch::RadialMirrorPatternDef& rd = g.radialMirrorPattern;
+                    if (rp.contains("center") && rp["center"].is_array()
+                        && rp["center"].size() == 2) {
+                        rd.center = {rp["center"][0].get<double>(),
+                                     rp["center"][1].get<double>()};
+                    }
+                    rd.innerRadius = rp.value("inner_radius", 0.0);
+                    rd.outerRadius = rp.value("outer_radius", 0.0);
+                    rd.startAngle = rp.value("start_angle", 0.0);
+                    rd.sweep = rp.value("sweep", 0.0);
+                    rd.neighbors = static_cast<unsigned>(
+                        rp.value("neighbors", static_cast<int>(
+                            sketch::RadialMirrorPatternDef{}.neighbors)));
+                    rd.deformation = readDeformMethod(
+                        rp.contains("deform_method"), rp.value("deform_method", std::string()),
+                        rp.contains("allow_deformation"), rp.value("allow_deformation", true),
+                        sketch::PatternKind::RadialMirror, true);
+                    if (rp.contains("edge_ids") && rp["edge_ids"].is_array()) {
+                        const std::vector<int> ev = rp["edge_ids"].get<std::vector<int>>();
+                        for (std::size_t i = 0; i < 4 && i < ev.size(); ++i)
+                            rd.edgeIds[i] = ev[i];
+                    }
+                    rd.axisArcId = rp.value("axis_arc_id", -1);
+                    rd.axisEdge = rp.value("axis_edge", static_cast<int>(sketch::MirrorEdgeRight));
+                    rd.centerPointId = rp.value("center_point_id", -1);
+                }
             }
             sketch.groups.push_back(g);
         }
@@ -2691,6 +3306,8 @@ nlohmann::json Project::manifestToJson() const
     obj["description"] = m_description;
     obj["units"] = m_units;
     obj["created"] = m_created;
+    obj["project_id"] = m_projectId;
+    obj["next_feature_id"] = nextFeatureId();
     obj["modified"] = m_modified_time;
 
     // File references
@@ -2790,6 +3407,8 @@ bool Project::manifestFromJson(const nlohmann::json& json, std::string* errorMsg
     m_description = json.value("description", std::string{});
     m_units = json.value("units", std::string{"mm"});
     m_created = json.value("created", std::string{});
+    m_projectId = json.value("project_id", std::string{});
+    m_featureIdFloor = std::max(1, json.value("next_feature_id", 1));
 
     // See the Qt path: an absent list means one design, not an old format.
     m_designs.clear();

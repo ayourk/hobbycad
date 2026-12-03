@@ -1,5 +1,5 @@
 // =====================================================================
-//  src/hobbycad/gui/reduced/diagnosticdialog.cpp — GPU diagnostic dialog
+//  src/hobbycad/gui/reduced/diagnosticdialog.cpp — why Reduced Mode, and what to do
 // =====================================================================
 
 #include "diagnosticdialog.h"
@@ -21,18 +21,30 @@ DiagnosticDialog::DiagnosticDialog(const OpenGLInfo& glInfo,
     : QDialog(parent)
 {
     setObjectName(QStringLiteral("DiagnosticDialog"));
-    setWindowTitle(tr("OpenGL Diagnostic (Reduced Mode)"));
+    setWindowTitle(tr("Reduced Mode"));
     setMinimumWidth(520);
 
     auto* layout = new QVBoxLayout(this);
 
-    // Explanation
+    // Why: Reduced Mode is either asked for or the outcome of OpenCASCADE,
+    // which draws the viewport, failing to create an OpenGL context here.
+    // No OpenGL version is checked any more (opengl_info.h, canRunViewport),
+    // so none is named.
+    const bool requested = reducedModeRequested();
+    QString headline;
+    if (requested) {
+        headline = tr("<b>Reduced Mode was requested (HOBBYCAD_REDUCED_MODE=1).</b>");
+    } else if (!glInfo.errorMessage.empty()) {
+        headline = tr("<b>The 3D viewport could not start on this system.</b><br>%1")
+                       .arg(QString::fromStdString(glInfo.errorMessage).toHtmlEscaped());
+    } else {
+        headline = tr("<b>The 3D viewport could not start on this system.</b>");
+    }
     auto* explainLabel = new QLabel(
-        tr("<b>OpenGL 3.3 or higher is required for the 3D viewport "
-           "but was not detected.</b><br><br>"
-           "HobbyCAD is running in Reduced Mode. File operations, "
-           "geometry tools, and scripting work normally, but the "
-           "3D viewport is disabled."));
+        headline + QStringLiteral("<br><br>")
+        + tr("HobbyCAD is running in Reduced Mode. Sketching, the model, file "
+             "operations and the command line work normally; only the 3D "
+             "viewport is off."));
     explainLabel->setWordWrap(true);
     layout->addWidget(explainLabel);
 
@@ -56,17 +68,19 @@ DiagnosticDialog::DiagnosticDialog(const OpenGLInfo& glInfo,
     });
     layout->addWidget(copyBtn, 0, Qt::AlignLeft);
 
-    // Vendor-specific guidance
-    auto* guidanceLabel = new QLabel(buildGuidanceText(glInfo));
-    guidanceLabel->setWordWrap(true);
-    layout->addWidget(guidanceLabel);
+    // Driver guidance: only when the viewport failed. When Reduced Mode
+    // was asked for, nothing is wrong with the driver.
+    if (!requested) {
+        auto* guidanceLabel = new QLabel(buildGuidanceText(glInfo));
+        guidanceLabel->setWordWrap(true);
+        layout->addWidget(guidanceLabel);
 
-    // Driver check reminder
-    auto* driverLabel = new QLabel(
-        tr("<i>Tip: Check that your GPU drivers are up to date. "
-           "On Linux, verify with: glxinfo | grep \"OpenGL version\"</i>"));
-    driverLabel->setWordWrap(true);
-    layout->addWidget(driverLabel);
+        auto* driverLabel = new QLabel(
+            tr("<i>Tip: Check that your graphics driver is installed and up to date. "
+               "On Linux, glxinfo -B shows which driver is in use.</i>"));
+        driverLabel->setWordWrap(true);
+        layout->addWidget(driverLabel);
+    }
 
     layout->addSpacing(8);
 
@@ -109,35 +123,29 @@ void DiagnosticDialog::reject()
 QString DiagnosticDialog::buildGuidanceText(const OpenGLInfo& glInfo) const
 {
     QString text = QStringLiteral("<b>") +
-                   tr("GPU Upgrade Guidance:") +
+                   tr("Graphics Driver Guidance:") +
                    QStringLiteral("</b><br>");
 
-    QString vendorLower = QString::fromStdString(glInfo.vendor).toLower();
-
+    // About the driver, not the GPU's age: OpenCASCADE's own attempt is the
+    // test, and a missing or fallback driver is the usual reason it fails.
+    const QString vendorLower = QString::fromStdString(glInfo.vendor).toLower();
     if (vendorLower.contains(QLatin1String("nvidia"))) {
-        text += tr("NVIDIA GPU detected. OpenGL 3.3 is supported by "
-                   "GeForce 8000 series and newer. Update to the latest "
-                   "NVIDIA proprietary driver for best results.");
+        text += tr("NVIDIA GPU detected. Install or update the NVIDIA driver; "
+                   "the open-source nouveau driver may not provide what the "
+                   "viewport needs.");
+    } else if (vendorLower.contains(QLatin1String("amd")) ||
+               vendorLower.contains(QLatin1String("ati"))) {
+        text += tr("AMD GPU detected. Install or update its driver; on Linux, "
+                   "make sure the Mesa radeonsi driver is in use rather than a "
+                   "software fallback.");
+    } else if (vendorLower.contains(QLatin1String("intel"))) {
+        text += tr("Intel GPU detected. Install or update its driver; on Linux, "
+                   "make sure the Mesa iris or i965 driver is in use rather than "
+                   "a software fallback.");
+    } else {
+        text += tr("No GPU driver was identified. A remote session, a virtual "
+                   "machine or a missing graphics driver is the usual cause.");
     }
-    else if (vendorLower.contains(QLatin1String("amd")) ||
-             vendorLower.contains(QLatin1String("ati"))) {
-        text += tr("AMD GPU detected. OpenGL 3.3 is supported by "
-                   "Radeon HD 2000 series and newer. On Linux, both "
-                   "the Mesa (radeonsi) and AMDGPU-PRO drivers "
-                   "support OpenGL 3.3+.");
-    }
-    else if (vendorLower.contains(QLatin1String("intel"))) {
-        text += tr("Intel GPU detected. OpenGL 3.3 is supported by "
-                   "HD Graphics 4000 (Ivy Bridge, 2012) and newer. "
-                   "On Linux, ensure the Mesa i965 or iris driver "
-                   "is active.");
-    }
-    else {
-        text += tr("GPU vendor not recognized. OpenGL 3.3 requires "
-                   "a GPU from approximately 2008 or newer. Please "
-                   "check your GPU specifications and driver version.");
-    }
-
     return text;
 }
 

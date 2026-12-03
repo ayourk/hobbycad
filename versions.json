@@ -1,5 +1,5 @@
 {
-  "$comment": "The one list of dependency versions every channel must agree on (PPA, vcpkg registry, Homebrew tap, Flatpak manifest, RPM and Arch jobs, macOS scripts). tools/check-versions.py reads it and fails on drift. 'tarball' names the PPA orig tarball published as a release asset of ayourk/hobbycad-vcpkg (tag 'sources'); 'vcpkg' is the version string the registry uses when it differs, and 'vcpkg_port_version' the port-version when a new cut keeps that string. 'scope' is runtime for what the shipped program links (every channel must match) or devtest for what only devtest/depcheck and the developer channels (PPA, registry, tap) carry. 'source' gives the URL and SHA-256 of what the Linux and MSYS2 jobs build from source; tools/check-versions.py --write-pins renders those into scripts/ci/pins.sh, which the scripts/ci/ build scripts read and the checker keeps in step. 'ppa_source' names the source package in ppa:ayourk/hobbycad, which scripts/ci/check-launchpad.py compares with the pin.",
+  "$comment": "The one list of dependency versions every channel must agree on (PPA, vcpkg registry, Homebrew tap, Flatpak manifest, RPM and Arch jobs, macOS scripts). tools/check-versions.py reads it and fails on drift. 'tarball' names the PPA orig tarball published as a release asset of ayourk/hobbycad-vcpkg (tag 'sources'); 'vcpkg' is the version string the registry uses when it differs, and 'vcpkg_port_version' the port-version when a new cut keeps that string. 'scope' is runtime for what the shipped program links (every channel must match) or devtest for what only devtest/depcheck and the developer channels (PPA, registry, tap) carry. 'source' gives the URL and SHA-256 of what the Linux and MSYS2 jobs build from source; tools/check-versions.py --write-pins renders those into scripts/ci/pins.sh, which the scripts/ci/ build scripts read and the checker keeps in step. 'ppa_source' names the source package in ppa:ayourk/hobbycad, which scripts/ci/check-launchpad.py compares with the pin. 'binaries' lists prebuilt files a package ships but no other channel carries, so they are outside the parity check: each gives the archive URL, its SHA-256, and the members to take. mesa-dist-win is the Windows x64 software OpenGL fallback staged into bin\\mesa by scripts/ci/stage-mesa.ps1 (license texts in packaging/windows/mesa). libslvshc is the exception to the tarball rule: its tarball is the release asset of the HobbyCAD fork of SolveSpace (ayourk/solvespace), the same file the PPA's slvshc uses as its orig. 'superseded' names formulas and registry ports kept in the tap and the registry for older HobbyCAD checkouts, with what replaced them; the checker does not hold them to a pin.",
   "dependencies": {
     "opencascade": {
       "version": "8.0.1",
@@ -13,19 +13,17 @@
       },
       "ppa_source": "opencascade"
     },
-    "libslvs": {
-      "version": "3.2.git.20260914",
-      "patch": "p1",
-      "tarball": "libslvs_3.2.git.20260914+p1.orig.tar.gz",
-      "vcpkg": "3.2p1",
-      "vcpkg_port_version": 1,
-      "brew": "libslvs",
+    "libslvshc": {
+      "version": "3.3hc.2026.12.01",
+      "tarball": "solvespace-3.3hc.2026.12.01.tar.xz",
+      "vcpkg_port_version": 0,
+      "brew": "libslvshc",
       "scope": "runtime",
       "source": {
-        "url": "https://github.com/ayourk/hobbycad-vcpkg/releases/download/sources/libslvs_3.2.git.20260914+p1.orig.tar.gz",
-        "sha256": "c6ccc639b43113733b39d7adaa0d0b05061194fcb0abc22abf758b08a6f42a98"
+        "url": "https://github.com/ayourk/solvespace/releases/download/v3.3hc.2026.12.01/solvespace-3.3hc.2026.12.01.tar.xz",
+        "sha256": "ea3405efbce7870e11b99e6618cadac62e23ab49187103bd61571c3c33b4175f"
       },
-      "ppa_source": "libslvs"
+      "ppa_source": "slvshc"
     },
     "lib3mf": {
       "version": "2.5.0",
@@ -92,9 +90,21 @@
       "ppa_source": "nlohmann-json3"
     }
   },
+  "binaries": {
+    "mesa-dist-win": {
+      "version": "26.2.4",
+      "url": "https://github.com/pal1000/mesa-dist-win/releases/download/26.2.4/mesa3d-26.2.4-release-msvc.7z",
+      "sha256": "351fc8c8b695878ffb3eaa044b3ead08672a48b1a045e3c3e3975811df0f6695",
+      "files": ["x64/opengl32.dll", "x64/libgallium_wgl.dll"],
+      "scope": "windows-x64"
+    }
+  },
   "brew_versioned_formulas_allowed": [
     "opencascade@8.0.1",
     "libgit2@1.9.2",
     "libzip@1.7.3"
-  ]
+  ],
+  "superseded": {
+    "libslvs": "libslvshc"
+  }
 }

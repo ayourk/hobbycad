@@ -49,15 +49,24 @@ deb)
         as_root apt-get build-dep -y ./
     else
         unmet=$(dpkg-checkbuilddeps 2>&1 >/dev/null | sed -n 's/.*Unmet build dependencies: //p' || true)
-        # Drop version constraints, architecture and profile qualifiers, and
-        # every alternative after the first; debhelper-compat is virtual.
+        # Drop version constraints and architecture and profile qualifiers.
+        # Of each group of alternatives install the first, unless any member
+        # is provided from source: then the group is already met.
+        # debhelper-compat is virtual.
         pkgs=$(printf '%s\n' "$unmet" \
-            | sed -E 's/\([^)]*\)//g; s/\[[^]]*\]//g; s/<[^>]*>//g' \
-            | awk '{ for (i = 1; i <= NF; i++) { if ($i == "|") { i++; continue } print $i } }' \
-            | sed -E 's/:(any|native)$//; s/^debhelper-compat$/debhelper/' | sort -u)
-        for p in ${PROVIDED//,/ }; do
-            pkgs=$(printf '%s\n' "$pkgs" | grep -vx "$p" || true)
-        done
+            | sed -E 's/\([^)]*\)//g; s/\[[^]]*\]//g; s/<[^>]*>//g; s/:(any|native)//g' \
+            | awk -v provided="$PROVIDED" '
+                BEGIN { n = split(provided, p, ","); for (i = 1; i <= n; i++) skip[p[i]] = 1 }
+                function flush() { if (first != "" && !met) print first; first = ""; met = 0 }
+                { for (i = 1; i <= NF; i++) {
+                      if ($i == "|") { alt = 1; continue }
+                      if (!alt) flush()
+                      if (first == "") first = $i
+                      if ($i in skip) met = 1
+                      alt = 0
+                  } }
+                END { flush() }' \
+            | sed -E 's/^debhelper-compat$/debhelper/' | sort -u)
         log "provided from source, not installed: $PROVIDED"
         if [ -n "$pkgs" ]; then
             # shellcheck disable=SC2086

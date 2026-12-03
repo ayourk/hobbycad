@@ -663,9 +663,10 @@ static void liveMachine()
         check(has(m, "HobbyMesh") && !has(m, "HobbyCAD"),
               "the live report takes the options too");
     } else {
-        std::printf("  (live options not checked: "
-                    "this platform or session reports no SSH session)\n");
-        check(!has(m, "HobbyCAD"), "the live report takes the options too");
+        // A skip, not a pass: without an SSH finding nothing here names the
+        // program, so the options cannot be seen either way.
+        std::printf("  [SKIP] the live report takes the options too "
+                    "(this platform or session reports no SSH session)\n");
     }
 }
 

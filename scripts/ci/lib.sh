@@ -70,6 +70,9 @@ fetch_source() {
         rm -f "$file"; die "checksum mismatch for $dep: got $got, versions.json pins $sha"
     fi
     rm -rf "$dest"; mkdir -p "$dest"
-    tar -xf "$file" -C "$dest" --strip-components=1
+    # .gitlab-ci.d holds a bundled library's own CI configuration, which no
+    # build reads; libslvshc's (pixman's) carries symlinks whose targets come
+    # later in the archive, which MSYS2's tar cannot create, so it fails.
+    tar -xf "$file" -C "$dest" --strip-components=1 --exclude='.gitlab-ci.d'
     log "$dep $(pin "$dep" VERSION) unpacked in $dest (sha256 verified)"
 }

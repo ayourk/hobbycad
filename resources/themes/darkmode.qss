@@ -113,6 +113,12 @@ QLabel#GlModeLabel {
     padding-right: 4px;
 }
 
+/* The properties panel's hint line: dimmed like the status text above,
+   which the generic QLabel color below would otherwise override. */
+QLabel#PropertiesHint {
+    color: #999999;
+}
+
 
 /* =====================================================================
  *  Dock panels
@@ -535,6 +541,29 @@ QGroupBox::title {
     background-color: transparent;
 }
 
+/* The sketch Properties panel's collapsible sections: the title sits inside
+   the frame as a header row, not across the top border, so a collapsed
+   section is just that row. */
+#SketchProperties QGroupBox {
+    margin-top: 0px;
+    padding-top: 1.7em;
+}
+
+#SketchProperties QGroupBox::title {
+    subcontrol-origin: padding;
+    subcontrol-position: top left;
+    padding: 4px 6px;
+}
+
+/* The panel's buttons size to their text: the 60px minimum and 16px sides
+   above would override the fixed 28px of the icon buttons (a style sheet's
+   min-width wins over setFixedWidth), and a row of five of them then needs
+   about 500px, wider than the docked panel, which clips its contents. */
+#SketchProperties QPushButton {
+    min-width: 0px;
+    padding: 5px 8px;
+}
+
 
 /* =====================================================================
  *  Tab widgets
@@ -645,3 +674,12 @@ QLabel {
     background-color: transparent;
 }
 
+/* ----- Links -----
+ * The RGB inverse of the default theme's (#0b5cad, #6a3fa0), so a link
+ * reads as clearly on the dark background as it does on the light one.
+ * See default.qss for why the color is named here.
+ */
+hobbycad--ThemeColors {
+    qproperty-link: #f4a352;
+    qproperty-linkVisited: #95c05f;
+}

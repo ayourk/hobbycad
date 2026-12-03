@@ -265,10 +265,7 @@ bool ProjectSession::redo(std::string* description)
 
 int ProjectSession::nextFeatureId() const
 {
-    int next = 1;
-    for (const FeatureData& f : m_project.features()) next = std::max(next, f.id + 1);
-    for (const SketchData& s : m_project.sketches()) next = std::max(next, s.id + 1);
-    return next;
+    return m_project.nextFeatureId();
 }
 
 const SketchData* ProjectSession::sketchById(int id) const
@@ -454,7 +451,22 @@ std::vector<SketchData> ProjectSession::sketchesWith(const SketchDraft& draft) c
 bool ProjectSession::save(const std::string& path, std::string* errorMsg,
                           const SketchDraft* openDraft)
 {
-    if (!openDraft) return m_project.save(path, errorMsg);
+    return saveWith(false, path, errorMsg, openDraft);
+}
+
+bool ProjectSession::saveAs(const std::string& path, std::string* errorMsg,
+                            const SketchDraft* openDraft)
+{
+    return saveWith(true, path, errorMsg, openDraft);
+}
+
+bool ProjectSession::saveWith(bool asCopy, const std::string& path, std::string* errorMsg,
+                              const SketchDraft* openDraft)
+{
+    auto write = [&]() {
+        return asCopy ? m_project.saveAs(path, errorMsg) : m_project.save(path, errorMsg);
+    };
+    if (!openDraft) return write();
 
     // Save is a checkpoint, never gated, so the sketch on the canvas goes
     // into the file as it stands. It is written, not stored: Discard must
@@ -462,7 +474,7 @@ bool ProjectSession::save(const std::string& path, std::string* errorMsg,
     const bool wasModified = m_project.isModified();
     const std::vector<SketchData> stored = m_project.sketches();
     m_project.setSketches(sketchesWith(*openDraft));
-    const bool ok = m_project.save(path, errorMsg);
+    const bool ok = write();
     m_project.setSketches(stored);
     m_project.setModified(ok ? false : wasModified);
     return ok;

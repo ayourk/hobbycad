@@ -17,6 +17,11 @@
                   setup-env.ps1       Automated MSYS2/vcpkg setup (PowerShell)
                   build-dev.bat       Developer build with logging
 
+    mcp/        hobbycad-mcp.py: an MCP server that lets an AI assistant
+                run commands in the open HobbyCAD window, once "Allow
+                other programs to run commands" is on. See
+                docs/command_access.txt.
+
     macos/      Environment setup and build scripts for macOS 12+
                   setup-env.sh        Automated Homebrew setup (bash/zsh)
                   setup-env.csh       Automated Homebrew setup (tcsh/csh)

@@ -11,7 +11,7 @@
 //    OCCT, Qt 6, libgit2, libzip, OpenGL
 //
 //  Phase 1 (Basic Modeling), optional:
-//    libslvs (SolveSpace constraint solver)
+//    libslvshc (HobbyCAD's fork of the SolveSpace constraint solver)
 //
 //  Phase 3 (Python / Plugins / Version Control), optional:
 //    pybind11 + Python 3
@@ -82,10 +82,15 @@
     #include <GL/gl.h>
 #endif
 
-// ---- Phase 1 (optional) — libslvs ---------------------------------
+// ---- Phase 1 (optional) — libslvshc -------------------------------
 
 #ifdef HAVE_SLVS
+// By path, from cmake/FindSlvs.cmake (see solver.cpp).
+#ifdef HOBBYCAD_SLVS_HEADER
+#include HOBBYCAD_SLVS_HEADER
+#else
 #include <slvs.h>
+#endif
 #endif
 
 // ---- Phase 5 (optional) -------------------------------------------
@@ -288,28 +293,45 @@ int main(int argc, char* argv[])
 
 #ifdef HAVE_SLVS
     {
-        DepResult r{"1", "libslvs", "", PASS, "", ""};
-        Slvs_System sys = {};
-        Slvs_Param params[2];
-        Slvs_Entity entities[1];
+        DepResult r{"1", "libslvs", SLVS_VERSION_STRING, PASS, "", ""};
+        bool usable = true;
+#ifdef SLVS_HAS_ABI_CHECK
+        // The library loaded, not the header compiled against: a DLL or
+        // dylib of the same name from another build would misread every
+        // structure handed to it, so it is not even asked to solve.
+        r.name = "libslvshc";
+        r.version = Slvs_GetVersion();
+        if (!SLVS_CHECK_ABI()) {
+            r.status = FAIL;
+            r.detail = std::string("library ") + Slvs_GetVersion() +
+                       " does not match its header " SLVS_VERSION_STRING;
+            r.fix = "install the libslvshc that HobbyCAD was built against";
+            usable = false;
+        }
+#endif
+        if (usable) {
+            Slvs_System sys = {};
+            Slvs_Param params[2];
+            Slvs_Entity entities[1];
 
-        params[0] = Slvs_MakeParam(1, 1, 10.0);
-        params[1] = Slvs_MakeParam(2, 1, 20.0);
-        sys.param  = params;
-        sys.params = 2;
+            params[0] = Slvs_MakeParam(1, 1, 10.0);
+            params[1] = Slvs_MakeParam(2, 1, 20.0);
+            sys.param  = params;
+            sys.params = 2;
 
-        // Args: entity_id, group, workplane, param_u, param_v
-        // Use 0 for workplane (free in 3D space, but params define 2D position)
-        entities[0] = Slvs_MakePoint2d(1, 1, 0, 1, 2);
-        sys.entity   = entities;
-        sys.entities = 1;
+            // Args: entity_id, group, workplane, param_u, param_v
+            // Use 0 for workplane (free in 3D space, but params define 2D position)
+            entities[0] = Slvs_MakePoint2d(1, 1, 0, 1, 2);
+            sys.entity   = entities;
+            sys.entities = 1;
 
-        sys.constraint  = nullptr;
-        sys.constraints = 0;
+            sys.constraint  = nullptr;
+            sys.constraints = 0;
 
-        Slvs_Solve(&sys, 1);
-        r.detail = "solver invoked OK (result=" +
-                   std::to_string(sys.result) + ")";
+            Slvs_Solve(&sys, 1);
+            r.detail = "solver invoked OK (result=" +
+                       std::to_string(sys.result) + ")";
+        }
         add(r);
     }
 #else
@@ -318,11 +340,11 @@ int main(int argc, char* argv[])
         const char* plat = platform_name();
         if (std::string(plat) == "linux")
             fix = "sudo add-apt-repository ppa:ayourk/hobbycad && "
-                  "sudo apt install libslvs-dev";
+                  "sudo apt install libslvshc-dev";
         else
             fix = "build from source: "
-                  "https://github.com/solvespace/solvespace";
-        DepResult r{"1", "libslvs", "not found", WARN,
+                  "https://github.com/ayourk/solvespace";
+        DepResult r{"1", "libslvshc", "not found", WARN,
             "needed for sketch constraint solving", fix};
         add(r);
     }

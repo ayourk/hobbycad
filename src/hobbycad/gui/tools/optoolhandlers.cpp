@@ -3,6 +3,8 @@
 //  SPDX-License-Identifier: GPL-3.0-only
 // =====================================================================
 #include "optoolhandlers.h"
+#include "patterntoolhandler.h"
+#include "scaletoolhandler.h"
 #include <functional>
 
 #include "../sketchcanvas.h"
@@ -274,54 +276,6 @@ bool ChamferHandler::mousePress(SketchCanvas& canvas, QMouseEvent* event, const 
     return true;
 }
 
-QString RectPatternHandler::hint(const SketchCanvas&) const
-{
-    return tr("Rectangular pattern: select entities to repeat  (Ctrl = add)");
-}
-
-bool RectPatternHandler::mousePress(SketchCanvas& canvas, QMouseEvent* event, const QPointF& worldPos)
-{
-    (void)event; (void)worldPos;
-                    // Rectangular pattern: select entities then configure pattern
-                    int hitId = canvas.pick(worldPos);
-                    if (hitId >= 0) {
-                        // Add to selection for pattern
-                        bool ctrlHeld = (event->modifiers() & Qt::ControlModifier);
-                        canvas.selectEntity(hitId, ctrlHeld);
-                        canvas.update();
-
-                        // If we have a selection, offer to create pattern
-                        if (!canvas.selectedEntityIds().isEmpty()) {
-                            canvas.createRectangularPattern();
-                        }
-    }
-    return true;
-}
-
-QString CircPatternHandler::hint(const SketchCanvas&) const
-{
-    return tr("Circular pattern: select entities to repeat  (Ctrl = add)");
-}
-
-bool CircPatternHandler::mousePress(SketchCanvas& canvas, QMouseEvent* event, const QPointF& worldPos)
-{
-    (void)event; (void)worldPos;
-                    // Circular pattern: select entities then configure pattern
-                    int hitId = canvas.pick(worldPos);
-                    if (hitId >= 0) {
-                        // Add to selection for pattern
-                        bool ctrlHeld = (event->modifiers() & Qt::ControlModifier);
-                        canvas.selectEntity(hitId, ctrlHeld);
-                        canvas.update();
-
-                        // If we have a selection, offer to create pattern
-                        if (!canvas.selectedEntityIds().isEmpty()) {
-                            canvas.createCircularPattern();
-                        }
-    }
-    return true;
-}
-
 // Open a picker listing geometry in OTHER sketches and project the chosen
 // entities into this sketch as reference. The canvas cannot draw or hit-test
 // foreign geometry, so selection is a list rather than an on-canvas click.
@@ -403,9 +357,9 @@ std::vector<std::unique_ptr<SketchToolHandler>> makeOperationToolHandlers()
     v.push_back(std::make_unique<OffsetHandler>());
     v.push_back(std::make_unique<FilletHandler>());
     v.push_back(std::make_unique<ChamferHandler>());
-    v.push_back(std::make_unique<RectPatternHandler>());
-    v.push_back(std::make_unique<CircPatternHandler>());
+    v.push_back(std::make_unique<PatternHandler>());
     v.push_back(std::make_unique<ProjectHandler>());
+    v.push_back(std::make_unique<ScaleToolHandler>());
     return v;
 }
 

@@ -25,6 +25,8 @@
 #include <hobbycad/opengl_info.h>
 #include <hobbycad/project.h>
 #include <hobbycad/project_session.h>
+#include <hobbycad/remote/command_protocol.h>
+#include <hobbycad/view/camera.h>
 #include <hobbycad/units.h>
 
 #include <QMainWindow>
@@ -36,7 +38,9 @@
 
 class QAction;
 class QLabel;
+class QTimer;
 class QDockWidget;
+class QTextBrowser;
 class QTreeWidget;
 class QTreeWidgetItem;
 class QStackedWidget;
@@ -49,12 +53,15 @@ class QTabWidget;   // Qt, global scope
 
 namespace hobbycad {
 namespace sketch {
+struct PropertyEdit;
 struct Entity;
 struct Constraint;
 }  // namespace sketch
 
 class ChangelogPanel;
 class CliPanel;
+class CommandAccess;
+class UpdateService;
 class ProjectBrowserWidget;
 class ObjectsBrowserWidget;
 class ErrorOutlineDelegate;
@@ -70,6 +77,7 @@ class TimelineWidget;
 class MainWindow : public QMainWindow,
                    public hobbycad::DocumentUndoHost,
                    public hobbycad::DocumentHost,
+                   public hobbycad::view::ViewHost,
                    public Retranslatable {
     Q_OBJECT
 
@@ -263,6 +271,33 @@ public:
     /// Access the embedded CLI panel (may be nullptr if not created).
     CliPanel* cliPanel() const;
 
+    /// The panel commands from other programs run through and show in:
+    /// the Terminal dock's, or Reduced Mode's central one.
+    virtual CliPanel* commandPanel() const { return m_cliPanel; }
+
+    /// Start or stop command access to follow its preference.
+    void applyCommandAccessPreference();
+
+    /// Command access, for tests and the status bar.
+    CommandAccess* commandAccess() const { return m_commandAccess; }
+
+    /// What a verbose command-access reply reports about this window.
+    virtual const char* modeName() const { return "full"; }
+    virtual bool viewportAvailable() const { return false; }
+
+    // ---- view::ViewHost: what "viewport" and the cameras do here ----
+    // (mainwindow_views.cpp; Full Mode adds the 3D viewport's part)
+    view::ViewResult viewportStatus() override;
+    view::ViewResult setSoftwareRendering(bool allowed) override;
+    view::ViewResult retryViewport() override;
+    view::ViewResult applyCamera(const view::CameraCommand& command) override;
+
+    /// Fill a verbose reply's state and hints (command_protocol.h). Plain
+    /// English on purpose: a program reads them, and the panel never shows
+    /// them, so the person's view does not get wordier.
+    void annotateRemoteReply(const remote::CommandRequest& request,
+                             remote::CommandReply& reply) const;
+
     /// Check if currently in sketch mode
     bool isSketchMode() const { return m_inSketchMode; }
 
@@ -316,6 +351,31 @@ protected:
     /// Override to apply changed preferences to the viewport.
     virtual void applyPreferences();
 
+    /// True while the 3D viewport draws on a software OpenGL renderer. Only
+    /// Full Mode can; turning the AllowSoftwareGL preference off then
+    /// changes the mode the next start picks.
+    virtual bool runningOnSoftwareGL() const { return false; }
+
+    /// The AllowSoftwareGL preference changed. Full Mode brings the 3D
+    /// viewport up or takes it down in place; nothing to do elsewhere.
+    virtual void applySoftwareGLPreference(bool allowed) { (void)allowed; }
+
+    /// The 3D camera's part of applyCamera(); a window without a 3D
+    /// viewport (Reduced Mode) says so.
+    virtual view::ViewResult applyViewportCamera(const view::CameraCommand& command);
+    /// The sketch view's part of applyCamera().
+    view::ViewResult applySketchCamera(const view::CameraCommand& command);
+    /// Why there is no 3D viewport right now, in a sentence.
+    virtual QString viewportOffReason() const;
+
+    /// Set the status bar's OpenGL label from m_glInfo.
+    void refreshGlModeLabel();
+
+    /// Close as usual (asking about unsaved work), then start HobbyCAD again
+    /// on the same project. False when the person cancelled the close. Only
+    /// for what cannot change in a running process (softwaregl.h).
+    bool restartApplication();
+
     /// Override to provide the active sketch canvas (for sketch export).
     virtual class SketchCanvas* activeSketchCanvas() const { return nullptr; }
 
@@ -342,6 +402,10 @@ protected:
     void onSketchEntityCreated(int entityId);
     void showSketchEntityProperties(int entityId);
     /// Geometry rows for showSketchEntityProperties.
+    /// Record an entity edit the properties panel made (one undo step), re-solve
+    /// and refresh the panel; nothing when the edit changed nothing.
+    void commitEntityEdit(const SketchEntity& oldEntity, int entityId,
+                          const std::string& propertyName, const sketch::PropertyEdit& edit);
     void addGeometryRows(QTreeWidgetItem* geomHeader, const SketchEntity* entity,
                          int entityId, const QString& units);
     void showSketchConstraintProperties(int constraintId);
@@ -353,6 +417,9 @@ protected:
     void onSketchPropertyItemClicked(QTreeWidgetItem* item, int column);
     /// Prepend the Group section when the selection is exactly one whole group.
     void addGroupSection(QTreeWidget* propsTree, int groupId);
+    void addPatternSection(QTreeWidget* propsTree, int groupId);
+    /// The clicked pattern instance's own rows: its flip and suppression.
+    void addPatternInstanceSection(QTreeWidget* propsTree, int entityId);
 
     /// Override to handle sketch deselection (entity deselected, no constraint selected).
     virtual void onSketchDeselected();
@@ -490,6 +557,21 @@ protected:
     /// Access the properties tree widget for displaying selected item properties.
     QTreeWidget* propertiesTree() const;
     void updatePropertiesTreeHeight();
+
+    /// Shows a dimmed hint as the properties panel's last line, below the
+    /// tree, word-wrapped to the panel's width. The tooltip defaults to the
+    /// text. Clearing the tree hides it, so a page that wants one sets it
+    /// after its rows.
+    void setPropertiesHint(const QString& text, const QString& toolTip = QString());
+
+    /// Marks a properties-tree row as a group whose open/closed state is
+    /// remembered under @p key (stable, not translated), @p defaultExpanded
+    /// until the person changes it. A page applies the states with
+    /// applyPropertiesExpansion() once its rows are built.
+    void tagPropertiesGroup(QTreeWidgetItem* item, const QString& key, bool defaultExpanded);
+    /// Opens or closes every group row of @p tree: a tagged one as last left
+    /// (or its default), any other one open.
+    void applyPropertiesExpansion(QTreeWidget* tree);
 
     /// The construction-plane transform editor under the properties tree.
     /// Hidden unless a construction plane is selected; Full mode drives it.
@@ -642,6 +724,8 @@ private slots:
     void applyThemeChoice(bool dark);
     void onConstraintMenu(int constraintType);  // apply to selection, or arm tool-first
     void onHelpAbout();
+    /// Help > Check for Updates: ask now and say what was found.
+    void onHelpCheckUpdates();
 
 private slots:
     /// A language was picked from the View > Language menu.
@@ -679,6 +763,9 @@ private:
     void createProjectDock();
     void createPropertiesDock();
     void createSketchSideDocks();
+    void createHelpDock();
+    /// The Help tab's text; a placeholder until the manual exists.
+    void showHelpPlaceholder();
     void createChangelogDock();
     void createTerminalDock();
     void updateTitle();
@@ -781,6 +868,22 @@ private:
     QLabel* m_statusLabel   = nullptr;
     QLabel* m_glModeLabel   = nullptr;
     QLabel* m_sketchStateLabel = nullptr;  ///< Constraint state, sketch mode only
+    QLabel* m_commandAccessLabel = nullptr;  ///< Shown while command access is on
+    QLabel* m_updateLabel = nullptr;  ///< "Update available", while one is
+
+protected:
+    /// The update checker, lent to every command line in this window.
+    UpdateService* updateService() const { return m_updates; }
+
+private:
+    UpdateService* m_updates = nullptr;
+    /// Help > Check for Updates is waiting for its answer.
+    bool m_updateAnswerPending = false;
+    void refreshUpdateLabel();
+
+    CommandAccess* m_commandAccess = nullptr;
+    QTimer*        m_commandActivityTimer = nullptr;
+    void refreshCommandAccessLabel();
 
     // Dock panels
     QDockWidget* m_featureTreeDock = nullptr;
@@ -790,6 +893,7 @@ private:
     QDockWidget* m_constraintsDock = nullptr;
     CliPanel*    m_cliPanel        = nullptr;
     QTreeWidget* m_propertiesTree  = nullptr;
+    QLabel*      m_propertiesHint  = nullptr;
     bool         m_propsTreeHeightPending = false;
     PlaneTransformPanel* m_planeTransformPanel = nullptr;
     ChangelogPanel*  m_changelogPanel  = nullptr;
@@ -799,6 +903,10 @@ private:
     /// sketch is open (see enterSketchMode()/exitSketchMode()).
     SketchPropertiesWidget* m_sketchPropsWidget = nullptr;
     class QDockWidget* m_sketchOptionsDock = nullptr;
+    /// Help, a tab beside Properties: context help for what is in use.
+    /// For now only a placeholder saying so (memory: searchable manual).
+    class QDockWidget* m_helpDock = nullptr;
+    QTextBrowser* m_helpBrowser = nullptr;
     SketchOptionsWidget* m_sketchOptionsWidget = nullptr;
     ConstraintExplorer* m_constraintExplorer = nullptr;
     /// Connections to the canvas are made lazily: the canvas is created by the

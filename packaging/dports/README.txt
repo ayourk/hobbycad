@@ -9,9 +9,9 @@
     cad/opencascade   dports carries 7.8.1; HobbyCAD pins 8.0.1, which
                       builds on the BSDs only with the portability fixes
                       in the 8.0.1+p1 orig tarball (versions.json).
-    cad/libslvs       no port exists; SolveSpace ships libslvs only as
-                      part of the application, and HobbyCAD uses the
-                      3.2p1 series with its fatal-error handler.
+    cad/libslvshc     no port exists; HobbyCAD uses its own fork of the
+                      SolveSpace solver (ayourk/solvespace, 3.3hc), whose
+                      library is libslvshc rather than libslvs.
 
   Both have to land in dports before this port can.
 

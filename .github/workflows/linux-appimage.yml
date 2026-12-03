@@ -25,13 +25,24 @@ on:
       - 'LICENSE'
       - '*.md'
   workflow_dispatch:
-  # Callable from another workflow (a release workflow that gathers every
-  # package on a tag); the triggers above stay as they are.
+  # Callable from another workflow (release.yml, nightly.yml); the
+  # triggers above stay as they are.
   workflow_call:
+    inputs:
+      nightly:
+        description: Nightly stamp YYYY.MM.DD[.N] (cmake/HobbyCADVersion.cmake); empty for a release build
+        type: string
+        default: ''
 
 env:
+  # Every package ships the update check: without libcurl the build fails
+  # instead of quietly leaving it out (cmake/HobbyCADUpdates.cmake).
+  HOBBYCAD_UPDATE_CHECK: "ON"
   ACTIONS_STEP_DEBUG: true
   ACTIONS_RUNNER_DEBUG: true
+  # Read by CMake at configure (cmake/HobbyCADVersion.cmake): the version the program
+  # reports; the file and the menu entry say Nightly too.
+  HOBBYCAD_NIGHTLY: ${{ inputs.nightly }}
 
 jobs:
 
@@ -85,7 +96,7 @@ jobs:
 
       # Remove stock Qt 6.2 packages that conflict with PPA's Qt 6.4.2
       # The build dependencies are debian/control's Build-Depends (the PPA
-      # supplies Qt 6.4.2, libslvs and nlohmann-json 3.12.0). The extras are
+      # supplies Qt 6.4.2, libslvshc and nlohmann-json 3.12.0). The extras are
       # the Qt image plugins the AppImage bundles and what linuxdeploy needs.
       - name: Install dependencies
         run: scripts/ci/install-build-deps.sh deb --extra qt6-image-formats-plugins libfuse2 file
@@ -133,6 +144,11 @@ jobs:
           MimeType=application/x-hobbycad;
           EOF
 
+          # A nightly says so in the menu entry desktop integration makes.
+          if [ -n "$HOBBYCAD_NIGHTLY" ]; then
+            sed -i 's/^Name=HobbyCAD$/Name=HobbyCAD Nightly/' AppDir/usr/share/applications/hobbycad.desktop
+          fi
+
           # Ensure icon exists
           mkdir -p AppDir/usr/share/icons/hicolor/256x256/apps
           if [ -f AppDir/usr/share/icons/hicolor/256x256/apps/hobbycad.png ]; then
@@ -149,16 +165,21 @@ jobs:
             --output appimage \
             --desktop-file AppDir/usr/share/applications/hobbycad.desktop
 
-          # Rename to standard format (skip if already named correctly)
+          # Rename to standard format (skip if already named correctly). A
+          # nightly carries its stamp: HobbyCAD-nightly-2026.10.07-x86_64.AppImage.
+          target="HobbyCAD-${{ matrix.arch }}.AppImage"
+          if [ -n "$HOBBYCAD_NIGHTLY" ]; then
+            target="HobbyCAD-$(cmake -DFIELD=file -P cmake/HobbyCADVersion.cmake)-${{ matrix.arch }}.AppImage"
+          fi
           for f in HobbyCAD*.AppImage; do
-            target="HobbyCAD-${{ matrix.arch }}.AppImage"
             [ "$f" != "$target" ] && mv "$f" "$target" || true
           done
+          echo "APPIMAGE_NAME=$target" >> "$GITHUB_ENV"
 
       - name: Upload AppImage
         uses: actions/upload-artifact@v7
         with:
           name: hobbycad-linux-${{ matrix.arch }}-appimage
-          path: HobbyCAD-${{ matrix.arch }}.AppImage
+          path: ${{ env.APPIMAGE_NAME }}
           retention-days: 30
           if-no-files-found: error

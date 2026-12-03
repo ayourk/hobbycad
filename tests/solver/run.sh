@@ -21,20 +21,7 @@ if [ ! -f "$LIB" ]; then
     exit 2
 fi
 
-# ---- Qt flags follow the BUILD, not this machine ---------------------
-# A build configured without Qt compiles libhobbycad with HOBBYCAD_HAS_QT
-# 0. Handing the test Qt's cflags anyway would define QT_CORE_LIB, so the
-# test would see a different Project and SketchData than the library it
-# links against, and the link would fail. Ask the build what it is.
-HC_QT=0
-if [ -f "$BUILD/CMakeCache.txt" ] && grep -q '^Qt6_DIR:PATH=/' "$BUILD/CMakeCache.txt"; then
-    HC_QT=1
-fi
-hc_qt_cflags() { [ "$HC_QT" = 1 ] || return 0; pkg-config --cflags "$@" 2>/dev/null || true; }
-hc_qt_libs()   { [ "$HC_QT" = 1 ] || return 0; pkg-config --libs "$@" 2>/dev/null || true; }
-# Without Qt the library decodes images through libwebp directly.
-HC_IMG_LIBS=
-[ "$HC_QT" = 1 ] || HC_IMG_LIBS=$(pkg-config --libs libwebp 2>/dev/null || echo -lwebp)
+. "$ROOT/tests/hc-flags.sh"   # HC_QT, hc_qt_*, HC_IMG_LIBS, HC_DEPS_*
 
 QT_CFLAGS=$(hc_qt_cflags Qt6Gui)
 # project.h includes OCCT headers, so anything touching the project model
@@ -48,15 +35,9 @@ OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 
 STATUS=0
-TESTS="entity_types regression arc_endpoints slvs_capabilities sketch_state
-       driven_dimensions over_constraint redundancy_finder redundant_scale
-       overconstrained_file line_circle_tangent line_ellipse_tangent
-       ellipse_native fault_recovery curve_curve_tangent inference tangent_arc
-       offset_associative trim_extend projection_dof sketch3d_solve
-       solve3d_wrapper solve_preserves_z validate_groups ground_origin
-       deforming_drag autoconstrain bezier_spline curvature_g2 rational_spline
-       tangent_angle cut_constraints arc_open"
-for t in $TESTS; do
+# Every .cpp here is a test: a file added later runs without editing a list.
+for src in "$ROOT/tests/solver"/*.cpp; do
+    t=$(basename "$src" .cpp)
     printf '\n=== %s ===\n' "$t"
 
     # Only a test that touches the PROJECT model needs OCCT at link time:
@@ -72,8 +53,9 @@ for t in $TESTS; do
         done
     fi
 
-    g++ -std=c++17 -I"$ROOT/src/libhobbycad" $QT_CFLAGS $OCCT_CFLAGS -fPIC \
-        -o "$OUT/$t" "$ROOT/tests/solver/$t.cpp" "$LIB" -lslvs $EXTRA $QT_LIBS $HC_IMG_LIBS
+    g++ -std=c++17 -I"$ROOT/src/libhobbycad" $QT_CFLAGS $OCCT_CFLAGS $HC_SLVS_CFLAGS $HC_DEPS_CFLAGS -fPIC \
+        -o "$OUT/$t" "$ROOT/tests/solver/$t.cpp" "$LIB" $HC_DEPS_LIBS $HC_SLVS_LIBS $EXTRA $QT_LIBS $HC_IMG_LIBS \
+        || { echo "  [FAIL] $t did not compile"; STATUS=1; continue; }
     "$OUT/$t" || STATUS=1
 done
 

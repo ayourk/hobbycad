@@ -71,10 +71,11 @@
 ================================================================================
 
     pkg install cmake ninja eigen qt6-base qt6-svg qt6-tools \
-                nlohmann-json freetype2
+                nlohmann-json freetype2 curl
 
   The build itself requires: nlohmann_json, OpenCASCADE, OpenGL, PNG, Qt6,
-  slvs (libslvs) and Threads.
+  slvs (libslvs) and Threads. libcurl adds the update check; without it
+  the build has none.
 
   A wider set is probed by devtest/, which is a dependency-readiness harness
   rather than part of the build: CGAL, OpenVDB, assimp, OpenMesh, lib3mf,
@@ -89,6 +90,18 @@
 ================================================================================
   4. libslvs 3.2p1
 ================================================================================
+
+  NOT YET RERUN WITH LIBSLVSHC (2026-10-24). HobbyCAD's solver is now
+  libslvshc 3.3hc.2026.12.01, its own fork's release tarball
+  (solvespace-3.3hc.2026.12.01.tar.xz,
+  https://github.com/ayourk/solvespace/releases/tag/v3.3hc.2026.12.01).
+  The fork's
+  libslvs 3.2p1 built below is still accepted (stock libslvs is not), but
+  new setups should use libslvshc: the tarball carries every submodule,
+  Eigen included; build the library target alone (GUI, CLI, OpenMP and
+  tests off), which installs libslvshc, slvshc/slvs.h and slvshc.pc. What
+  follows is the libslvs 3.2p1 procedure as verified here, kept until it
+  is rerun with libslvshc.
 
   Builds unpatched.
 
@@ -117,7 +130,8 @@
     SLVS_HOBBYCAD_PATCHLEVEL   1
 
     cmake -S <src> -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-      -DENABLE_GUI=OFF -DENABLE_CLI=OFF -DENABLE_TESTS=OFF -DENABLE_OPENMP=OFF
+      -DENABLE_GUI=OFF -DENABLE_CLI=OFF -DENABLE_TESTS=OFF -DENABLE_OPENMP=OFF \
+      -DMI_NO_OPT_ARCH=ON
     cmake --build build -j$(sysctl -n hw.ncpu)
 
   The orig tarball does NOT bundle Eigen. extlib/eigen/ is an empty submodule
@@ -226,7 +240,7 @@
   BUILD THE WHOLE STACK WITH gcc11, NOT THE BASE COMPILER.
 
     pkg install gcc11 cmake ninja pkgconf qt6-base qt6-svg qt6-tools \
-                eigen freetype2 nlohmann-json libzip png \
+                eigen freetype2 nlohmann-json libzip png curl \
                 xorgproto libX11 libXext libXmu mesa-libs
     cmake ... -DCMAKE_C_COMPILER=/usr/local/bin/gcc11 \
               -DCMAKE_CXX_COMPILER=/usr/local/bin/g++11 \
@@ -489,7 +503,7 @@
     - Package set that builds the stack here:
 
         pkg install cmake ninja pkgconf qt6-base qt6-svg qt6-tools \
-                    eigen freetype2 nlohmann-json libzip png \
+                    eigen freetype2 nlohmann-json libzip png curl \
                     xorgproto libX11 libXext libXmu mesa-libs \
                     xorg-vfbserver GhostBSD-libexecinfo-dev
 

@@ -45,7 +45,11 @@ static bool roundTrips(Entity e, const PropertyField& f)
     if (f.kind == FieldKind::Point) {
         edit = setEntityPoint(e, f.pointIndex, Point2D(e.points[f.pointIndex]));
     } else if (f.kind == FieldKind::Text) {
-        edit = setEntityText(e, e.text);
+        // The LIBRARY's dispatch, not a copy of it. An entity has more than
+        // one text field now (its words and its font) so hardcoding
+        // setEntityText here would have written the font into the words and
+        // still passed.
+        edit = setEntityFieldText(e, f.key, entityFieldText(e, f));
     } else {
         edit = setEntityNumber(e, f.key, fieldNumber(e, f));
     }
@@ -78,12 +82,14 @@ int main()
     // ---- every field works through its setter -------------------------------
     {
         bool allTrip = true, labeled = true, pointsNamed = true;
+        int nEditable = 0;
         for (const Entity& e : samples()) {
             const std::vector<FieldLabel> names = pointLabels(e);
             pointsNamed = pointsNamed && names.size() == e.points.size();
             for (const PropertyField& f : entityGeometryFields(e)) {
                 labeled = labeled && f.label.source && *f.label.source;
                 if (!f.editable) continue;
+                ++nEditable;
                 const bool ok = roundTrips(e, f);
                 if (!ok) {
                     std::printf("         %s: %s\n", entityTypeName(e.type), f.key.c_str());
@@ -91,7 +97,7 @@ int main()
                 allTrip = allTrip && ok;
             }
         }
-        check(allTrip, "every editable field is accepted by the setter it names");
+        check(allTrip && nEditable > 0, "every editable field is accepted by the setter it names");
         check(labeled, "every field has a label");
         check(pointsNamed, "every point has a name");
     }
@@ -208,6 +214,73 @@ int main()
     check(std::strcmp(entityTypeName(EntityType::Ellipse), "Ellipse") == 0
               && std::strcmp(entityTypeContext(), "hobbycad::SketchEntity") == 0,
           "entity type names are English with their own translation context");
+
+    // ---- a text entity's font is reachable ----------------------------
+    // The font family, bold and italic all existed on the entity and the
+    // renderer used them, but nothing could SET them: rendered but
+    // unreachable. These pin that they are reachable now, and that the two
+    // text fields do not write over each other.
+    {
+        Entity t = createText(20, Point2D(0, 0), "Hi", {}, 12.0);
+        const std::vector<PropertyField> fields = entityGeometryFields(t);
+
+        bool hasFamily = false, hasBold = false, hasItalic = false, hasSize = false;
+        for (const PropertyField& f : fields) {
+            if (f.key == "fontFamily") hasFamily = (f.kind == FieldKind::Text);
+            if (f.key == "bold") hasBold = (f.kind == FieldKind::Flag);
+            if (f.key == "italic") hasItalic = (f.kind == FieldKind::Flag);
+            if (f.key == "fontSize") hasSize = true;
+        }
+        check(hasFamily, "a text entity offers its font family, as a text field");
+        check(hasBold && hasItalic, "and bold and italic, as flags");
+        check(hasSize, "with the size it already had");
+
+        // The two text fields are told apart by KEY. Reading the family must
+        // not hand back the words.
+        PropertyField family;
+        family.key = "fontFamily";
+        family.kind = FieldKind::Text;
+        PropertyField words;
+        words.key = "text";
+        words.kind = FieldKind::Text;
+        check(entityFieldText(t, words) == "Hi", "the text field reads the words");
+        check(entityFieldText(t, family).empty(),
+              "and the font field reads the font, which is unset here");
+
+        check(setEntityFieldText(t, "fontFamily", "DejaVu Sans").problem
+                  == PropertyProblem::None,
+              "the family can be set");
+        check(t.fontFamily == "DejaVu Sans" && t.text == "Hi",
+              "and it lands on the FONT, leaving the words alone");
+        check(entityFieldText(t, family) == "DejaVu Sans", "and reads back");
+
+        // Empty is legal: it means the default, which is what unset has always
+        // meant to the renderer.
+        check(setEntityFieldText(t, "fontFamily", "").problem == PropertyProblem::None,
+              "an empty family is accepted, meaning the default");
+
+        check(setEntityNumber(t, "bold", 1.0).problem == PropertyProblem::None
+                  && t.fontBold,
+              "bold can be switched on through the ordinary numeric setter");
+        check(setEntityNumber(t, "italic", 1.0).problem == PropertyProblem::None
+                  && t.fontItalic,
+              "and italic");
+        check(setEntityNumber(t, "bold", 0.0).problem == PropertyProblem::None
+                  && !t.fontBold,
+              "and off again");
+
+        // Only a text entity has a font.
+        Entity line = createLine(21, Point2D(0, 0), Point2D(1, 0));
+        check(setEntityNumber(line, "bold", 1.0).problem != PropertyProblem::None,
+              "a line has no font, so bold is refused on one");
+        check(setEntityFieldText(line, "fontFamily", "Serif").problem
+                  != PropertyProblem::None,
+              "and so is a family");
+        bool lineOffersFont = false;
+        for (const PropertyField& f : entityGeometryFields(line))
+            if (f.key == "fontFamily" || f.key == "bold") lineOffersFont = true;
+        check(!lineOffersFont, "and a line is not even offered them");
+    }
 
     std::printf("\n%s (%d failure(s))\n", failures ? "FAILURES" : "ALL PASS", failures);
     return failures ? 1 : 0;

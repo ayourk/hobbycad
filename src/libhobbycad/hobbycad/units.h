@@ -151,6 +151,19 @@ inline bool isKnownAngleSuffix(const std::string& suffix)
         || lower == "radians";
 }
 
+/// Whether @p suffix names typographic points ("pt", "pts", "point",
+/// "points"). Type sizes are given in points, so a typed length accepts
+/// them ("12pt" is 4.233 mm); they are not a display unit.
+inline bool isPointSuffix(const std::string& suffix)
+{
+    std::string lower;
+    for (char c : suffix) {
+        if (!std::isspace(static_cast<unsigned char>(c)))
+            lower += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
+    return lower == "pt" || lower == "pts" || lower == "point" || lower == "points";
+}
+
 inline LengthUnit parseUnitSuffix(const std::string& suffix)
 {
     // toLower + trim
@@ -378,6 +391,13 @@ inline double normalizeAngle360(double degrees)
     double result = std::fmod(degrees, 360.0);
     if (result < 0)
         result += 360.0;
+    // A tiny negative input (-1e-15, say) wraps to 360 - 1e-15, which rounds
+    // to exactly 360.0: the spacing of doubles near 360 is about 5.7e-14.
+    // That is the same angle as 0 but outside the promised range, and arm64
+    // produced it from an ellipse's own start point (its FMA contraction left
+    // a coordinate at -1e-17 where x86 gets 0).
+    if (result >= 360.0)
+        result -= 360.0;
     return result;
 }
 
@@ -389,6 +409,8 @@ inline double normalizeAngle180(double degrees)
     double result = std::fmod(degrees + 180.0, 360.0);
     if (result < 0)
         result += 360.0;
+    if (result >= 360.0)      // the same rounding edge as normalizeAngle360
+        result -= 360.0;
     return result - 180.0;
 }
 

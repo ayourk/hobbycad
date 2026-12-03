@@ -1,0 +1,178 @@
+================================================================================
+  HobbyCAD — Command Access (other programs, MCP)
+================================================================================
+
+  Other programs on the same computer, run by the same person, can run
+  HobbyCAD commands in the window that is already open: an AI assistant
+  through the MCP bridge, a script, a test. They use the command layer a
+  person types into, so everything the command prompt can do, they can do,
+  and nothing more.
+
+  Off by default. The threat model is docs/security_risks.txt, 5.5.
+
+
+--------------------------------------------------------------------------------
+  1. Turning it on
+--------------------------------------------------------------------------------
+
+  View > Preferences > General > Other Programs > "Allow other programs
+  to run commands". It takes effect at once, with no restart.
+
+  While it is on, the status bar says "Command access on", and after each
+  remote command it shows that command for a few seconds ("Remote: ...").
+  Every remote command is also echoed in the Terminal panel (View >
+  Terminal; Reduced Mode's central terminal), marked "(remote)", with its
+  output, and whatever the person was typing at the prompt is kept.
+
+  If it cannot start (another HobbyCAD already has it, or the socket's
+  directory is not private), the status bar says "Command access off"
+  with the reason in its tooltip.
+
+  Refused from other programs: exit and quit. Another program does not
+  get to close the window. Asked of the person first: "viewport software
+  on", since a program should not switch on a slow renderer by itself; a
+  "no" comes back to the program as a refusal it should not repeat.
+
+  View commands ("viewport", "viewport camera ...", "sketch camera ...",
+  docs/cli_commands.txt) report what the window really did; a program can
+  check the 3D viewport's state with "viewport" before relying on it.
+
+
+--------------------------------------------------------------------------------
+  2. The MCP bridge
+--------------------------------------------------------------------------------
+
+  tools/mcp/hobbycad-mcp.py is an MCP server (stdio) that forwards to the
+  open HobbyCAD. Python 3.8 or newer, standard library only.
+
+  Claude Code:
+      claude mcp add hobbycad -- python3 /path/to/tools/mcp/hobbycad-mcp.py
+
+  Any other MCP client: run the same command as a stdio server.
+
+  Tools it offers:
+    hobbycad_run      run one command line, return what it printed;
+                      'help' lists the commands, 'help <command>' explains
+                      one; failures come back as tool errors
+    hobbycad_status   whether HobbyCAD is reachable, and its state (below)
+
+  Options: --endpoint PATH (default: as HobbyCAD computes it, section 3),
+  --timeout SECONDS (default 300). A timed-out command is never re-sent:
+  it may still be running.
+
+
+--------------------------------------------------------------------------------
+  3. Where it listens
+--------------------------------------------------------------------------------
+
+  One rule, used by HobbyCAD and by the bridge
+  (hobbycad::remote::defaultCommandEndpoint):
+
+    1. $HOBBYCAD_COMMAND_ENDPOINT, when set;
+    2. Unix: $XDG_RUNTIME_DIR/hobbycad/command.sock; else, on macOS,
+       $TMPDIR/hobbycad/command.sock; else /tmp/hobbycad-<uid>/command.sock;
+    3. Windows: the named pipe \\.\pipe\hobbycad-command-<user name>.
+
+  On Unix the socket's directory is created with mode 0700, and refused if
+  it already exists owned by someone else or open to others. Beside the
+  socket, command.sock.lock is held (flock) while listening: whoever holds
+  it owns the endpoint, so two HobbyCADs starting together cannot both
+  take it, and a socket found while holding it is a crash's leftover. The
+  lock file is left in place on exit on purpose.
+
+
+--------------------------------------------------------------------------------
+  4. The protocol
+--------------------------------------------------------------------------------
+
+  One JSON object per line, UTF-8, each way
+  (hobbycad/remote/command_protocol.h).
+
+  On connecting, the client receives a greeting:
+      {"hobbycad":"0.0.1","protocol":1}
+  A client refuses a protocol number it does not speak.
+
+  Request:
+      {"id": 7, "command": "create sketch XY", "verbose": true}
+  "id" is a number or a string, echoed in the reply. "command" is one
+  command line. "verbose" is optional (section 5).
+
+  Reply:
+      {"id": 7, "ok": true, "output": "...", "error": ""}
+  "ok" is false when the command reported an error, or could not run
+  (a view command with no viewport). A malformed request gets ok false and
+  the connection stays open; newline framing resynchronizes at the next
+  line.
+
+  Limits, every input being treated as hostile: a request line 64 KiB, a
+  command 16 KiB, JSON nesting depth 4, no control characters in a
+  command (tab allowed); 8 clients; 8 requests per client per poll (the
+  rest wait their turn); a client that does not read is not served past
+  8 MiB of queued replies.
+
+  Requests run one at a time, on the GUI thread, in the order received.
+
+
+--------------------------------------------------------------------------------
+  5. Verbose replies: state and hints for a program
+--------------------------------------------------------------------------------
+
+  A person at the window wants short messages; a program that cannot see
+  the window needs to know why something failed. So the extra detail goes
+  only into the reply of a request marked "verbose": true, and the panel
+  shows exactly what it always shows. The bridge always asks for it.
+
+  A verbose reply adds:
+
+    "state": an object of short strings, in English:
+        mode                full or reduced
+        viewport            on or off
+        renderer            the OpenGL renderer, "(software)" when it is one
+        software_rendering  allowed or not allowed
+        sketch              none, open at the command line (name), or open
+                            in the window
+        project             new, never saved; or name (path)
+        unsaved_changes     yes or no
+
+    "hints": sentences naming the likely cause of a failure and its
+    remedy, in English. They come from the reason the window gave
+    (hobbycad::view::Block), never from reading the words. Examples: no
+    viewport because the window is in Reduced Mode, and why
+    (HOBBYCAD_REDUCED_MODE=1, or OpenGL could not start a viewport);
+    because only a software renderer exists and it is not allowed
+    ("viewport software on" asks the person); no sketch view because the
+    sketch was made at the command line and is not shown in the window;
+    the person declined; a change that applies after a restart.
+
+  Both are omitted when empty. Clients that do not know them ignore them,
+  so they did not need a new protocol version. The bridge passes hints on
+  every time and the state only after a failure or for hobbycad_status,
+  so a successful command costs the agent nothing extra.
+
+
+--------------------------------------------------------------------------------
+  6. Where the pieces live
+--------------------------------------------------------------------------------
+
+  libhobbycad (Qt-free; any front end reuses it):
+    hobbycad/remote/command_protocol.h      the messages
+    hobbycad/remote/local_command_server.h  the local transport, polled by
+                                            the front end; it runs nothing
+                                            itself, the front end hands it
+                                            a handler
+
+  Qt front end:
+    gui/commandaccess.{h,cpp}   owns the server while the preference is
+                                on, polls it every 20 ms, runs each request
+                                through the window's command panel
+    gui/clipanel.cpp            runRemoteCommand(): the echo, the kept
+                                input, the refusal of exit
+    gui/mainwindow.cpp          the preference, the status bar, the state
+                                and hints of verbose replies
+
+  A web front end would carry the same messages over its own transport
+  (a WebSocket) and supply its own handler; nothing above changes.
+
+  Tests: tests/remote (messages, endpoint, hostile input, the start race,
+  the MCP bridge against a stand-in) and tests/browser/
+  commandaccess_smoke.cpp (the panel side).

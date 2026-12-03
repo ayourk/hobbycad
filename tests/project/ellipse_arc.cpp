@@ -41,6 +41,21 @@ static Point2D expectAt(const Entity& e, double pDeg)
                    e.points[0].y + lx * std::sin(th) + ly * std::cos(th));
 }
 
+// Arc length of an ellipse between two parameter angles, by a fine midpoint
+// sum of the speed |d/dt (a cos t, b sin t)|: an oracle that shares nothing
+// with the library's closed form or its chord walk.
+static double exactArcLength(double a, double b, double p0Deg, double p1Deg)
+{
+    const int n = 20000;
+    const double t0 = p0Deg * M_PI / 180.0, dt = (p1Deg - p0Deg) * M_PI / 180.0 / n;
+    double len = 0.0;
+    for (int i = 0; i < n; ++i) {
+        const double t = t0 + (i + 0.5) * dt;
+        len += std::hypot(a * std::sin(t), b * std::cos(t)) * dt;
+    }
+    return len;
+}
+
 // Is this point on the ROTATED ellipse? Rotate it back into the ellipse's own
 // frame and test the normalized equation there.
 static bool onEllipse(const Entity& e, const Point2D& p, double tol = 1e-3)
@@ -119,9 +134,14 @@ int main()
     {
         const double lf = entityLength(full);
         const double la = entityLength(arc);
-        check(lf > 20.0 && lf < 24.0, "the full ellipse's circumference is about 22.1");
+        // 5 x 2: circumference 23.0131, quarter 5.7533. Ramanujan's second
+        // formula and a 128-chord walk each land well inside 1e-3 of these.
+        const double ef = exactArcLength(5.0, 2.0, 0.0, 360.0);
+        const double ea = exactArcLength(5.0, 2.0, 0.0, 90.0);
+        std::printf("    length: full=%.6f (exact %.6f)  quarter=%.6f (exact %.6f)\n", lf, ef, la, ea);
+        check(near(lf, ef, 1e-3), "the full ellipse's circumference is 23.0131");
         check(la < lf * 0.5, "a quarter arc is far shorter than the whole circumference");
-        check(la > 4.0 && la < 7.0, "the quarter arc's length is about 5.5");
+        check(near(la, ea, 1e-3), "the quarter arc's length is 5.7533");
     }
 
     // ---- hit tests answer about the arc, not the ellipse it came from --

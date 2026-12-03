@@ -52,9 +52,11 @@ enum class SketchTool {
     Offset,
     Fillet,
     Chamfer,
-    RectPattern,
-    CircPattern,
-    Project
+    Pattern,
+    Project,
+    /// Scale a selection interactively. The capability is the group
+    /// transform; what the TOOL adds is the gesture, on the wheel.
+    Scale
 };
 
 /// Creation mode variants for tools with more than one input method. The
@@ -107,6 +109,20 @@ enum class CreationMode {
     PolygonInscribed = 0,    ///< Inscribed in circle (default)
     PolygonCircumscribed,    ///< Circumscribed around circle
     PolygonFreeform,         ///< Click each vertex, close by clicking start
+
+    // Pattern modes. Mirror leads, as the simplest: a pattern of one.
+    PatternMirror = 0,       ///< One reflected instance
+    /// The mirror's King's-move grid bent around a center the person clicks:
+    /// neighbors across arcs and rays rather than across straight lines.
+    PatternRadialMirror,
+    PatternRectangular,      ///< Rows and columns
+    PatternCircular,         ///< Around a construction circle
+    PatternArc,              ///< Along a construction arc, which has ends
+    /// Along a tree of construction geometry the pattern REFERENCES
+    /// rather than owns. The only variant whose guide is picked rather
+    /// than drawn, which is a difference of one input and not of
+    /// paradigm: the source group is selected first either way.
+    PatternPath,
 
     // Slot modes
     SlotCenterToCenter = 0,  ///< Center to center (default)
